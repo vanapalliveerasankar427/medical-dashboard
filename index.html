@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ShopDesk Billing</title>
+<meta name="theme-color" content="#0c0d10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Martel:wght@800&family=Hind:wght@400;600&family=Hind+Guntur:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  calm, confident, a premium Indian shop app — sibling of MarketVedaPro
+   IDEA   a rupee note being printed: guilloche lines draw in, a receipt prints and the day's sales rise
+   PICTURE animated hero band on Home; inside the app, the counter itself (search, tiles, running bill)
+   COLOUR night ground #0c0d10, cream ink, note colours per section / business type; green only for rising money
+   TYPE   Martel for headlines, Hind (+ Hind Guntur for Telugu) for text */
+:root{--bg:#0c0d10;--sf:#15171c;--sf2:#1b1e25;--fld:#101216;--ln:rgba(255,255,255,.08);--ln2:rgba(255,255,255,.16);--ink:#f2efe6;--mut:#a3a19a;--up:#3fd08f;--dn:#ff6f7d;--amb:#f3a03f;--c:#a99bff;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-text-size-adjust:100%;overflow-x:clip;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font:400 15.5px/1.55 Hind,"Hind Guntur",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh}
+a{color:inherit}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px;border-radius:8px}
+.mt{font-family:Martel,Georgia,serif;font-weight:800}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(12,13,16,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
+.tb{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;min-height:60px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;margin-right:auto;min-width:0}
+.logo .mk{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,var(--sf));color:var(--c);flex:none;overflow:hidden;border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.logo .mk img{width:100%;height:100%;object-fit:contain;background:#fff}
+.logo b{font:800 18px/1.1 Martel,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo small{display:block;color:var(--mut);font-size:12px;line-height:1.2}
+.pro{font:700 11px/1 Hind,sans-serif;color:#1a1306;background:#f0a541;padding:4px 6px 3px;border-radius:6px;letter-spacing:.04em}
+.tl{display:flex;align-items:center;gap:8px}
+.tl a,.tl button.lk{font-weight:600;font-size:14.5px;text-decoration:none;padding:8px 12px;border-radius:12px;background:none;border:0;white-space:nowrap}
+.tl a:hover,.tl button.lk:hover{background:var(--sf)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;padding:6px 10px;border-radius:999px;text-decoration:none;white-space:nowrap;border:1px solid var(--ln2)}
+.chip.tr{color:var(--amb);border-color:color-mix(in srgb,var(--amb) 45%,transparent);background:color-mix(in srgb,var(--amb) 10%,transparent)}
+.chip.pr{color:var(--up);border-color:color-mix(in srgb,var(--up) 45%,transparent);background:color-mix(in srgb,var(--up) 10%,transparent)}
+.icb{background:var(--sf);border:1px solid var(--ln);border-radius:12px;min-width:42px;height:42px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px}
+nav.an{display:flex;gap:2px;background:var(--sf);padding:4px;border-radius:14px;border:1px solid var(--ln)}
+nav.an a{display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:11px;text-decoration:none;color:var(--mut);font-weight:600;font-size:14.5px;white-space:nowrap}
+nav.an a.on{background:color-mix(in srgb,var(--c) 18%,var(--sf2));color:var(--ink)}nav.an a.on svg{color:var(--c)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:600;font-size:15.5px;padding:12px 18px;min-height:48px;border-radius:14px;border:1px solid var(--ln2);background:transparent;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:none}
+.btn.pri{background:var(--ink);color:#14120d;border-color:var(--ink)}
+.btn.acc{background:var(--c);color:#111;border-color:var(--c)}
+.btn.dng{color:var(--dn);border-color:color-mix(in srgb,var(--dn) 45%,transparent)}
+.btn.big{width:100%;min-height:58px;font-size:17px}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.lnk{background:none;border:0;color:var(--c);font-weight:600;padding:6px 4px;min-height:40px;text-decoration:none}
+/* layout */
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 48px}
+.narrow{max-width:760px;margin:0 auto;padding:0 16px}
+h1{font:800 clamp(30px,6vw,46px)/1.08 Martel,Georgia,serif;letter-spacing:-.01em;margin:18px 0 8px;text-wrap:balance}
+h2{font:800 22px/1.25 Martel,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+h3{font-weight:600;font-size:17px;margin:0 0 10px}
+.lead{color:#d0ccc2;font-size:16.5px;max-width:56ch}
+.sub{color:var(--mut);font-size:14.5px;margin:0 0 16px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:18px}
+.k{background:color-mix(in srgb,var(--k) 9%,var(--sf));border-color:color-mix(in srgb,var(--k) 26%,transparent)}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}.rv.in{opacity:1;transform:none}
+/* home */
+.hero{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:4;height:clamp(200px,30vh,270px);margin:8px 0 0;border-radius:22px;overflow:hidden;background:var(--sf);border:1px solid rgba(169,155,255,.28);box-shadow:0 14px 24px -6px var(--bg)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}.hero .pb{position:absolute;left:0;bottom:0;height:3px;width:0}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--mut);font-size:13px;margin:10px 0 4px}
+.trust span{display:flex;align-items:center;gap:6px}.trust span:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--up)}
+.sec{margin-top:34px}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f{border-radius:16px;padding:13px 13px 12px;border:1px solid}
+.f .ic,.ti{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 20%,transparent);color:var(--k);margin-bottom:9px}
+.f b{display:block;font-weight:600;font-size:15px;line-height:1.3}.f p{color:var(--mut);font-size:13px;line-height:1.4;margin-top:3px}
+.f.wide{grid-column:1/-1}
+.bt{display:flex;flex-wrap:wrap;gap:8px}
+.bt span{display:inline-flex;align-items:center;gap:7px;padding:8px 12px 7px;border-radius:999px;font-size:14px;font-weight:600;color:var(--k);background:color-mix(in srgb,var(--k) 10%,var(--sf));border:1px solid color-mix(in srgb,var(--k) 28%,transparent)}
+.steps{counter-reset:s;list-style:none;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:12px 14px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);font-size:14.5px}
+.steps li:before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 14px Martel,serif;background:rgba(169,155,255,.16);color:#a99bff}
+.end{margin:34px 0 0;padding:22px 18px;border-radius:22px;background:linear-gradient(160deg,#211d3a,#15171c 75%);border:1px solid rgba(169,155,255,.25)}
+.fine{color:var(--mut);font-size:12px;margin:22px 0 calc(24px + env(safe-area-inset-bottom))}
+/* pricing */
+.cyc{display:inline-flex;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:4px;gap:4px;margin:4px 0 16px}
+.cyc button{border:0;background:none;border-radius:11px;padding:9px 14px;font-weight:600;color:var(--mut)}
+.cyc button.on{background:var(--sf2);color:var(--ink)}.cyc em{font-style:normal;color:var(--up);font-size:12.5px;margin-left:4px}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.plan{position:relative;display:flex;flex-direction:column;gap:10px}
+.plan.hot{--k:#f3a03f;box-shadow:0 0 0 1px color-mix(in srgb,var(--k) 40%,transparent),0 18px 40px -18px color-mix(in srgb,var(--k) 55%,transparent)}
+.plan .badge{position:absolute;top:-11px;right:16px;background:#f0a541;color:#1a1306;font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px}
+.pr{font:800 38px/1 Martel,Georgia,serif;white-space:nowrap}.pr small{font:600 14px Hind,sans-serif;color:var(--mut);margin-left:4px}
+.ul{list-style:none;display:grid;gap:7px;font-size:14.5px;margin:4px 0 8px}
+.ul li{display:grid;grid-template-columns:20px 1fr;gap:6px;align-items:start}.ul li svg{color:var(--up);margin-top:3px}
+.plan .btn{margin-top:auto}
+.faq details{border-bottom:1px solid var(--ln);padding:12px 0}.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}.faq summary:after{content:"+";color:var(--mut)}.faq details[open] summary:after{content:"−"}.faq p{color:var(--mut);font-size:14.5px;margin-top:6px}
+/* forms */
+input,select{background:var(--fld);border:1px solid var(--ln2);border-radius:12px;padding:10px 12px;min-height:48px;font-size:16px;width:100%;color:var(--ink)}
+input::placeholder{color:#6f6d67}input:focus,select:focus{border-color:var(--c);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:12px;color:#d8d4ca}label>input,label>select,label>.inrow{margin-top:5px}
+.inrow{display:flex;gap:8px}.inrow input{flex:1}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.err{color:var(--dn);font-size:14px;min-height:20px;margin:-4px 0 8px}
+.auth{max-width:440px;margin:4vh auto 40px;padding:0 16px}
+.auth .card{padding:24px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:14px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--ln)}
+.demo{border:1px dashed color-mix(in srgb,var(--amb) 50%,transparent);background:color-mix(in srgb,var(--amb) 7%,transparent);color:#e9d9b8;border-radius:14px;padding:10px 12px;font-size:13.5px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600}.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--c)}
+/* app */
+.step{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-bottom:12px}
+.step span{width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);display:grid;place-items:center;font:800 13px Martel,serif;flex:none}
+.bill{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.sbox{display:flex;align-items:center;gap:8px;background:var(--fld);border:1px solid var(--ln2);border-radius:16px;padding:4px 4px 4px 14px;color:var(--mut)}
+.sbox:focus-within{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.sbox input{border:0;background:none;min-height:50px;font-size:17px;flex:1;outline:0;box-shadow:none;padding:0}
+.scanb{background:var(--c);color:#111;border:0;border-radius:12px;height:50px;padding:0 16px;display:flex;align-items:center;gap:8px;font-weight:600;flex:none}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:16px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tile{text-align:left;background:color-mix(in srgb,var(--c) 6%,var(--sf2));border:1px solid var(--ln);border-radius:16px;padding:12px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;transition:transform .12s,border-color .12s}
+.tile:hover:not(:disabled){border-color:color-mix(in srgb,var(--c) 55%,transparent)}.tile:active:not(:disabled){transform:scale(.97)}
+.tile b{font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile em{font-style:normal;font-weight:600;color:var(--ink);white-space:nowrap}.tile small{color:var(--mut);font-size:12px}
+.tile:disabled{opacity:.4;cursor:not-allowed}
+.rows>button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:12px 6px;min-height:58px}
+.rows>button:hover:not(:disabled){background:var(--sf2)}.rows>button:disabled{opacity:.4;cursor:not-allowed}
+.rows small{color:var(--mut);font-size:13px}.rows .p{text-align:right;font-weight:600;white-space:nowrap}
+.addnew{width:100%;margin-top:10px;border:1.5px dashed color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent);color:var(--c);border-radius:14px;min-height:52px;font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;font-style:normal}
+.t-ok{background:rgba(63,208,143,.12);color:var(--up)}.t-low{background:rgba(243,160,63,.13);color:var(--amb)}.t-bad{background:rgba(255,111,125,.13);color:var(--dn)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto 32px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}
+.line small{display:block;color:var(--mut);font-size:12px}.line .amt{font-weight:600;text-align:right;white-space:nowrap;min-width:72px}
+.stp{display:flex;align-items:center;background:var(--fld);border:1px solid var(--ln);border-radius:12px}
+.stp button{width:38px;height:40px;border:0;background:none;display:grid;place-items:center;color:var(--c)}
+.stp input{width:54px;min-height:40px;border:0;background:none;text-align:center;padding:0;font-weight:600;box-shadow:none}
+.rm{border:0;background:none;color:var(--mut);width:32px;height:40px;display:grid;place-items:center}
+.empty{color:var(--mut);padding:18px 0;text-align:center}
+.tot{display:grid;gap:6px;margin-top:14px;font-size:15px}.tot>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grand{font:800 clamp(26px,4vw,34px)/1.2 Martel,Georgia,serif;border-top:1px dashed var(--ln2);padding-top:12px;margin-top:6px}.grand span:last-child{color:var(--up)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{border:1px solid var(--ln2);background:var(--fld);border-radius:14px;min-height:50px;font-weight:600}
+.seg button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--sf));color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi span{color:var(--mut);font-size:13.5px;font-weight:600}.kpi b{display:block;font:800 clamp(22px,3vw,30px)/1.3 Martel,Georgia,serif;white-space:nowrap}
+.kpi.al b{color:var(--dn)}
+.g2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.bars{display:grid;gap:10px}.br{display:grid;grid-template-columns:5em minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:14px}
+.br i{display:block;height:22px;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,transparent),var(--c));min-width:4px}.br em{font-style:normal;text-align:right;font-weight:600;white-space:nowrap}
+.list{list-style:none}.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln);font-size:15px}.list li:first-child{border-top:0}.list small{display:block;color:var(--mut);font-size:12px}
+.lock{position:relative}.lock>.lk2{position:absolute;inset:0;border-radius:20px;background:rgba(12,13,16,.72);backdrop-filter:blur(3px);display:grid;place-items:center;text-align:center;padding:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--ln2)}td{padding:11px 6px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.n{text-align:right;white-space:nowrap}td small{color:var(--mut);font-size:12px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.tools>input{flex:1 1 220px;width:auto}.tools>select{flex:0 1 210px;width:auto}
+.ov{position:fixed;inset:0;background:rgba(5,6,8,.7);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:40}
+.ov.show{display:flex}.modal{background:var(--sf);border:1px solid var(--ln2);border-radius:22px;padding:22px;width:min(580px,100%)}.modal.wide{width:min(860px,100%)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.acts>*{flex:1 1 140px}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px}.sug:empty{display:none}
+.sug button{border:1px solid var(--ln2);background:var(--fld);border-radius:999px;padding:7px 12px;font-size:14px;min-height:38px;text-align:left}.sug button b{color:var(--up)}
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .aim{position:absolute;inset:22% 12%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.note{color:var(--mut);font-size:13px}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.type{text-align:left;border-radius:18px;padding:16px;min-height:150px;display:flex;flex-direction:column;gap:8px;border:1px solid;transition:transform .15s}
+.type:hover{transform:translateY(-3px)}.type b{font-weight:600;font-size:16px}.type small{color:var(--mut);font-size:13px;line-height:1.4}
+.mbar{display:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:#14120d;padding:12px 18px;border-radius:14px;font-weight:600;transition:transform .25s;z-index:50;max-width:90vw}#toast.show{transform:translate(-50%,0)}
+.pvw{background:#0a0b0e;border:1px solid var(--ln);border-radius:16px;padding:14px;overflow:auto}
+.lgRow{display:flex;gap:14px;align-items:center;margin-bottom:14px}.lgP{width:72px;height:72px;border-radius:16px;border:1px dashed var(--ln2);display:grid;place-items:center;flex:none;background:#fff;color:#555;overflow:hidden}.lgP img{width:100%;height:100%;object-fit:contain}
+.sumr{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15px}.sumr span:first-child{color:var(--mut)}
+.meter{height:8px;border-radius:99px;background:var(--fld);overflow:hidden;margin:6px 0 12px}.meter i{display:block;height:100%;background:var(--c);border-radius:99px}
+/* invoice: always paper */
+.invoice{--k:#0b7a6e;background:#fff;color:#111;font:13px/1.45 Hind,"Hind Guntur",sans-serif;padding:24px;margin:0 auto;max-width:760px;border-radius:6px}
+.invoice table{font-size:12.5px;margin-top:4px}.invoice th{color:#444;border-bottom:1.5px solid #111;padding:6px 4px;font-size:12px}.invoice td{border-bottom:1px solid #e3e5e8;padding:6px 4px;color:#111}.invoice td small{display:block;color:#666;font-size:11px}
+.ih{display:flex;gap:16px;align-items:center;border-bottom:3px solid var(--k);padding-bottom:12px;font-size:12.5px;color:#333}
+.ih img{width:72px;height:72px;object-fit:contain;flex:none}.sn{display:block;font:800 21px/1.2 Martel,Georgia,serif;color:var(--k)}.tg{font-style:italic;color:#555}
+.ihd{text-align:center;font-weight:600;margin:10px 0 8px;font-size:14px}
+.im{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 18px;margin-bottom:8px}.im div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted #ccc;padding:3px 0}.im span{color:#666}.im b{text-align:right}
+.isum{margin-left:auto;width:min(290px,100%);margin-top:8px}.isum div{display:flex;justify-content:space-between;padding:2px 0}.isum .gt{font-size:19px;font-weight:600;border-top:1.5px solid #111;margin-top:4px;padding-top:6px}
+.iw{font-size:12px;color:#333;margin:8px 0}.igst{max-width:420px}
+.if{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:26px;font-size:12px;color:#444}.sig{border-top:1px solid #111;padding-top:4px;min-width:160px;text-align:center;color:#111}.sig small{color:#555}
+.ty{text-align:center;margin-top:14px;font-size:12px;color:#555}
+.sz-80,.sz-58{padding:12px 10px;font-size:11.5px;border-radius:2px}.sz-80{max-width:302px}.sz-58{max-width:219px}
+.sz-80 .ih,.sz-58 .ih{flex-direction:column;text-align:center;gap:6px;border-bottom:1px dashed #111}.sz-80 .ih img,.sz-58 .ih img{width:52px;height:52px}.sz-80 .sn,.sz-58 .sn{font-size:16px;color:#111}
+.sz-80 .c-x,.sz-58 .c-x,.sz-58 .c-r{display:none}.sz-80 .im,.sz-58 .im{grid-template-columns:minmax(0,1fr)}
+.sz-80 table,.sz-58 table{font-size:11px}.sz-80 .isum,.sz-58 .isum{width:100%}.sz-80 .isum .gt,.sz-58 .isum .gt{font-size:16px}
+.sz-80 .if,.sz-58 .if{flex-direction:column;align-items:center;text-align:center;margin-top:16px}.sz-80 .igst,.sz-58 .igst{font-size:10.5px}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--ln)}.rw small{color:var(--mut);font-size:13px}.sq{color:var(--ink);font-weight:600}
+.ubs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ub{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:88px;min-height:54px;padding:6px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 10%,var(--fld));font-weight:600;font-size:14.5px;line-height:1.25}
+.ub em{font-style:normal;font-size:12px;color:var(--mut);font-weight:400}.ub:disabled{opacity:.4;cursor:not-allowed}
+.usel{min-height:34px;padding:2px 8px;font-size:14px;width:auto;margin-top:4px}
+.pin{width:100px;min-height:38px;padding:4px 8px;text-align:right;display:inline-block}
+textarea{width:100%;background:var(--fld);border:1px solid var(--ln2);border-radius:12px;padding:10px 12px;color:var(--ink);font:inherit;font-size:15px;margin-top:8px}
+.imp{border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:14px}.imp summary{cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
+code{font-size:12px;color:var(--ink);word-break:break-word}
+.bk{border:1px solid var(--ln);border-radius:16px;padding:12px;margin-bottom:10px;background:var(--sf2)}.bk.bad{border-color:var(--dn)}
+.bkh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.bkh b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c);font-size:12px;flex:none}
+.bkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 10px}.bkg label{font-size:12.5px;margin-bottom:8px}.bkg input,.bkg select{min-height:42px;font-size:15px;padding:8px 10px}
+@media(max-width:600px){.rw{grid-template-columns:minmax(0,1fr)}.ubs{justify-content:flex-start}}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}body{background:#fff}#print{display:block}#print .invoice{padding:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(min-width:640px){.feat{grid-template-columns:repeat(3,minmax(0,1fr))}.f.wide{grid-column:auto}}
+@media(max-width:900px){
+ .bill,.g2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.types{grid-template-columns:repeat(2,minmax(0,1fr))}
+ nav.an{position:fixed;left:0;right:0;bottom:0;z-index:20;border-radius:0;border:0;border-top:1px solid var(--ln);background:rgba(12,13,16,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+ nav.an a{flex:1;flex-direction:column;gap:2px;font-size:12px;padding:6px 2px}
+ body.app{padding-bottom:84px}body.app #toast{bottom:150px}
+ .mbar.show{display:flex;position:fixed;left:10px;right:10px;bottom:82px;z-index:15;background:var(--ink);color:#14120d;border:0;border-radius:16px;min-height:56px;padding:0 18px;align-items:center;justify-content:space-between;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+ .hide-m{display:none!important}
+}
+@media(max-width:600px){.plans,.f2{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}.stack td:empty{display:none}.br{grid-template-columns:3.6em minmax(0,1fr) 6em}.scanb span,.hide-s{display:none!important}.logo b{max-width:40vw}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="tb" id="hbar"></div></header>
+<main id="main"><div class="wrap"><p class="sub">Loading…</p></div></main>
+<button class="mbar" id="mbar"></button>
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+<div id="print"></div><style id="pstyle"></style>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+(Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const inr0=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const money=n=>(Math.round(n*100)/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const daysTo=s=>Math.round((parseD(s)-today())/864e5);
+const fmtD=s=>parseD(s).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+const fmtDt=ts=>new Date(ts).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+const fmtT=ts=>new Date(ts).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const uniq=a=>[...new Set(a)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const IC={medical:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',kirana:'<path d="M3 9h18l-2 11H5z"/><path d="M8 9l4-6 4 6M9 13v4M15 13v4"/>',clothing:'<path d="M8 3l4 3 4-3 5 4-3 4-2-1v11H8V10l-2 1-3-4z"/>',restaurant:'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M18 21V3c-2 0-4 3-4 8h4"/>',mobile:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',hardware:'<path d="M15 4l5 5-3 3-5-5zM12 7L3 16l5 5 9-9"/>',bakery:'<path d="M4 21h16v-7H4zM4 14c2-3 14-3 16 0M8 10V7M12 10V6M16 10V7"/>',general:'<path d="M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>',receipt:'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',chart:'<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',scan:'<path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4M7 12h10"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',check:'<path d="M5 12l5 5L20 7"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>',wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/><path d="M9 9c0 3 3 6 6 6"/>',bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',lang:'<path d="M3 5h10M8 3v2M5 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8M13 21l4-10 4 10M14.5 18h5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'};
+const ic=(k,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+
+/* ---------- Business templates ---------- */
+const T={
+ medical:{en:'Medical shop',te:'మెడికల్ షాప్',c:'#4cb9e6',d:['Batch, expiry alerts, doctor details','బ్యాచ్, ఎక్స్‌పైరీ అలర్ట్స్, డాక్టర్ వివరాలు'],units:['strip','bottle','pcs','box'],gst:12,stock:true,
+  f:[{k:'batch',en:'Batch no.',te:'బ్యాచ్ నం.',t:'text'},{k:'exp',en:'Expiry date',te:'ఎక్స్‌పైరీ తేదీ',t:'date'}],
+  cat:[['Paracetamol 650 mg Tab (15)',32,12,'strip'],['Azithromycin 500 mg Tab (3)',72,12,'strip'],['Pantoprazole 40 mg Tab (15)',155,12,'strip'],['Cetirizine 10 mg Tab (10)',22,12,'strip'],['Amoxicillin 500 mg Cap (10)',98,12,'strip'],['Ibuprofen 400 mg Tab (15)',29,12,'strip'],['ORS Sachet 21 g',21,5,'pcs'],['Cough Syrup 100 ml',118,12,'bottle'],['Metformin 500 mg Tab (20)',38,12,'strip'],['Amlodipine 5 mg Tab (15)',52,12,'strip'],['Vitamin C 500 mg Chewable (15)',45,18,'strip'],['Calcium + Vitamin D3 Tab (15)',120,12,'strip'],['Antiseptic Liquid 250 ml',142,18,'bottle'],['Hand Sanitizer 200 ml',99,18,'bottle'],['Crepe Bandage 10 cm',165,12,'pcs'],['Cotton Roll 100 g',65,12,'pcs'],['Digital Thermometer',249,18,'pcs'],['Antacid Syrup 170 ml',125,12,'bottle'],['Pain Relief Spray 55 g',199,18,'pcs'],['Multivitamin Tab (15)',180,18,'strip']]},
+ kirana:{en:'Kirana / grocery',te:'కిరాణా షాప్',c:'#f3a03f',d:['Loose items by kg/litre, best-before dates','kg/లీటర్ లూజ్ అమ్మకాలు, బెస్ట్ బిఫోర్ తేదీ'],units:['kg','L','pcs','pkt','dozen'],gst:5,stock:true,
+  f:[{k:'brand',en:'Brand',te:'బ్రాండ్',t:'text'},{k:'exp',en:'Best before',te:'బెస్ట్ బిఫోర్',t:'date'}],
+  cat:[['Sona Masoori Rice',62,0,'kg'],['Toor Dal',160,0,'kg'],['Moong Dal',130,0,'kg'],['Sugar',46,5,'kg'],['Wheat Atta 5 kg',280,5,'pkt'],['Sunflower Oil 1 L',155,5,'pkt'],['Groundnut Oil 1 L',190,5,'pkt'],['Salt 1 kg',28,0,'pkt'],['Tea Powder 250 g',140,5,'pkt'],['Turmeric Powder 100 g',40,5,'pkt'],['Red Chilli Powder 200 g',90,5,'pkt'],['Eggs',7,0,'pcs'],['Milk 500 ml',30,0,'pkt'],['Bread',45,0,'pkt'],['Onions',40,0,'kg'],['Tomatoes',30,0,'kg'],['Bathing Soap',40,18,'pcs'],['Detergent Powder 1 kg',120,18,'pkt'],['Toothpaste 150 g',105,18,'pcs'],['Biscuits',30,18,'pkt']]},
+ clothing:{en:'Clothing / textiles',te:'బట్టల షాప్',c:'#e85aa3',d:['Size and colour for every piece','ప్రతి పీస్‌కి సైజ్, కలర్'],units:['pcs','set','m'],gst:5,stock:true,
+  f:[{k:'size',en:'Size',te:'సైజ్',t:'select',o:['XS','S','M','L','XL','XXL','Free','Kids']},{k:'color',en:'Colour',te:'కలర్',t:'text'}],
+  cat:[['Cotton Shirt',799,5,'pcs'],['Formal Trousers',1199,5,'pcs'],['Jeans',1499,5,'pcs'],['T-shirt',499,5,'pcs'],['Kurta',899,5,'pcs'],['Cotton Saree',1499,5,'pcs'],['Leggings',349,5,'pcs'],['Kids Frock',599,5,'pcs'],['Dhoti',399,5,'pcs'],['Track Pants',699,5,'pcs'],['Nightwear Set',799,5,'set'],['Socks (pair)',99,5,'pcs'],['Dupatta',299,5,'pcs'],['Lungi',249,5,'pcs'],['Dress Material',120,5,'m']]},
+ restaurant:{en:'Restaurant / tiffin',te:'హోటల్ / టిఫిన్ సెంటర్',c:'#d99a66',d:['Menu by category, table number, no stock count','కేటగిరీ మెనూ, టేబుల్ నంబర్, స్టాక్ అవసరం లేదు'],units:['plate','pcs','cup','glass'],gst:5,stock:false,
+  f:[{k:'cat',en:'Category',te:'కేటగిరీ',t:'select',o:['Tiffin','Biryani','Meals','Starters','Curries','Breads','Drinks','Desserts']}],
+  cat:[['Idli (2)',40,5,'plate','Tiffin'],['Masala Dosa',70,5,'plate','Tiffin'],['Plain Dosa',50,5,'plate','Tiffin'],['Vada (2)',45,5,'plate','Tiffin'],['Puri',60,5,'plate','Tiffin'],['Chicken Biryani',249,5,'plate','Biryani'],['Mutton Biryani',349,5,'plate','Biryani'],['Veg Biryani',179,5,'plate','Biryani'],['Veg Meals',120,5,'plate','Meals'],['Chicken 65',220,5,'plate','Starters'],['Paneer Butter Masala',220,5,'plate','Curries'],['Butter Naan',45,5,'pcs','Breads'],['Tea',15,5,'cup','Drinks'],['Filter Coffee',20,5,'cup','Drinks'],['Fresh Lime Soda',50,5,'glass','Drinks'],['Gulab Jamun (2)',50,5,'plate','Desserts']]},
+ mobile:{en:'Mobile & electronics',te:'మొబైల్ & ఎలక్ట్రానిక్స్',c:'#a99bff',d:['Brand, warranty, IMEI / serial on bill','బ్రాండ్, వారంటీ, బిల్‌పై IMEI / సీరియల్'],units:['pcs','box'],gst:18,stock:true,
+  f:[{k:'brand',en:'Brand',te:'బ్రాండ్',t:'text'},{k:'warranty',en:'Warranty (months)',te:'వారంటీ (నెలలు)',t:'number'}],
+  cat:[['USB-C Charger 25 W',899,18,'pcs'],['Fast Charging Cable 1 m',249,18,'pcs'],['Tempered Glass',199,18,'pcs'],['Phone Back Cover',249,18,'pcs'],['Wired Earphones',399,18,'pcs'],['Bluetooth Earbuds',1499,18,'pcs'],['Power Bank 10000 mAh',1299,18,'pcs'],['Memory Card 64 GB',599,18,'pcs'],['Pen Drive 32 GB',449,18,'pcs'],['Smart Watch',1999,18,'pcs'],['Bluetooth Speaker',1299,18,'pcs'],['Car Charger',399,18,'pcs']]},
+ hardware:{en:'Hardware & electricals',te:'హార్డ్‌వేర్ & ఎలక్ట్రికల్స్',c:'#bdb8a6',d:['Units by metre, kg, box; brand','మీటర్, kg, బాక్స్ యూనిట్స్; బ్రాండ్'],units:['pcs','m','kg','box','L','bag'],gst:18,stock:true,
+  f:[{k:'brand',en:'Brand',te:'బ్రాండ్',t:'text'}],
+  cat:[['Cement Bag 50 kg',380,28,'bag'],['PVC Pipe 1 inch',60,18,'m'],['Wall Putty 20 kg',750,18,'bag'],['Emulsion Paint 1 L',320,18,'L'],['Paint Brush 2 inch',80,18,'pcs'],['Screws (box of 100)',120,18,'box'],['Nails',110,18,'kg'],['LED Bulb 9 W',99,18,'pcs'],['Switch 6 A',45,18,'pcs'],['Electrical Wire 1.5 mm (90 m)',1450,18,'box'],['Hammer',250,18,'pcs'],['Measuring Tape 5 m',180,18,'pcs'],['Padlock',220,18,'pcs'],['Brass Tap',450,18,'pcs']]},
+ bakery:{en:'Bakery & sweets',te:'బేకరీ & స్వీట్స్',c:'#e58a8a',d:['Use-by dates, sell by kg or piece','యూజ్-బై తేదీ, kg లేదా పీస్ అమ్మకం'],units:['pcs','kg','box','pkt'],gst:5,stock:true,
+  f:[{k:'exp',en:'Use by',te:'యూజ్ బై',t:'date'}],
+  cat:[['Veg Puff',25,5,'pcs'],['Egg Puff',30,5,'pcs'],['Chicken Puff',40,5,'pcs'],['Bread Loaf',45,0,'pkt'],['Bun',15,5,'pcs'],['Black Forest Cake',650,18,'kg'],['Pineapple Pastry',60,18,'pcs'],['Cookies 250 g',120,18,'box'],['Rusk 200 g',60,5,'pkt'],['Kaju Katli',1100,5,'kg'],['Mysore Pak',600,5,'kg'],['Laddu',20,5,'pcs'],['Samosa',20,5,'pcs']]},
+ general:{en:'Other / general store',te:'ఇతర / జనరల్ స్టోర్',c:'#b7d14f',d:['Simple items, price and stock','సింపుల్ వస్తువులు, ధర, స్టాక్'],units:['pcs','kg','L','box','pkt'],gst:18,stock:true,f:[],
+  cat:[['Notebook 200 pages',60,12,'pcs'],['Ball Pen',10,18,'pcs'],['AA Batteries (pair)',40,18,'pkt'],['Umbrella',299,12,'pcs'],['Water Bottle 1 L',149,18,'pcs'],['Plastic Bucket',199,18,'pcs'],['Steel Tumbler',89,12,'pcs'],['Gift Wrap Sheet',20,12,'pcs']]}
+};
+for(const k in T){T[k].bf=T[k].bf||[];T[k].sf=T[k].sf||[]}
+const FSSAI=[{k:'fssai',en:'FSSAI licence no.',te:'FSSAI లైసెన్స్ నం.'}];
+T.medical.sf=[{k:'dl',en:'Drug licence no.',te:'డ్రగ్ లైసెన్స్ నం.'},{k:'pharmacist',en:'Pharmacist name',te:'ఫార్మసిస్ట్ పేరు'}];
+T.kirana.sf=T.restaurant.sf=T.bakery.sf=FSSAI;
+T.medical.bf=[{k:'doctor',en:'Doctor name',te:'డాక్టర్ పేరు',s:'Dr. K. Ramesh, MBBS'},{k:'docreg',en:'Doctor reg. no.',te:'డాక్టర్ రిజి. నం.',s:'TSMC 45821'},{k:'clinic',en:'Clinic / hospital',te:'క్లినిక్ / హాస్పిటల్',s:'City Care Clinic, Ameerpet'}];
+T.restaurant.bf=[{k:'table',en:'Table no.',te:'టేబుల్ నం.',s:'5'}];T.mobile.bf=[{k:'serial',en:'IMEI / serial no.',te:'IMEI / సీరియల్ నం.',s:'356938035643809'}];
+T.medical.custL={en:'Patient name',te:'పేషెంట్ పేరు'};T.medical.sign={en:'Pharmacist signature',te:'ఫార్మసిస్ట్ సంతకం'};
+const LOOSE=['kg','L','m'];
+/* pack + loose units: stock is kept in the smallest unit (tab, g, ml, pcs); price is per full pack */
+const SUB={strip:['tab','cap'],box:['pcs','strip'],kg:['g'],L:['ml'],dozen:['pcs'],pkt:['pcs'],set:['pcs'],bag:['kg'],m:['cm']},FIXED={kg:1000,L:1000,dozen:12,m:100},WT=['kg','L','m'];
+function packOf(name,unit){const m=String(name||'').match(/\((\d+)\)/);if(unit==='strip')return{sub:/\bcap/i.test(name||'')?'cap':'tab',per:m&&+m[1]>1?+m[1]:10};if(FIXED[unit])return{sub:SUB[unit][0],per:FIXED[unit]};return{sub:'',per:1}}
+const hasSub=i=>!!(i&&i.sub&&i.per>1);
+const uPrice=(i,u)=>u==='s'&&hasSub(i)?i.price/i.per:i.price;
+const uName=(i,u)=>u==='s'&&hasSub(i)?i.sub:i.unit;
+const base=(i,u,q)=>u==='s'?q:q*(i.per||1);
+const stepOf=(i,u)=>u==='s'&&WT.includes(i.unit)?i.per/4:1;
+const perTxt=(u,s)=>lang()==='te'?`1 ${u} లో ఎన్ని ${s||'pcs'}?`:`How many ${s||'pcs'} in 1 ${u}?`;
+function stTxt(i){if(!hasSub(i))return fq(i.stock)+' '+i.unit;if(WT.includes(i.unit))return fq(Math.round(i.stock/i.per*1000)/1000)+' '+i.unit;const p=Math.floor(i.stock/i.per+1e-9),r=Math.round((i.stock-p*i.per)*100)/100;return(p?p+' '+i.unit:'')+(p&&r?' + ':'')+(r||!p?fq(r)+' '+i.sub:'')}
+const stFull=i=>hasSub(i)&&!WT.includes(i.unit)&&i.stock>=i.per?stTxt(i)+' = '+fq(i.stock)+' '+i.sub:stTxt(i);
+function norm(i){if(i.per==null){const pk=T[S.shop.type].stock?packOf(i.name,i.unit):{sub:'',per:1};i.sub=pk.sub;i.per=pk.per;i.stock=Math.round((+i.stock||0)*pk.per*100)/100}return i}
+function subOpts(u,sel){const o=uniq([...(SUB[u]||['pcs']),...(sel?[sel]:[])]);return`<option value="">${t('noLoose')}</option>`+o.map(s=>`<option ${s===sel?'selected':''}>${esc(s)}</option>`).join('')}
+
+/* ---------- Plans (prices are placeholders: change here) ---------- */
+const PRICE={month:299,year:2999},TRIAL_DAYS=7,FREE_ITEMS=50,FREE_BILLS=100;
+
+/* ---------- App strings EN / TE ---------- */
+const D={en:{billing:'Billing',items:'Items',dash:'Dashboard',bills:'Bills',find:'Find item',searchPh:'Type item name or scan code…',scan:'Scan',quick:'Tap to add',check:'Check the bill',pay:'Payment',cust:'Customer name',phone:'Phone',walkin:'Walk-in',opt:'Optional',empty:'Bill is empty. Tap an item to add it.',subtotal:'Subtotal',discount:'Discount %',disc:'Discount',gstinc:'GST included',round:'Round off',total:'Total',save:'Save bill',saved:'Bill saved · stock updated',noMatch:'No item found for this name.',addNew:'Add “%” as a new item',inStock:'in stock',out:'Out of stock',low:'Low stock',expired:'Expired',expSoon:'Expires in %d',ok:'OK',addItem:'Add item',editItem:'Edit item',edit:'Edit',name:'Item name',code:'Barcode / QR code',price:'Selling price ₹ (incl. GST)',gst:'GST %',unit:'Unit',stock:'Stock',min:'Alert when stock below',saveBtn:'Save',cancel:'Cancel',del:'Delete',delAgain:'Tap again to delete',scanTitle:'Scan barcode or QR code',scanHint:'Point the camera at the code. It adds itself.',noCam:'Camera is not available in this view. Take a photo of the code instead. A USB barcode scanner also works in the search box.',photo:'Take or choose a photo',notFound:'No code found. Try again a little closer.',today:'Sales today',week:'Last 7 days',billsToday:'Bills today',alerts:'Need attention',salesChart:'Sales, last 7 days',top:'Top selling',reorder:'Reorder these',expWatch:'Expiring within 60 days',payToday:'Payments today',allGood:'All good here.',recent:'Recent bills',view:'View',copy:'Copy bill',wa:'WhatsApp',close:'Close',settings:'Settings',shopName:'Shop name',addr:'Address',change:'Change business type',changeAgain:'Tap again: this deletes all items and bills',reset:'Reload sample items & bills',resetAgain:'Tap again to replace all data',whatSell:'What do you sell?',pickHint:'Pick your business. The right fields, units and alerts are set up for you.',start:'Start billing',sample:'Fill sample items and bills so I can try it',back:'Back',itemsN:'items',goBill:'View bill',all:'All items',attention:'Low stock or expiring',searchItems:'Search name or code…',noItems:'No items yet. Add your first item.',thanks:'Thank you, visit again!',billNo:'Bill',paidBy:'Paid by',qty:'Qty',amount:'Amount',item:'Item',status:'Status',allBills:'All bills',totalBilled:'Total billed',added:'Added',onlyLeft:'Only % in stock',codeNew:'New code — add this item',codeUsed:'This code is already used by another item',suggest:'Suggestions — tap to fill',gstNote:'Suggested prices and GST are samples. Change them to match your shop.',copied:'Bill copied',noCopy:'Copy not allowed here',lang:'తెలుగు',noBills:'No bills yet.',searchBills:'Search bill no. or customer…',startHint:'You can change everything later in Settings.',profile:'Shop profile',upLogo:'Upload logo',rmLogo:'Remove logo',logoHint:'PNG or JPG; square works best. Prints at the top of every bill.',tagline:'Tagline (optional)',email:'Email',design:'Bill design',size:'Printer / paper',a4:'A4 / A5 page printer',t80:'80 mm thermal printer',t58:'58 mm thermal printer',footer:'Note at the bottom of the bill',footPh:'e.g. Goods once sold will not be taken back',preview:'Live preview of your bill',print:'Print',framed:'Printing opens once the site is hosted (e.g. GitHub Pages). In this preview use Copy or WhatsApp.',date:'Date',rate:'Rate',taxable:'Taxable value',words:'Rupees % only',sign:'Authorised signatory',taxInv:'Tax invoice',billT:'Bill / cash memo',designBtn:'Logo & bill design',cgst:'CGST',sgst:'SGST',account:'Account & plan',free:'Free',trialL:'Pro trial · %d days left',proL:'Pro',proOnly:'Pro feature',unlock:'Try Pro free for 7 days',limitItems:'Free plan holds up to % items.',limitBills:'Free plan allows % bills a month.',logout:'Log out',bulk:'Add full stock',bulkT:'Add your full stock',bulkHint:'One row per item. Type a name and pick a suggestion, or type your own. The same name and batch adds to the stock you already have.',more:'+ 10 more rows',saveAll:'Save all items',import:'Import from Excel / CSV',importHint:'Upload a CSV file, or select rows in Excel, copy and paste below. In Excel: File → Save as → CSV. Columns in this order (or with these headings):',fill:'Fill rows',pasteHere:'Paste rows here…',needPrice:'Enter a price for the rows marked red',savedN:'% items saved',noRows:'No rows to save',rowsFilled:'% rows filled. Check them and tap Save all.',stockIn:'Add stock',looseAs:'Also sell loose as',noLoose:'Only full pack',perNeed:'Enter how many come in one pack',priceSaved:'Price updated',stockAdded:'Stock added',overLimit:'Free plan holds up to % items. Remove some rows or go Pro for unlimited items.'},
+te:{billing:'బిల్లింగ్',items:'వస్తువులు',dash:'డాష్‌బోర్డ్',bills:'బిల్స్',find:'వస్తువు వెతకండి',searchPh:'పేరు టైప్ చేయండి లేదా కోడ్ స్కాన్ చేయండి…',scan:'స్కాన్',quick:'Tap చేస్తే యాడ్ అవుతుంది',check:'బిల్ చూసుకోండి',pay:'పేమెంట్',cust:'కస్టమర్ పేరు',phone:'ఫోన్',walkin:'వాక్-ఇన్',opt:'అవసరమైతే',empty:'బిల్ ఖాళీగా ఉంది. వస్తువుపై tap చేయండి.',subtotal:'మొత్తం',discount:'డిస్కౌంట్ %',disc:'డిస్కౌంట్',gstinc:'GST కలిపి',round:'రౌండ్ ఆఫ్',total:'చెల్లించాల్సింది',save:'బిల్ సేవ్ చేయండి',saved:'బిల్ సేవ్ అయింది · స్టాక్ తగ్గింది',noMatch:'ఈ పేరుతో వస్తువు లేదు.',addNew:'“%” ని కొత్త వస్తువుగా యాడ్ చేయండి',inStock:'స్టాక్',out:'స్టాక్ లేదు',low:'స్టాక్ తక్కువ',expired:'ఎక్స్‌పైర్ అయింది',expSoon:'%d రోజుల్లో ఎక్స్‌పైర్',ok:'బాగుంది',addItem:'వస్తువు యాడ్ చేయండి',editItem:'వస్తువు మార్చండి',edit:'మార్చు',name:'వస్తువు పేరు',code:'బార్‌కోడ్ / QR కోడ్',price:'అమ్మే ధర ₹ (GST కలిపి)',gst:'GST %',unit:'యూనిట్',stock:'స్టాక్',min:'ఇంతకన్నా తగ్గితే అలర్ట్',saveBtn:'సేవ్',cancel:'రద్దు',del:'తొలగించు',delAgain:'తొలగించడానికి మళ్ళీ tap చేయండి',scanTitle:'బార్‌కోడ్ / QR స్కాన్',scanHint:'కెమెరాను కోడ్ వైపు చూపించండి. ఆటోమేటిక్‌గా యాడ్ అవుతుంది.',noCam:'ఇక్కడ కెమెరా ఓపెన్ అవ్వదు. కోడ్ ఫోటో తీయండి. USB బార్‌కోడ్ స్కానర్ కూడా సెర్చ్ బాక్స్‌లో పనిచేస్తుంది.',photo:'ఫోటో తీయండి / ఎంచుకోండి',notFound:'కోడ్ దొరకలేదు. ఇంకొంచెం దగ్గరగా మళ్ళీ ప్రయత్నించండి.',today:'ఈరోజు అమ్మకాలు',week:'గత 7 రోజులు',billsToday:'ఈరోజు బిల్స్',alerts:'చూడాల్సినవి',salesChart:'గత 7 రోజుల అమ్మకాలు',top:'ఎక్కువగా అమ్ముడైనవి',reorder:'మళ్ళీ తెప్పించాల్సినవి',expWatch:'60 రోజుల్లో ఎక్స్‌పైర్ అయ్యేవి',payToday:'ఈరోజు పేమెంట్స్',allGood:'అంతా బాగుంది.',recent:'ఇటీవలి బిల్స్',view:'చూడండి',copy:'బిల్ కాపీ',wa:'WhatsApp',close:'మూసివేయండి',settings:'సెట్టింగ్స్',shopName:'షాప్ పేరు',addr:'అడ్రస్',change:'బిజినెస్ టైప్ మార్చండి',changeAgain:'మళ్ళీ tap చేయండి: వస్తువులు, బిల్స్ అన్నీ పోతాయి',reset:'Sample డేటా మళ్ళీ లోడ్ చేయండి',resetAgain:'మళ్ళీ tap చేయండి: ఉన్న డేటా మారిపోతుంది',whatSell:'మీరు ఏం అమ్ముతారు?',pickHint:'మీ బిజినెస్ ఎంచుకోండి. దానికి తగ్గ ఫీల్డ్స్, యూనిట్స్, అలర్ట్స్ ఆటోమేటిక్‌గా వస్తాయి.',start:'బిల్లింగ్ మొదలుపెట్టండి',sample:'ప్రయత్నించడానికి sample వస్తువులు, బిల్స్ పెట్టండి',back:'వెనక్కి',itemsN:'వస్తువులు',goBill:'బిల్ చూడండి',all:'అన్నీ',attention:'స్టాక్ తక్కువ / ఎక్స్‌పైరీ',searchItems:'పేరు లేదా కోడ్ వెతకండి…',noItems:'ఇంకా వస్తువులు లేవు. మొదటిది యాడ్ చేయండి.',thanks:'ధన్యవాదాలు, మళ్ళీ రండి!',billNo:'బిల్',paidBy:'చెల్లింపు',qty:'సంఖ్య',amount:'మొత్తం',item:'వస్తువు',status:'స్థితి',allBills:'అన్ని బిల్స్',totalBilled:'మొత్తం బిల్ అయింది',added:'యాడ్ అయింది',onlyLeft:'స్టాక్‌లో % మాత్రమే ఉన్నాయి',codeNew:'కొత్త కోడ్ — ఈ వస్తువు యాడ్ చేయండి',codeUsed:'ఈ కోడ్ వేరే వస్తువుకి ఉంది',suggest:'సూచనలు — tap చేస్తే నిండుతుంది',gstNote:'సూచించిన ధరలు, GST sample మాత్రమే. మీ షాప్‌కి తగ్గట్టు మార్చుకోండి.',copied:'బిల్ కాపీ అయింది',noCopy:'ఇక్కడ కాపీ అవ్వదు',lang:'English',noBills:'ఇంకా బిల్స్ లేవు.',searchBills:'బిల్ నం. లేదా కస్టమర్ వెతకండి…',startHint:'తర్వాత సెట్టింగ్స్‌లో అన్నీ మార్చుకోవచ్చు.',profile:'షాప్ ప్రొఫైల్',upLogo:'లోగో అప్‌లోడ్',rmLogo:'లోగో తీసేయండి',logoHint:'PNG లేదా JPG; చతురస్రంగా ఉంటే బాగుంటుంది. ప్రతి బిల్ పైన ప్రింట్ అవుతుంది.',tagline:'ట్యాగ్‌లైన్ (అవసరమైతే)',email:'ఈమెయిల్',design:'బిల్ డిజైన్',size:'ప్రింటర్ / పేపర్',a4:'A4 / A5 పేజీ ప్రింటర్',t80:'80 mm థర్మల్ ప్రింటర్',t58:'58 mm థర్మల్ ప్రింటర్',footer:'బిల్ కింద రాయాల్సిన నోట్',footPh:'ఉదా: అమ్మిన వస్తువులు తిరిగి తీసుకోబడవు',preview:'మీ బిల్ లైవ్ ప్రివ్యూ',print:'ప్రింట్',framed:'సైట్ హోస్ట్ చేసిన తర్వాత (ఉదా: GitHub Pages) ప్రింట్ ఓపెన్ అవుతుంది. ఈ ప్రివ్యూలో Copy లేదా WhatsApp వాడండి.',date:'తేదీ',rate:'ధర',taxable:'ట్యాక్సబుల్ విలువ',words:'రూపాయలు: % మాత్రమే',sign:'అధీకృత సంతకం',taxInv:'ట్యాక్స్ ఇన్‌వాయిస్',billT:'బిల్ / క్యాష్ మెమో',designBtn:'లోగో & బిల్ డిజైన్',cgst:'CGST',sgst:'SGST',account:'అకౌంట్ & ప్లాన్',free:'Free',trialL:'Pro trial · %d రోజులు మిగిలాయి',proL:'Pro',proOnly:'Pro ఫీచర్',unlock:'Pro ని 7 రోజులు ఉచితంగా వాడండి',limitItems:'Free ప్లాన్‌లో % వస్తువుల వరకే.',limitBills:'Free ప్లాన్‌లో నెలకు % బిల్స్ వరకే.',logout:'లాగ్ అవుట్',bulk:'మొత్తం స్టాక్ యాడ్',bulkT:'మీ మొత్తం స్టాక్ యాడ్ చేయండి',bulkHint:'ఒక్కో వస్తువుకి ఒక్కో row. పేరు టైప్ చేసి సూచన ఎంచుకోండి, లేదా మీరే టైప్ చేయండి. అదే పేరు, అదే బ్యాచ్ అయితే ఉన్న స్టాక్‌కి కలుస్తుంది.',more:'+ ఇంకో 10 rows',saveAll:'అన్నీ సేవ్ చేయండి',import:'Excel / CSV నుండి ఇంపోర్ట్',importHint:'CSV ఫైల్ అప్‌లోడ్ చేయండి, లేదా Excel లో rows కాపీ చేసి కింద పేస్ట్ చేయండి. Excel లో: File → Save as → CSV. కాలమ్స్ ఈ వరుసలో:',fill:'Rows నింపండి',pasteHere:'ఇక్కడ పేస్ట్ చేయండి…',needPrice:'ఎరుపు rows కి ధర ఎంటర్ చేయండి',savedN:'% వస్తువులు సేవ్ అయ్యాయి',noRows:'సేవ్ చేయడానికి rows లేవు',rowsFilled:'% rows నిండాయి. చెక్ చేసి అన్నీ సేవ్ నొక్కండి.',stockIn:'స్టాక్ యాడ్',looseAs:'లూజ్‌గా కూడా అమ్మాలా?',noLoose:'పూర్తి ప్యాక్ మాత్రమే',perNeed:'ఒక్క ప్యాక్‌లో ఎన్ని ఉంటాయో ఎంటర్ చేయండి',priceSaved:'ధర మారింది',stockAdded:'స్టాక్ యాడ్ అయింది',overLimit:'Free ప్లాన్‌లో % వస్తువుల వరకే. కొన్ని rows తీసేయండి లేదా Pro తీసుకోండి.'}};
+
+/* ---------- Storage, accounts, session (demo: this browser only; swap for Supabase Auth when hosted) ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let users=LS.get('sd-users',{}),me=LS.get('sd-session',null),S=null,afterAuth=null,cyc='month',ob={step:1};
+async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return'w'+h}}
+function loadS(){S=me?LS.get('sd-data:'+me,null):null;if(me&&!S){S={lang:'en',shop:null,items:[],bills:[],next:1001,sub:{plan:'free'}};save()}if(S){S.sub=S.sub||{plan:'free'};if(S.shop)S.items.forEach(norm);tickSub()}}
+function save(){if(me&&S)LS.set('sd-data:'+me,S)}
+function addCycle(ts,c){const d=new Date(ts);c==='year'?d.setFullYear(d.getFullYear()+1):d.setMonth(d.getMonth()+1);return d.getTime()}
+function tickSub(){const s=S.sub,now=Date.now();
+  if(s.plan==='trial'&&now>=s.trialEnd){if(s.autopay){s.plan='pro';s.next=s.trialEnd;}else{s.plan='free';}}
+  if(s.plan==='pro'){let g=0;while(now>=s.next&&g++<60){if(!s.autopay){s.plan='free';break}(s.hist=s.hist||[]).push({ts:s.next,amt:PRICE[s.cycle],note:'Autopay · demo'});s.next=addCycle(s.next,s.cycle)}}
+  save()}
+const isPro=()=>S&&(S.sub.plan==='pro'||(S.sub.plan==='trial'&&Date.now()<S.sub.trialEnd));
+const trialLeft=()=>Math.max(0,Math.ceil((S.sub.trialEnd-Date.now())/864e5));
+const billsThisMonth=()=>{const d=today();d.setDate(1);return S.bills.filter(b=>b.ts>=d.getTime()&&!b.sample).length};
+
+const lang=()=>S?S.lang:'en';
+const t=(k,v)=>{let s=(D[lang()]||D.en)[k]??D.en[k]??k;return v==null?s:s.replace('%d',v).replace('%',v)};
+const L=o=>o[lang()]||o.en;
+const tp=()=>T[S.shop.type];
+const hasExp=()=>tp().f.some(f=>f.k==='exp');
+
+let cart=[],pay='Cash',disc=0,cust={name:'',phone:''},bx={},q='',iq='',iflt='all',bq='',arm=null;
+function rng(seed){return()=>(seed=(seed*9301+49297)%233280)/233280}
+function makeItems(type){const P=T[type],r=rng(type.length*97+11);
+  return P.cat.map((c,i)=>{const x={};
+    for(const f of P.f){if(f.k==='batch')x.batch=c[0].replace(/[^A-Z]/gi,'').slice(0,2).toUpperCase()+(1000+Math.floor(r()*9000));
+      else if(f.k==='exp'){const d=today();d.setDate(d.getDate()+(i===2?35:i===5?-6:Math.round(120+r()*500)));x.exp=ymd(d)}
+      else if(f.t==='select')x[f.k]=c[4]||f.o[i%f.o.length];else if(f.k==='color')x.color=['Blue','White','Black','Maroon','Green'][i%5];else if(f.k==='warranty')x.warranty=[6,12,0][i%3]}
+    const stock=P.stock?(i===4?0:i===1?3:Math.round(12+r()*80)):0;
+    const unit=c[3]||P.units[0],pk=P.stock?packOf(c[0],unit):{sub:'',per:1};
+    return{id:'i'+i+'x'+Math.floor(r()*1e6).toString(36),name:c[0],code:'890'+String(Math.floor(r()*1e10)).padStart(10,'0'),price:c[1],gst:c[2],unit,sub:pk.sub,per:pk.per,stock:stock*pk.per,min:P.stock?5:0,x}})}
+function makeBills(items){const r=rng(41),b=[],nm=['Ravi Kumar','Lakshmi','','Suresh Reddy','','Anitha','Prasad',''];let n=1001;
+  for(let d=6;d>=0;d--)for(let k=0,c=3+Math.floor(r()*4);k<c;k++){const day=today();day.setDate(day.getDate()-d);day.setHours(9+k*2,Math.floor(r()*60));
+    const lines=[];for(let j=0,m=1+Math.floor(r()*3);j<m;j++){const it=items[Math.floor(r()*items.length)];if(lines.some(l=>l.id===it.id))continue;lines.push({id:it.id,name:it.name,unit:it.unit,qty:1+Math.floor(r()*3),price:it.price,gst:it.gst,x:{...it.x}})}
+    b.push({no:'INV-'+(n++),ts:day.getTime(),cust:nm[Math.floor(r()*8)],phone:'',bx:{},items:lines,disc:0,mode:['Cash','UPI','UPI','Card'][Math.floor(r()*4)],total:Math.round(lines.reduce((a,l)=>a+l.price*l.qty,0)),sample:1})}
+  return{b,n}}
+function newShop(type,name,phone,sample){const items=sample?makeItems(type):[];const mb=sample?makeBills(items):{b:[],n:1001};
+  S.shop={type,name:name||L(T[type]),phone:phone||'',addr:'',gstin:'',size:'a4',sx:{}};S.items=items;S.bills=mb.b;S.next=mb.n;cart=[];save()}
+
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2400)}
+const item=id=>S.items.find(i=>i.id===id);
+function st(i){if(hasExp()&&i.x.exp&&daysTo(i.x.exp)<0)return[t('expired'),'t-bad',1];if(tp().stock&&i.stock<=0)return[t('out'),'t-bad',1];
+  if(hasExp()&&i.x.exp&&daysTo(i.x.exp)<=60)return[t('expSoon',daysTo(i.x.exp)),'t-low',0];if(tp().stock&&i.stock<=i.min*(i.per||1))return[t('low'),'t-low',0];return[t('ok'),'t-ok',0]}
+const xInfo=i=>tp().f.map(f=>{const v=i.x&&i.x[f.k];if(v===''||v==null)return'';return f.t==='date'?L(f)+' '+fmtD(v):f.k==='warranty'?(+v?v+' mo warranty':''):v}).filter(Boolean).join(' · ');
+const fq=n=>(+n%1?(+n).toFixed(2).replace(/0+$/,''):String(+n));
+
+/* ---------- Routing ---------- */
+const PUB=['home','pricing','login','signup','forgot','checkout'],APP=['billing','items','dash','bills','account'];
+function cur(){const h=location.hash.slice(1);return PUB.includes(h)||APP.includes(h)?h:'home'}
+function go(h){if(location.hash.slice(1)===h)render();else location.hash=h}
+
+/* ---------- Header ---------- */
+function planChip(){if(!S||!S.shop)return'';const s=S.sub;
+  if(s.plan==='trial'&&isPro())return`<a class="chip tr" href="#account">${ic('spark',14)}<span class="hide-s">${esc(t('trialL',trialLeft()))}</span></a>`;
+  if(s.plan==='pro')return`<a class="chip pr" href="#account">${ic('check',14)}${t('proL')}</a>`;
+  return`<a class="chip" href="#pricing">${t('free')} · <span style="color:var(--amb)">${t('proL')}</span></a>`}
+function head(){const r=cur(),inApp=APP.includes(r)&&S&&S.shop&&r!=='account'||r==='account';
+  const brand=`<a class="logo" href="#home"><span class="mk">${ic('receipt',18)}</span><b>ShopDesk</b><span class="pro">PRO</span></a>`;
+  if(!inApp||!S||!S.shop){
+    $('#hbar').innerHTML=`${brand}<div class="tl">${r==='home'?`<button class="lk hide-m" data-scroll="features">Features</button>`:''}<a href="#pricing" class="hide-s">Pricing</a>${me?`<a class="btn pri" style="min-height:40px;padding:8px 14px" href="#billing">Open my shop</a>`:`<a href="#login">Log in</a><a class="btn pri" style="min-height:40px;padding:8px 14px" href="#signup">Start free</a>`}</div>`;return}
+  const sh=S.shop;
+  $('#hbar').innerHTML=`<a class="logo" href="#home"><span class="mk">${sh.logo?`<img src="${esc(sh.logo)}" alt="">`:ic(sh.type,18)}</span><span style="min-width:0"><b>${esc(sh.name)}</b><small>${esc(L(tp()))}</small></span></a>
+  <nav class="an">${[['billing','receipt'],['items','box'],['dash','chart'],['bills','list']].map(([k,i])=>`<a href="#${k}" class="${r===k?'on':''}">${ic(i,19)}<span>${t(k)}</span></a>`).join('')}</nav>
+  ${planChip()}<button class="icb" id="langB" aria-label="Language">${ic('lang',18)}<span class="hide-s">${t('lang')}</span></button><button class="icb" id="setB" aria-label="${t('settings')}">${ic('gear',18)}</button><a class="icb" href="#account" aria-label="${t('account')}">${ic('user',18)}</a>`;
+}
+
+/* ---------- HOME (matches MarketVedaPro welcome) ---------- */
+const NOTES=['#a99bff','#4cb9e6','#e85aa3','#d99a66','#f3a03f','#bdb8a6','#e7c350','#a99bff'];
+const FEATS=[['#a99bff','receipt','Bill in three taps','Search or tap an item, check the bill, take payment. Anyone at the counter gets it in one look.',1],
+ ['#4cb9e6','scan','Scan barcode or QR','Point the phone camera or use a USB scanner. The item adds itself.'],
+ ['#e85aa3','spark','Smart suggestions','Start typing and common items appear with price, GST and unit filled in.'],
+ ['#d99a66','box','Full strips or loose tablets','Sell a strip or single tablets, a kg or 250 g. Every bill cuts the exact stock, and low-stock lists build themselves.'],
+ ['#f3a03f','bell','Expiry alerts','Medicines and food items warn you 60 days before they expire.'],
+ ['#bdb8a6','print','Your logo on every bill','A4 or 58/80 mm thermal printers, with licence numbers and doctor details.'],
+ ['#e7c350','shield','Proper GST invoice','Tax invoice with CGST and SGST split and the total in words.'],
+ ['#3fd08f','wa','Bills on WhatsApp','Send the bill to the customer\'s phone in one tap.'],
+ ['#a99bff','chart','Sales dashboard','Today\'s sales, last 7 days, top sellers and payment split.'],
+ ['#4cb9e6','lang','Telugu and English','Switch the whole app between Telugu and English any time.'],
+ ['#e85aa3','phone','Works on any phone','Phone, tablet or computer. Add it to your home screen like an app.']];
+const PF={free:['All 8 business types','Billing with search, suggestions and scan','Stock updates on every bill','Up to '+FREE_ITEMS+' items and '+FREE_BILLS+' bills a month','A4 print, WhatsApp and copy bill','Telugu and English'],
+ pro:['Everything in Free','Unlimited items and bills','Your logo, tagline and bill note','58 mm and 80 mm thermal printing','Top sellers and payment reports','Cloud backup across devices (at launch)']};
+function pricingH(){const yr=cyc==='year',p=PRICE[cyc],used=S&&S.sub.trialUsed;
+  return`<div class="cyc" role="group" aria-label="Billing cycle"><button data-cyc="month" class="${yr?'':'on'}">Monthly</button><button data-cyc="year" class="${yr?'on':''}">Yearly<em>save ${Math.round((1-PRICE.year/(PRICE.month*12))*100)}%</em></button></div>
+  <div class="plans"><div class="card plan"><h3 style="margin:0">Free</h3><div class="pr">₹0<small>forever</small></div><p class="sub" style="margin:0">For small shops getting started.</p><ul class="ul">${PF.free.map(x=>`<li>${ic('check',16)}<span>${x}</span></li>`).join('')}</ul><a class="btn" href="${me?'#billing':'#signup'}">${me?'Open my shop':'Start free'}</a></div>
+  <div class="card plan k hot"><span class="badge">${used?'Best value':TRIAL_DAYS+'-day free trial'}</span><h3 style="margin:0">Pro</h3><div class="pr">${inr0(p)}<small>/ ${yr?'year':'month'}</small></div><p class="sub" style="margin:0">${used?'Renews by autopay. Cancel any time.':`₹0 today. Autopay starts after ${TRIAL_DAYS} days. Cancel any time before that and pay nothing.`}</p><ul class="ul">${PF.pro.map(x=>`<li>${ic('check',16)}<span>${x}</span></li>`).join('')}</ul><button class="btn pri" data-trial>${used?'Upgrade to Pro':`Try Pro free for ${TRIAL_DAYS} days`}</button></div></div>`}
+const FAQ=[['What happens after the 7-day trial?',`Your autopay starts and you are charged ${inr0(PRICE.month)} a month (or ${inr0(PRICE.year)} a year). You get a reminder before the first charge.`],
+ ['How do I cancel?','Open Account & plan and tap Cancel autopay. You keep Pro until the end of the period you paid for, then move to Free. Your bills and items stay.'],
+ ['Which payment methods work for autopay?','UPI AutoPay (any UPI app), debit and credit cards, and net-banking e-mandate, through Razorpay.'],
+ ['Will I lose my data on the Free plan?','No. Free keeps all your bills and items; only Pro features are paused.'],
+ ['Is my data safe?','Each shop only sees its own data. When hosted, data is stored in a secure cloud database with daily backups.']];
+function vHome(){return`<div class="narrow">
+  <div class="hero"><canvas id="cv" aria-hidden="true"></canvas><span class="pb" id="pb"></span></div>
+  <h1>Billing made simple for every shop.</h1>
+  <p class="lead">Medical shop, kirana, hotel, clothes or mobile store: bill in three taps, scan barcodes, cut stock automatically and print bills with your own logo.</p>
+  <div class="cta"><a class="btn pri" href="${me?'#billing':'#signup'}">${me?'Open my shop':'Start free'}</a><a class="btn" href="#pricing">Try Pro free for ${TRIAL_DAYS} days</a></div>
+  <div class="trust"><span>Free plan forever</span><span>8 business types</span><span>Telugu and English</span></div>
+  <section class="sec rv"><h2>Made for your kind of shop</h2><p class="sub">Pick one when you sign up. Fields, units and alerts change to match.</p>
+   <div class="bt">${Object.entries(T).map(([k,p])=>`<span style="--k:${p.c}">${ic(k,16)}${esc(p.en)}</span>`).join('')}</div></section>
+  <section class="sec" id="features"><h2>Everything in ShopDesk</h2><p class="sub">The whole counter, in one app.</p>
+   <div class="feat">${FEATS.map(([k,i,h,p,w])=>`<div class="f k rv${w?' wide':''}" style="--k:${k}"><span class="ic">${ic(i,18)}</span><b>${h}</b><p>${p}</p></div>`).join('')}</div></section>
+  <section class="sec rv"><h2>How it works</h2><p class="sub">Three steps, under five minutes.</p>
+   <ol class="steps"><li><span><b>Sign up with your email.</b> Pick your business type and shop name.</span></li><li><span><b>Add your items.</b> Type a name and pick a suggestion, or scan the barcode.</span></li><li><span><b>Start billing.</b> Tap items, take Cash, UPI or Card, then print or WhatsApp the bill.</span></li></ol></section>
+  <section class="sec rv" id="plans"><h2>Simple pricing</h2><p class="sub">Start free. Try Pro free for ${TRIAL_DAYS} days when you need more.</p>${pricingH()}</section>
+  <div class="end rv"><h2>Free. Fast. Made for Indian shops.</h2><p class="lead" style="font-size:15px">Sign up with your email and start billing in minutes.</p><div class="cta"><a class="btn pri" href="${me?'#billing':'#signup'}">${me?'Open my shop':'Create free account'}</a><a class="btn" href="#pricing">See plans & FAQ</a></div></div>
+  <p class="fine">Prices shown include GST where applicable. ShopDesk helps you make bills; check GST rates for your items with your accountant.</p></div>`}
+function vPricing(){return`<div class="narrow" style="padding-top:8px"><h1>Plans & pricing</h1><p class="lead">Free forever for small shops. Pro unlocks your logo, thermal printing, reports and unlimited bills.</p><div class="sec">${pricingH()}</div>
+  <section class="sec faq"><h2>Questions</h2>${FAQ.map(([q2,a])=>`<details><summary>${q2}</summary><p>${a}</p></details>`).join('')}</section><p class="fine">Payments are handled by Razorpay. ShopDesk never sees your card or UPI PIN.</p></div>`}
+
+/* hero canvas: guilloche lines draw in, a bill prints, and the day's sales rise — once, then drift */
+let heroRAF=0;
+function heroStart(){cancelAnimationFrame(heroRAF);const cv=$('#cv');if(!cv)return;const cx=cv.getContext('2d');let W=0,H=0;const t0=performance.now();
+  const PTS=[];{let v=.18,s=7;for(let i=0;i<=70;i++){s=(s*9301+49297)%233280;v+=(s/233280-.42)*.035+.007;PTS.push(Math.max(.05,Math.min(.95,v)))}}
+  const NOTE=NOTES.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+  const size=()=>{const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0)};
+  const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);let sp=0;
+  const SP=()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?Math.min(1,Math.max(0,scrollY/m)):0};
+  const colAt=p=>{const f=p*(NOTE.length-1),i=Math.min(NOTE.length-2,Math.floor(f)),u=f-i;return NOTE[i].map((v,j)=>Math.round(v+(NOTE[i+1][j]-v)*u))};
+  const RCP=[['Paracetamol 650',64],['ORS sachet ×2',42],['Cough syrup',118],['Bandage',165]];
+  size();window.onresize=size;
+  function frame(now){if(!document.body.contains(cv))return;const tt=(now-t0)/1000;sp+=(SP()-sp)*(reduce?1:.12);
+    const intro=reduce?1:ease(tt/1.4),draw=Math.min(1,.6+sp*1.3)*intro,rise=(.15+.85*Math.min(1,sp*2+.35))*intro;
+    const C=colAt(sp),cs=a=>`rgba(${C},${a})`;const pb=$('#pb');if(pb){pb.style.width=(sp*100)+'%';pb.style.background=`rgb(${C})`}cv.parentNode.style.borderColor=cs(.4);
+    cx.clearRect(0,0,W,H);const cy=H*.42,amp=Math.min(H*.2,70);cx.lineWidth=.9;
+    for(let k=0;k<18;k++){const a=amp*(.35+k*.035),f=(2*Math.PI/W)*(1.1+(k%5)*.22),ph=k*.42+(reduce?0:tt*.18);cx.strokeStyle=cs(k%3?.13:.3);cx.beginPath();for(let x=0;x<=W*draw;x+=4){const y=cy+Math.sin(x*f+ph)*a+Math.sin(x*f*2.6+ph*1.4)*a*.32;x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}
+    /* receipt printing out of a slot */
+    const rw=Math.min(158,W*.4),rx=W-rw-16,slot=16,rhFull=H-slot-8,rh=rhFull*ease((tt-.3)/1.6)*(reduce?1:1)||0;
+    cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(rx-6,slot-4,rw+12,8);
+    if(rh>2){cx.save();cx.beginPath();cx.rect(rx,slot,rw,rh);cx.clip();cx.fillStyle='#f2efe6';cx.fillRect(rx,slot,rw,rhFull);
+      cx.fillStyle='#14120d';cx.font='800 12px Martel,Georgia,serif';cx.textAlign='center';cx.fillText('Sri Sai Medicals',rx+rw/2,slot+20);
+      cx.font='600 10px Hind,sans-serif';cx.fillStyle='#6b675e';cx.fillText('Example bill',rx+rw/2,slot+33);
+      cx.textAlign='left';let y=slot+54,sum=0;const shown=Math.min(RCP.length,Math.floor(((tt-.5)/1.6)*RCP.length+(reduce?9:0)));
+      RCP.forEach((r,i)=>{if(i>=shown&&!reduce)return;sum+=r[1];cx.fillStyle='#2a2720';cx.font='400 11px Hind,sans-serif';cx.fillText(r[0],rx+10,y);cx.textAlign='right';cx.fillText(r[1].toFixed(2),rx+rw-10,y);cx.textAlign='left';y+=17});
+      cx.strokeStyle='#8c877b';cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(rx+10,y-6);cx.lineTo(rx+rw-10,y-6);cx.stroke();cx.setLineDash([]);
+      cx.font='800 13px Martel,Georgia,serif';cx.fillStyle='#14120d';cx.fillText('Total',rx+10,y+12);cx.textAlign='right';cx.fillText('₹'+sum.toFixed(2),rx+rw-10,y+12);cx.textAlign='left';
+      cx.restore();cx.fillStyle='#f2efe6';for(let z=rx;z<rx+rw;z+=8){cx.beginPath();cx.moveTo(z,slot+rh);cx.lineTo(z+4,slot+rh+4);cx.lineTo(z+8,slot+rh);cx.fill()}}
+    /* rising sales line + figure */
+    const bx0=18,bw=Math.max(60,rx-bx0-24),by=H-16,bh=H*.45,n=Math.max(1,Math.floor(rise*(PTS.length-1))),pt=i=>[bx0+i/(PTS.length-1)*bw,by-PTS[i]*bh];
+    cx.beginPath();for(let i=0;i<=n;i++){const[x,y]=pt(i);i?cx.lineTo(x,y):cx.moveTo(x,y)}const[ex,ey]=pt(n);
+    cx.save();cx.lineTo(ex,by);cx.lineTo(bx0,by);cx.closePath();const g=cx.createLinearGradient(0,by-bh,0,by);g.addColorStop(0,'rgba(63,208,143,.25)');g.addColorStop(1,'rgba(63,208,143,0)');cx.fillStyle=g;cx.fill();cx.restore();
+    cx.beginPath();for(let i=0;i<=n;i++){const[x,y]=pt(i);i?cx.lineTo(x,y):cx.moveTo(x,y)}cx.strokeStyle='#3fd08f';cx.lineWidth=2.2;cx.lineJoin='round';cx.stroke();cx.fillStyle='#3fd08f';cx.beginPath();cx.arc(ex,ey,4.5,0,Math.PI*2);cx.fill();
+    cx.textAlign='left';cx.textBaseline='alphabetic';cx.fillStyle='rgba(242,239,230,.7)';cx.font='600 13px Hind,sans-serif';cx.fillText("Today's sales · example",18,30);
+    cx.fillStyle='#f2efe6';cx.font='800 26px Martel,Georgia,serif';cx.fillText('₹'+Math.round(12480*rise).toLocaleString('en-IN'),18,62);
+    cx.fillStyle='#3fd08f';cx.font='600 14px Hind,sans-serif';cx.fillText('+'+(18*rise).toFixed(1)+'% · '+Math.round(42*rise)+' bills',18,82);
+    if(!reduce||tt<.1)heroRAF=requestAnimationFrame(frame)}
+  heroRAF=requestAnimationFrame(frame)}
+let rvObs=null;
+function reveal(){if(rvObs)rvObs.disconnect();const els=document.querySelectorAll('.rv');if(reduce||!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
+  rvObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvObs.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(e=>rvObs.observe(e))}
+
+/* ---------- AUTH ---------- */
+function authShell(title,sub,body){return`<div class="auth"><div style="text-align:center;margin-bottom:14px"><span class="logo" style="display:inline-flex;margin:0"><span class="mk">${ic('receipt',18)}</span><b>ShopDesk</b><span class="pro">PRO</span></span></div><div class="card"><h2 style="font-size:24px">${title}</h2><p class="sub">${sub}</p>${body}</div>
+  <p class="note" style="text-align:center;margin-top:14px">Demo sign-in: accounts are kept in this browser only. Real email sign-in and verification connect when the site is hosted.</p></div>`}
+const pwF=(n,ac,ph)=>`<label>Password<span class="inrow"><input name="${n}" type="password" required minlength="8" autocomplete="${ac}" placeholder="${ph||''}"><button type="button" class="btn" data-pw style="min-height:48px;padding:0 12px">Show</button></span></label>`;
+function vSignup(){return authShell('Create your free account',afterAuth==='checkout'?`Then start your ${TRIAL_DAYS}-day Pro trial.`:'Start billing in minutes. No card needed.',`<form id="suF" novalidate>
+  <label>Your name<input name="name" required autocomplete="name"></label><label>Email<input name="email" type="email" required autocomplete="email" inputmode="email"></label>${pwF('pw','new-password','At least 8 characters')}
+  <p class="err" id="aErr"></p><button class="btn pri big">Create account</button></form><div class="or">already have an account?</div><a class="btn" style="width:100%" href="#login">Log in</a>`)}
+function vLogin(){return authShell('Welcome back','Log in with your email.',`<form id="liF" novalidate>
+  <label>Email<input name="email" type="email" required autocomplete="email" inputmode="email"></label>${pwF('pw','current-password')}
+  <div style="text-align:right;margin:-6px 0 8px"><a class="lnk" href="#forgot">Forgot password?</a></div><p class="err" id="aErr"></p><button class="btn pri big">Log in</button></form><div class="or">new to ShopDesk?</div><a class="btn" style="width:100%" href="#signup">Create free account</a>`)}
+function vForgot(){return authShell('Reset your password','Enter your account email and we will send a reset link.',`<form id="fgF" novalidate><label>Email<input name="email" type="email" required autocomplete="email"></label><p class="err" id="aErr"></p><button class="btn pri big">Send reset link</button></form><div id="fgOk"></div><div class="or">remembered it?</div><a class="btn" style="width:100%" href="#login">Back to log in</a>`)}
+function afterLogin(){users=LS.get('sd-users',{});loadS();const nx=afterAuth||'billing';afterAuth=null;go(nx)}
+
+/* ---------- CHECKOUT & ACCOUNT ---------- */
+function vCheckout(){if(!me){afterAuth='checkout';return vSignup()}
+  if(!S.shop){afterAuth='checkout';return vOnboard()}
+  const p=PRICE[cyc],used=S.sub.trialUsed,end=Date.now()+TRIAL_DAYS*864e5;
+  if(isPro()&&S.sub.autopay)return`<div class="narrow" style="padding-top:8px"><h1>You're on Pro</h1><p class="lead">Manage your plan in Account.</p><div class="cta"><a class="btn pri" href="#account">Account & plan</a><a class="btn" href="#billing">Back to billing</a></div></div>`;
+  return`<div class="narrow" style="max-width:620px;padding-top:8px"><a class="lnk" href="#pricing">← Plans</a><h1>${used?'Upgrade to Pro':`Start your ${TRIAL_DAYS}-day free trial`}</h1>
+  <div class="cyc"><button data-cyc="month" class="${cyc==='month'?'on':''}">Monthly</button><button data-cyc="year" class="${cyc==='year'?'on':''}">Yearly<em>save ${Math.round((1-PRICE.year/(PRICE.month*12))*100)}%</em></button></div>
+  <div class="card k" style="--k:#f3a03f"><div class="sumr"><span>Plan</span><b>ShopDesk Pro · ${cyc==='year'?'yearly':'monthly'}</b></div><div class="sumr"><span>Shop</span><b>${esc(S.shop.name)}</b></div><div class="sumr"><span>Account</span><b>${esc(me)}</b></div>
+   ${used?`<div class="sumr"><span>Pay today</span><b>${inr0(p)}</b></div><div class="sumr"><span>Renews</span><b>${fmtDt(addCycle(Date.now(),cyc))}, by autopay</b></div>`:`<div class="sumr"><span>Pay today</span><b style="color:var(--up)">₹0</b></div><div class="sumr"><span>Trial ends</span><b>${fmtDt(end)}</b></div><div class="sumr" style="border:0"><span>Then</span><b>${inr0(p)} every ${cyc}, by autopay</b></div>`}</div>
+  <h3 style="margin-top:20px">How you'll pay</h3><p class="sub">${used?'':'To start the trial you approve an autopay mandate once. Nothing is charged until '+fmtDt(end)+'. '}You can pay with UPI AutoPay (GPay, PhonePe, Paytm and others), a debit or credit card, or a net-banking e-mandate, on Razorpay's secure page.</p>
+  <div class="demo">Demo mode: the Razorpay page opens once the site is hosted with your Razorpay keys. Here, the button below only simulates the result. No payment details are asked for and nothing is charged.</div>
+  <button class="btn pri big" id="payB" style="margin-top:14px">${used?`Pay ${inr0(p)} and upgrade`:'Set up autopay & start free trial'}</button>
+  <p class="note" style="margin-top:10px">${used?'':`We remind you 2 days before the trial ends. Cancel any time before ${fmtDt(end)} in Account & plan and you pay nothing.`}</p></div>`}
+function startPro(){const s=S.sub,now=Date.now();
+  if(!s.trialUsed){Object.assign(s,{plan:'trial',cycle:cyc,trialEnd:now+TRIAL_DAYS*864e5,autopay:true,trialUsed:true,started:now});s.next=s.trialEnd}
+  else{Object.assign(s,{plan:'pro',cycle:cyc,autopay:true,next:addCycle(now,cyc)});(s.hist=s.hist||[]).push({ts:now,amt:PRICE[cyc],note:'Paid · demo'})}
+  save();render();openM(`<div style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;margin:4px auto 12px;display:grid;place-items:center;background:rgba(63,208,143,.14);color:var(--up)">${ic('check',30)}</div><h2>${s.plan==='trial'?'Your Pro trial has started':'Welcome to Pro'}</h2><p class="sub">${s.plan==='trial'?`Pro is free until ${fmtDt(s.trialEnd)}. Autopay of ${inr0(PRICE[s.cycle])} starts then, unless you cancel.`:`Next renewal on ${fmtDt(s.next)}.`}</p><div class="acts"><a class="btn pri" href="#billing" data-close>Start billing</a><a class="btn" href="#account" data-close>View plan</a></div></div>`)}
+function vAccount(){if(!me){afterAuth='account';return vLogin()}const s=S.sub,u=users[me]||{},pro=isPro();
+  const status=s.plan==='trial'&&pro?`Pro trial · ${trialLeft()} day${trialLeft()===1?'':'s'} left`:s.plan==='pro'?'Pro':'Free';
+  const usage=!pro&&S.shop?`<h3 style="margin-top:18px">Free plan usage</h3><div class="note">Items ${S.items.length} of ${FREE_ITEMS}</div><div class="meter"><i style="width:${Math.min(100,S.items.length/FREE_ITEMS*100)}%"></i></div><div class="note">Bills this month ${billsThisMonth()} of ${FREE_BILLS}</div><div class="meter"><i style="width:${Math.min(100,billsThisMonth()/FREE_BILLS*100)}%"></i></div>`:'';
+  return`<div class="wrap" style="max-width:860px"><h1>Account & plan</h1><p class="sub">${esc(u.name||'')} · ${esc(me)}</p>
+  <div class="g2"><div class="card k" style="--k:${pro?'#3fd08f':'#a99bff'}"><span class="note">Current plan</span><div class="pr" style="margin:6px 0 10px;font-size:32px">${status}</div>
+   ${s.plan==='trial'&&pro?`<div class="sumr"><span>Trial ends</span><b>${fmtDt(s.trialEnd)}</b></div><div class="sumr"><span>Then</span><b>${s.autopay?inr0(PRICE[s.cycle])+' / '+s.cycle+' by autopay':'Moves to Free'}</b></div>`:''}
+   ${s.plan==='pro'?`<div class="sumr"><span>${s.autopay?'Next charge':'Pro ends'}</span><b>${fmtDt(s.next)}</b></div><div class="sumr"><span>Amount</span><b>${inr0(PRICE[s.cycle])} / ${s.cycle}</b></div>`:''}
+   ${pro?`<div class="sumr"><span>Autopay</span><b style="color:${s.autopay?'var(--up)':'var(--amb)'}">${s.autopay?'On':'Cancelled'}</b></div>
+    <div class="acts">${s.autopay?`<button class="btn dng" id="cxB">Cancel autopay</button>`:`<button class="btn pri" id="reB">Turn autopay back on</button>`}</div>`:`<p class="sub" style="margin-top:6px">Unlock your logo on bills, thermal printing, reports and unlimited bills.</p><a class="btn pri" style="width:100%" href="#checkout">${s.trialUsed?'Upgrade to Pro':`Try Pro free for ${TRIAL_DAYS} days`}</a>`}${usage}</div>
+  <div class="card"><h3>Payment history</h3>${(s.hist||[]).length?`<ul class="list">${s.hist.slice().reverse().map(h=>`<li><span>${fmtDt(h.ts)}<small>${esc(h.note)}</small></span><b>${inr0(h.amt)}</b></li>`).join('')}</ul>`:`<p class="empty">No payments yet.</p>`}
+   <h3 style="margin-top:18px">Account</h3><div class="sumr"><span>Name</span><b>${esc(u.name||'')}</b></div><div class="sumr"><span>Email</span><b>${esc(me)}</b></div>
+   <div class="acts"><a class="btn" href="#billing">Back to billing</a><button class="btn dng" id="loB">${t('logout')}</button></div></div></div>
+  <p class="note">Demo mode: plan changes here are simulated. With Razorpay connected, cancelling stops the UPI/card mandate at the bank.</p></div>`}
+function upsell(why){openM(`<span class="tag t-low">${t('proOnly')}</span><h2 style="margin-top:10px">${esc(why)}</h2><p class="sub">Pro adds your logo and bill note, thermal printing, reports and unlimited items and bills. ${S.sub.trialUsed?'':`Free for ${TRIAL_DAYS} days, then ${inr0(PRICE.month)}/month by autopay. Cancel any time.`}</p>
+  <ul class="ul">${PF.pro.slice(1).map(x=>`<li>${ic('check',16)}<span>${x}</span></li>`).join('')}</ul><div class="acts"><a class="btn pri" href="#checkout" data-close>${S.sub.trialUsed?'Upgrade to Pro':t('unlock')}</a><button class="btn" data-close>${t('close')}</button></div>`)}
+
+/* ---------- ONBOARDING ---------- */
+function vOnboard(){
+  if(ob.step!==2)return`<div class="wrap" style="max-width:1000px"><h1>${t('whatSell')}</h1><p class="lead">${t('pickHint')}</p><div class="types">${Object.entries(T).map(([k,p])=>`<button class="type k" data-type="${k}" style="--k:${p.c}"><span class="ti">${ic(k,20)}</span><b>${esc(L(p))}</b><small>${esc(p.d[lang()==='te'?1:0])}</small></button>`).join('')}</div></div>`;
+  const p=T[ob.type];
+  return`<div class="auth" style="max-width:520px"><button class="lnk" id="obBack">← ${t('back')}</button><div class="card k" style="--k:${p.c};margin-top:8px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:16px"><span class="ti" style="--k:${p.c};margin:0">${ic(ob.type,20)}</span><div><h2 style="margin:0">${esc(L(p))}</h2><small class="note">${esc(p.d[lang()==='te'?1:0])}</small></div></div>
+  <form id="obF"><label>${t('shopName')}<input name="name" required placeholder="e.g. Sri Sai ${esc(p.en.split(' ')[0])}"></label><label>${t('phone')}<input name="phone" inputmode="tel" placeholder="${t('opt')}"></label>
+  <label class="chk"><input type="checkbox" name="sample" checked>${t('sample')}</label><button class="btn pri big">${t('start')}</button><p class="note" style="margin-top:8px">${t('startHint')}</p></form></div></div>`}
+
+/* ---------- BILLING ---------- */
+function lines(){return cart.map(c=>{const i=item(c.id);return i?{...c,i,amt:uPrice(i,c.u)*c.qty}:null}).filter(Boolean)}
+function calc(ls){const sub=ls.reduce((a,l)=>a+l.amt,0),f=1-disc/100,gst=ls.reduce((a,l)=>{const v=l.amt*f;return a+v-v/(1+l.i.gst/100)},0),raw=sub*f,tot=Math.round(raw);return{sub,dA:sub-raw,gst,round:tot-raw,tot}}
+function vBill(){return`<div class="wrap"><div class="bill"><section class="card"><div class="step"><span>1</span>${t('find')}</div>
+  <div class="sbox">${ic('search',20)}<input id="q" type="search" placeholder="${t('searchPh')}" value="${esc(q)}" autocomplete="off" aria-label="${t('find')}"><button class="scanb" id="scanB">${ic('scan',20)}<span>${t('scan')}</span></button></div><div id="res">${resH()}</div></section>
+  <section class="card" id="cart">${cartH()}</section></div></div>`}
+function sold(){const m={};for(const b of S.bills)for(const l of b.items)m[l.id]=(m[l.id]||0)+l.qty;return m}
+function resH(){const s=q.trim().toLowerCase(),U=tp().stock;
+  if(!s){const sc=sold();const top=S.items.slice().sort((a,b)=>(sc[b.id]||0)-(sc[a.id]||0)).slice(0,12);
+    if(!top.length)return`<p class="empty">${t('noItems')}</p><button class="addnew" data-bulk>+ ${t('bulk')}</button><button class="addnew" data-new="">+ ${t('addItem')}</button>`;
+    return`<div class="lbl">${t('quick')}</div><div class="tiles">${top.map(i=>{const[l,c,bad]=st(i);return`<button class="tile" data-add="${esc(i.id)}" ${bad?'disabled':''}><b>${esc(i.name)}</b><span style="display:flex;justify-content:space-between;align-items:end;gap:6px"><em>${inr(i.price)}</em>${U||c!=='t-ok'?`<small>${c==='t-ok'?esc(stTxt(i)):`<span class="tag ${c}">${esc(l)}</span>`}</small>`:''}</span></button>`}).join('')}</div>`}
+  const r=S.items.filter(i=>i.name.toLowerCase().includes(s)||i.code===s.trim()||(i.x.batch||'').toLowerCase()===s).slice(0,20);
+  if(!r.length)return`<p class="empty">${t('noMatch')}</p><button class="addnew" data-new="${esc(q.trim())}">+ ${esc(t('addNew',q.trim()))}</button>`;
+  return`<div class="rows" style="margin-top:8px">${r.map(i=>{const[l,c,bad]=st(i),xi=xInfo(i),sb=hasSub(i),s2=stepOf(i,'s');return`<div class="rw"><div><b style="font-weight:600">${esc(i.name)}</b> ${c!=='t-ok'?`<span class="tag ${c}">${esc(l)}</span>`:''}<br><small>${U?`${t('stock')}: <b class="sq">${esc(stFull(i))}</b>`:esc(i.unit)}</small>${xi?`<br><small>${esc(xi)}</small>`:''}${sb&&!WT.includes(i.unit)?`<br><small>1 ${esc(i.unit)} = ${i.per} ${esc(i.sub)}</small>`:''}</div>
+   <div class="ubs"><button class="ub" data-add="${esc(i.id)}" data-u="p" ${bad?'disabled':''}>+1 ${esc(i.unit)}<em>${inr(i.price)}</em></button>${sb?`<button class="ub" data-add="${esc(i.id)}" data-u="s" ${bad?'disabled':''}>+${fq(s2)} ${esc(i.sub)}<em>${inr(uPrice(i,'s')*s2)}</em></button>`:''}</div></div>`}).join('')}</div>`}
+function cartH(){const ls=lines(),c=calc(ls);
+  return`<div class="step"><span>2</span>${t('check')}</div>
+  <div class="f2"><label>${tp().custL?esc(L(tp().custL)):t('cust')}<input id="cn" value="${esc(cust.name)}" placeholder="${t('walkin')}"></label><label>${t('phone')}<input id="cp" inputmode="tel" value="${esc(cust.phone)}" placeholder="${t('opt')}"></label>
+  ${tp().bf.map(f=>`<label>${esc(L(f))}<input data-bx="${f.k}" list="dl_${f.k}" value="${esc(bx[f.k]||'')}" placeholder="${t('opt')}"><datalist id="dl_${f.k}">${uniq(S.bills.map(b=>b.bx&&b.bx[f.k]).filter(Boolean)).slice(-30).map(v=>`<option value="${esc(v)}">`).join('')}</datalist></label>`).join('')}</div>
+  ${ls.length?ls.map(l=>`<div class="line"><div><b style="font-weight:600">${esc(l.i.name)}</b><small>${inr(uPrice(l.i,l.u))} / ${esc(uName(l.i,l.u))}${l.i.x.batch?' · '+esc(l.i.x.batch):''}</small>${hasSub(l.i)?`<select class="usel" data-unit="${esc(l.k)}" aria-label="${t('unit')}"><option value="p" ${l.u==='p'?'selected':''}>${esc(l.i.unit)}</option><option value="s" ${l.u==='s'?'selected':''}>${esc(l.i.sub)}</option></select>`:''}</div>
+   <div class="stp"><button data-dec="${esc(l.k)}" aria-label="−">${ic('minus',18)}</button><input data-q="${esc(l.k)}" inputmode="decimal" value="${fq(l.qty)}" aria-label="${t('qty')}"><button data-inc="${esc(l.k)}" aria-label="+">${ic('plus',18)}</button></div>
+   <div class="amt">${inr(l.amt)}</div><button class="rm" data-rm="${esc(l.k)}" aria-label="${t('del')}">${ic('x',18)}</button></div>`).join(''):`<p class="empty">${t('empty')}</p>`}
+  <div class="tot"><div><span>${t('subtotal')}</span><span>${inr(c.sub)}</span></div><div><span>${t('discount')}</span><input id="disc" type="number" min="0" max="50" step="0.5" value="${disc}" style="width:90px;min-height:38px;padding:4px 10px;text-align:right"></div>
+  ${c.dA?`<div><span>${t('disc')}</span><span>− ${inr(c.dA)}</span></div>`:''}<div><span>${t('gstinc')}</span><span>${inr(c.gst)}</span></div><div><span>${t('round')}</span><span>${inr(c.round)}</span></div>
+  <div class="grand"><span>${t('total')}</span><span>${inr(c.tot)}</span></div></div>
+  <div class="step" style="margin-top:16px"><span>3</span>${t('pay')}</div><div class="seg">${['Cash','UPI','Card'].map(p=>`<button data-pay="${p}" class="${pay===p?'on':''}">${p}</button>`).join('')}</div>
+  <button class="btn pri big" id="saveB" style="margin-top:14px" ${ls.length?'':'disabled'}>${t('save')} · ${inr(c.tot)}</button>`}
+function mbar(){const m=$('#mbar'),ls=S&&S.shop&&cur()==='billing'?lines():[];m.classList.toggle('show',ls.length>0);if(ls.length)m.innerHTML=`<span>${ls.length} ${t('itemsN')} · ${inr(calc(ls).tot)}</span><span>${t('goBill')} →</span>`}
+function reCart(){const e=$('#cart');if(e)e.innerHTML=cartH();mbar()}
+function reRes(){const e=$('#res');if(e)e.innerHTML=resH()}
+function inCart(id){const i=item(id);return i?cart.filter(c=>c.id===id).reduce((a,c)=>a+base(i,c.u,c.qty),0):0}
+function addCart(id,quiet,u){const i=item(id);if(!i)return;u=hasSub(i)&&u==='s'?'s':'p';if(st(i)[2])return toast(st(i)[0]);const k=id+'|'+u,c=cart.find(x=>x.k===k),s=stepOf(i,u);
+  if(tp().stock&&inCart(id)+base(i,u,s)>i.stock+1e-9)return toast(t('onlyLeft',stTxt(i)));if(c)c.qty=Math.round((c.qty+s)*100)/100;else cart.push({k,id,u,qty:s});reCart();if(!quiet)toast(t('added')+': '+i.name+' · '+fq(s)+' '+uName(i,u))}
+function setQty(k,v){const c=cart.find(x=>x.k===k);if(!c)return;const i=item(c.id);if(!i)return;v=Math.round((+v||0)*100)/100;const whole=c.u==='s'||!LOOSE.includes(i.unit);if(whole)v=Math.round(v);
+  if(v>0&&tp().stock){const max=(i.stock-(inCart(c.id)-base(i,c.u,c.qty)))/(c.u==='s'?1:(i.per||1));if(v>max+1e-9){v=whole?Math.floor(max+1e-9):Math.floor(max*100)/100;toast(t('onlyLeft',stTxt(i)))}}
+  if(v<=0)cart=cart.filter(x=>x.k!==k);else c.qty=v;reCart()}
+function chUnit(k,u){const c=cart.find(x=>x.k===k);if(!c)return;const i=item(c.id),nk=c.id+'|'+u,ex=cart.find(x=>x.k===nk&&x!==c);if(ex){cart=cart.filter(x=>x!==c);return setQty(ex.k,ex.qty+stepOf(i,u))}cart[cart.indexOf(c)]={k:nk,id:c.id,u,qty:0};setQty(nk,stepOf(i,u))}
+function saveBill(){const ls=lines();if(!ls.length)return;
+  if(!isPro()&&billsThisMonth()>=FREE_BILLS)return upsell(t('limitBills',FREE_BILLS));
+  if(tp().stock)for(const id of uniq(ls.map(l=>l.id))){const i=item(id);if(inCart(id)>i.stock+1e-9)return toast(i.name+': '+t('onlyLeft',stTxt(i)))}
+  const c=calc(ls);const b={no:'INV-'+(S.next++),ts:Date.now(),cust:cust.name.trim(),phone:cust.phone.trim(),bx:{...bx},items:ls.map(l=>({id:l.id,name:l.i.name,unit:uName(l.i,l.u),qty:l.qty,price:uPrice(l.i,l.u),gst:l.i.gst,x:{...l.i.x}})),disc,mode:pay,total:c.tot};
+  if(tp().stock)for(const l of ls)l.i.stock=Math.max(0,Math.round((l.i.stock-base(l.i,l.u,l.qty))*100)/100);
+  S.bills.push(b);save();cart=[];disc=0;cust={name:'',phone:''};bx={};pay='Cash';q='';render();showBill(b,true)}
+function onCode(code){code=String(code).trim();const i=S.items.find(x=>x.code&&x.code===code);
+  if(i){addCart(i.id);q='';const e=$('#q');if(e)e.value='';reRes()}else{toast(t('codeNew'));itemForm(null,{code})}}
+
+/* ---------- Scanner ---------- */
+let sStream=null,sTimer=null,sCb=null,dec=null,busy=false;
+async function getDec(){if(dec)return dec;
+  if('BarcodeDetector' in window){try{const fm=await BarcodeDetector.getSupportedFormats();if(fm.length){const d=new BarcodeDetector({formats:fm});return dec=async c=>{const r=await d.detect(c);return r[0]?r[0].rawValue:null}}}catch(e){}}
+  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const Z=window.ZXing,h=new Map();h.set(Z.DecodeHintType.TRY_HARDER,true);const rd=new Z.MultiFormatReader();rd.setHints(h);
+  return dec=async c=>{try{return rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()}catch(e){return null}}}
+async function decode(c){if(busy)return null;busy=true;try{return await(await getDec())(c)}catch(e){return null}finally{busy=false}}
+function toCanvas(src,w,h){const c=document.createElement('canvas'),s=Math.min(1,1000/Math.max(w,h));c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
+function stopScan(){if(sTimer)clearInterval(sTimer);sTimer=null;if(sStream){sStream.getTracks().forEach(k=>k.stop());sStream=null}}
+async function openScan(cb){sCb=cb;
+  openM(`<h2>${t('scanTitle')}</h2><div class="cam" id="cam"><video id="vid" playsinline muted></video><div class="aim"></div></div><p class="note" id="sMsg" style="margin:12px 0">${t('scanHint')}</p>
+  <label class="btn" style="width:100%">${t('photo')}<input type="file" accept="image/*" capture="environment" id="sFile" hidden></label><div class="acts"><button class="btn" data-close>${t('close')}</button></div>`);
+  $('#sFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#sMsg').textContent='…';const img=new Image();img.src=URL.createObjectURL(f);try{await img.decode()}catch(x){}const code=await decode(toCanvas(img,img.naturalWidth||1,img.naturalHeight||1));if(code)got(code);else $('#sMsg').textContent=t('notFound')};
+  getDec().catch(()=>{});
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;sStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=$('#vid');if(!v){stopScan();return}v.srcObject=sStream;await v.play();
+    sTimer=setInterval(async()=>{if(!v.videoWidth||busy)return;const code=await decode(toCanvas(v,v.videoWidth,v.videoHeight));if(code)got(code)},400)}
+  catch(e){stopScan();const c=$('#cam');if(c)c.style.display='none';const m=$('#sMsg');if(m)m.textContent=t('noCam')}}
+function got(code){const cb=sCb;closeM();cb&&cb(code)}
+
+/* ---------- ITEMS ---------- */
+function vItems(){const s=iq.trim().toLowerCase(),U=tp().stock;let r=S.items.filter(i=>!s||i.name.toLowerCase().includes(s)||i.code.includes(s));
+  if(iflt==='att')r=r.filter(i=>st(i)[1]!=='t-ok');r.sort((a,b)=>a.name.localeCompare(b.name));
+  return`<div class="wrap"><h1>${t('items')} (${S.items.length}${isPro()?'':' / '+FREE_ITEMS})</h1><p class="sub">${esc(L(tp()))} · ${esc(tp().d[lang()==='te'?1:0])}</p>
+  <div class="tools"><input id="iq" type="search" placeholder="${t('searchItems')}" value="${esc(iq)}" aria-label="${t('searchItems')}">${U||hasExp()?`<select id="iflt" aria-label="Filter"><option value="all">${t('all')}</option><option value="att" ${iflt==='att'?'selected':''}>${t('attention')}</option></select>`:''}
+  <button class="btn" data-new="">${ic('plus',18)} ${t('addItem')}</button>${tp().stock?`<button class="btn pri" data-bulk>${ic('box',18)} ${t('bulk')}</button>`:''}</div>
+  <div class="card">${r.length?`<table class="stack"><thead><tr><th>${t('item')}</th><th>${t('code')}</th>${U?`<th class="n">${t('stock')}</th>`:''}<th class="n">₹ ${t('rate')}</th><th class="n">GST</th><th>${t('status')}</th><th></th></tr></thead><tbody>${r.map(i=>{const[l,c]=st(i);return`<tr><td><b style="font-weight:600">${esc(i.name)}</b><br><small>${esc(xInfo(i))}</small></td><td><small>${esc(i.code)}</small></td>${U?`<td class="n"><b>${esc(stTxt(i))}</b></td>`:''}<td class="n"><input class="pin" data-price="${esc(i.id)}" type="number" step="0.01" min="0" inputmode="decimal" value="${i.price}" aria-label="${t('price')}"> <small>/ ${esc(i.unit)}</small>${hasSub(i)&&!WT.includes(i.unit)?`<br><small>${inr(i.price/i.per)} / ${esc(i.sub)}</small>`:''}</td><td class="n">${i.gst}%</td><td><span class="tag ${c}">${esc(l)}</span></td><td><button class="lnk" data-edit="${esc(i.id)}">${t('edit')}</button>${U?` <button class="lnk" data-sin="${esc(i.id)}">+ ${t('stock')}</button>`:''}</td></tr>`}).join('')}</tbody></table>`:`<p class="empty">${t('noItems')}</p>`}</div></div>`}
+function fH(f,v){const n='x_'+f.k;if(f.t==='select')return`<label>${esc(L(f))}<select name="${n}">${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  return`<label>${esc(L(f))}<input name="${n}" type="${f.t}" ${f.t==='number'?'min="0"':''} value="${esc(v??'')}"></label>`}
+function itemForm(it,pre={}){
+  if(!it&&!isPro()&&S.items.length>=FREE_ITEMS)return upsell(t('limitItems',FREE_ITEMS));
+  const P=tp(),u0=P.units[0],pk0=P.stock?packOf(pre.name||'',u0):{sub:'',per:1},e=it||{name:pre.name||'',code:pre.code||'',price:'',gst:P.gst,unit:u0,sub:pk0.sub,per:pk0.per,stock:P.stock?10*pk0.per:0,min:5,x:{}};
+  const eW=WT.includes(e.unit),ePk=hasSub(e)&&!eW?Math.floor(e.stock/e.per+1e-9):Math.round(e.stock/(e.per||1)*1000)/1000,eRm=hasSub(e)&&!eW?Math.round((e.stock-ePk*e.per)*100)/100:0;
+  openM(`<h2>${it?t('editItem'):t('addItem')}</h2><form id="itf" autocomplete="off" style="margin-top:12px">
+  <label>${t('name')}<input name="name" id="iname" required value="${esc(e.name)}" placeholder="${esc(P.cat[0]?P.cat[0][0]:'')}"></label><div class="sug" id="sug"></div>
+  <label>${t('code')}<span class="inrow"><input name="code" id="icode" value="${esc(e.code)}" placeholder="${t('opt')}"><button type="button" class="btn" id="icScan" aria-label="${t('scan')}">${ic('scan',18)}</button></span></label>
+  <div class="f2"><label>${t('price')}<input name="price" id="iprice" type="number" step="0.01" min="0" required value="${e.price}"></label>
+  <label>${t('gst')}<select name="gst" id="igst">${uniq([0,5,12,18,28,+e.gst]).map(g=>`<option ${+e.gst===g?'selected':''}>${g}</option>`).join('')}</select></label>
+  <label>${t('unit')}<select name="unit" id="iunit">${uniq([...P.units,e.unit]).map(u=>`<option ${u===e.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></label>
+  ${P.stock?`<label>${t('looseAs')}<select name="sub" id="isub" data-cu="${esc(e.unit)}">${subOpts(e.unit,e.sub||'')}</select></label><label id="iperL"><span id="pL">${esc(perTxt(e.unit,e.sub))}</span><input name="per" id="iper" type="number" min="2" step="1" value="${e.per>1?e.per:''}"></label>
+  <label>${t('stock')} (<span id="sU">${esc(e.unit)}</span>)<input name="stock" type="number" step="any" min="0" value="${ePk}"></label><label id="slL">+ <span id="sS">${esc(e.sub||'')}</span><input name="sl" type="number" step="any" min="0" value="${eRm}"></label><label>${t('min')}<input name="min" type="number" step="any" min="0" value="${e.min}"></label>`:''}
+  ${P.f.map(f=>fH(f,e.x[f.k])).join('')}</div><p class="note">${t('gstNote')}</p>
+  <div class="acts"><button class="btn pri" type="submit">${t('saveBtn')}</button>${it?`<button class="btn dng" type="button" id="delI">${t('del')}</button>`:''}<button class="btn" type="button" data-close>${t('cancel')}</button></div></form>`);
+  const sug=()=>{const s=$('#iname').value.trim().toLowerCase();if(!s){$('#sug').innerHTML='';return}const have=new Set(S.items.map(i=>i.name.toLowerCase()));
+    const m=P.cat.map((c,k)=>[c,k]).filter(([c])=>c[0].toLowerCase().includes(s)&&c[0].toLowerCase()!==s&&!have.has(c[0].toLowerCase())).slice(0,6);
+    $('#sug').innerHTML=m.length?`<small class="note" style="width:100%">${t('suggest')}</small>`+m.map(([c,k])=>`<button type="button" data-sug="${k}">${esc(c[0])} · <b>${inr(c[1])}</b></button>`).join(''):''};
+  $('#iname').addEventListener('input',sug);
+  const sync=()=>{const sEl=$('#isub');if(!sEl)return;const u=$('#iunit').value;if(sEl.dataset.cu!==u){const pk=packOf($('#iname').value,u);sEl.innerHTML=subOpts(u,pk.sub);sEl.value=pk.sub;$('#iper').value=pk.per>1?pk.per:'';sEl.dataset.cu=u}
+    const s=sEl.value;if(FIXED[u]&&s)$('#iper').value=FIXED[u];$('#iperL').style.display=s&&!FIXED[u]?'':'none';$('#slL').style.display=s&&!WT.includes(u)?'':'none';$('#sS').textContent=s;$('#sU').textContent=u;$('#pL').textContent=perTxt(u,s)};
+  $('#iunit').addEventListener('change',sync);if($('#isub'))$('#isub').addEventListener('change',sync);sync();
+  $('#iname').addEventListener('change',()=>{if(!it&&$('#isub')){$('#isub').dataset.cu='';sync()}});
+  $('#sug').addEventListener('click',ev=>{const b=ev.target.closest('[data-sug]');if(!b)return;const c=P.cat[+b.dataset.sug];$('#iname').value=c[0];$('#iprice').value=c[1];$('#igst').value=String(c[2]);if(c[3])$('#iunit').value=c[3];
+    const sf=P.f.find(f=>f.t==='select');if(c[4]&&sf)$('#itf').elements['x_'+sf.k].value=c[4];$('#sug').innerHTML='';if($('#isub'))$('#isub').dataset.cu='';sync()});
+  $('#icScan').onclick=()=>{const snap=Object.fromEntries(new FormData($('#itf')));openScan(code=>itemForm(it,{...snap,code,_snap:1}))};
+  if(pre._snap){const f=$('#itf');for(const[k,v]of Object.entries(pre))if(f.elements[k]&&k!=='code')f.elements[k].value=v;$('#icode').value=pre.code;
+    if($('#isub')){$('#isub').innerHTML=subOpts($('#iunit').value,pre.sub||'');$('#isub').value=pre.sub||'';$('#isub').dataset.cu=$('#iunit').value;if(pre.per)$('#iper').value=pre.per;sync()}}
+  $('#itf').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));const code=(d.code||'').trim();
+    if(code&&S.items.some(i=>i.code===code&&(!it||i.id!==it.id)))return toast(t('codeUsed'));const x={};for(const f of P.f)x[f.k]=d['x_'+f.k]??'';
+    const sub=P.stock?(d.sub||''):'',per=sub?(FIXED[d.unit]||Math.round(+d.per||0)):1;if(sub&&!(per>1))return toast(t('perNeed'));
+    const sv=P.stock?Math.max(0,(+d.stock||0)*per+(sub&&!WT.includes(d.unit)?(+d.sl||0):0)):0;
+    const v={name:d.name.trim(),code,price:Math.max(0,+d.price||0),gst:+d.gst,unit:d.unit,sub,per,stock:Math.round(sv*100)/100,min:P.stock?Math.max(0,+d.min||0):0,x};
+    let id;if(it){Object.assign(it,v);id=it.id}else{id='i'+Date.now().toString(36);S.items.push({id,...v})}save();closeM();q='';render();toast(t('saveBtn')+': '+v.name);if(!it&&cur()==='billing')addCart(id,1)};
+  if(it)$('#delI').onclick=ev=>{if(arm!=='d'+it.id){arm='d'+it.id;ev.target.textContent=t('delAgain');return}S.items=S.items.filter(i=>i.id!==it.id);cart=cart.filter(c=>c.id!==it.id);save();closeM();render()}}
+
+/* ---------- STOCK IN + FULL STOCK ENTRY (rows or Excel/CSV) ---------- */
+function stockIn(i){if(!i)return;const sb=hasSub(i)&&!WT.includes(i.unit);
+  openM(`<h2>${t('stockIn')}</h2><p class="sub">${esc(i.name)} · ${t('stock')}: <b style="color:var(--ink)">${esc(stFull(i))}</b></p><form id="sif"><div class="f2"><label>${esc(i.unit)}<input name="p" type="number" min="0" step="any" inputmode="decimal"></label>${sb?`<label>${esc(i.sub)}<input name="s" type="number" min="0" step="1" inputmode="numeric"></label>`:''}</div>
+  <div class="acts"><button class="btn pri" type="submit">${t('saveBtn')}</button><button class="btn" type="button" data-close>${t('cancel')}</button></div></form>`);
+  $('#sif').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),add=(+d.p||0)*(i.per||1)+(+d.s||0);if(add>0){i.stock=Math.round((i.stock+add)*100)/100;save()}closeM();render();toast(t('stockAdded')+': '+stTxt(i))}}
+function mkItem(r){const P=tp();let unit=String(r.unit||'').trim();unit=P.units.find(x=>x.toLowerCase()===unit.toLowerCase())||unit||P.units[0];
+  const pk=packOf(r.name,unit);let per=FIXED[unit]||(+r.per>1?Math.round(+r.per):(pk.per>1?pk.per:1)),sub=per>1?(pk.sub||(SUB[unit]||['pcs'])[0]):'';if(!P.stock){per=1;sub=''}
+  const sv=P.stock?(WT.includes(unit)||!sub?(+r.stock||0)*per:(+r.stock||0)*per+(+r.sl||0)):0;
+  return{id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:String(r.name).trim(),code:String(r.code||'').trim(),price:Math.max(0,+r.price||0),gst:[0,5,12,18,28].includes(+r.gst)?+r.gst:P.gst,unit,sub,per,stock:Math.round(Math.max(0,sv)*100)/100,min:P.stock?(+r.min>0?+r.min:5):0,x:r.x||{}}}
+function bulkRow(n){const P=tp();return`<div class="bk" data-row><div class="bkh"><b>${n}</b><input data-k="name" list="dlcat" placeholder="${t('name')}" aria-label="${t('name')}" autocomplete="off"></div><div class="bkg">
+  <label>${t('unit')}<select data-k="unit">${P.units.map(u=>`<option>${esc(u)}</option>`).join('')}</select></label>
+  ${P.stock?`<label class="bper"><span data-pl></span><input data-k="per" type="number" min="2" step="1" inputmode="numeric"></label>`:''}
+  <label>₹ ${t('rate')}<input data-k="price" type="number" step="0.01" min="0" inputmode="decimal"></label>
+  <label>GST %<select data-k="gst">${[0,5,12,18,28].map(g=>`<option ${g===P.gst?'selected':''}>${g}</option>`).join('')}</select></label>
+  ${P.stock?`<label>${t('stock')} <span data-su></span><input data-k="stock" type="number" step="any" min="0" inputmode="decimal"></label><label class="bsl">+ <span data-ss></span><input data-k="sl" type="number" step="1" min="0" inputmode="numeric"></label>`:''}
+  <label>${t('code')}<input data-k="code" placeholder="${t('opt')}"></label>
+  ${P.f.map(f=>`<label>${esc(L(f))}${f.t==='select'?`<select data-k="x_${f.k}">${f.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:`<input data-k="x_${f.k}" type="${f.t}">`}</label>`).join('')}</div></div>`}
+function bkSync(row,k){const P=tp(),g=s=>row.querySelector(`[data-k="${s}"]`),u=g('unit'),name=g('name').value.trim();
+  if(k==='name'){const c=P.cat.find(c=>c[0].toLowerCase()===name.toLowerCase());if(c){g('price').value=c[1];g('gst').value=String(c[2]);if(c[3])u.value=c[3];const sf=P.f.find(f=>f.t==='select');if(c[4]&&sf&&g('x_'+sf.k))g('x_'+sf.k).value=c[4]}}
+  if(!P.stock)return;const uv=u.value,pk=packOf(name,uv),per=g('per');if(k==='name'||k==='unit')per.value=pk.per>1&&!FIXED[uv]?pk.per:'';
+  const can=(SUB[uv]||[]).length&&!FIXED[uv],sn=pk.sub||(SUB[uv]||['pcs'])[0],sub=(FIXED[uv]||+per.value)>1?sn:'';
+  row.querySelector('.bper').style.display=can?'':'none';row.querySelector('[data-pl]').textContent=perTxt(uv,sn);
+  row.querySelector('[data-su]').textContent='('+uv+')';row.querySelector('.bsl').style.display=sub&&!WT.includes(uv)?'':'none';row.querySelector('[data-ss]').textContent=sub}
+function parseCSV(s){const rows=[];let row=[],f='',q2=false;for(let i=0;i<s.length;i++){const c=s[i];if(q2){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q2=false}else f+=c}else if(c==='"')q2=true;else if(c===','||c==='\t'){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+function normDate(s){s=String(s||'').trim();let m;if(!s)return'';if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+  if(m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/)){const y=m[3].length===2?2000+ +m[3]:+m[3];return y+'-'+pad(+m[2])+'-'+pad(+m[1])}
+  if(m=s.match(/^(\d{1,2})[\/\-.](\d{2,4})$/)){const y=m[2].length===2?2000+ +m[2]:+m[2];return ymd(new Date(y,+m[1],0))}return''}
+const COLS=[['name',/^(name|item|product|medicine|drug)/],['unit',/^(unit|pack|uom)$/],['price',/(price|mrp|rate|selling)/],['per',/(per|in 1|pack size)/],['gst',/(gst|tax)/],['stock',/^(stock|qty|quantity|packs?)\b/],['sl',/(loose|tab|extra)/],['code',/(code|barcode|qr)/],['batch',/batch/],['exp',/(exp|best|use by)/],['min',/(min|alert|reorder)/]];
+const DEF=['name','unit','per','price','gst','stock','sl','code','batch','exp'];
+function bkFill(txt){const rows=parseCSV(txt||'');if(!rows.length)return toast(t('noRows'));let map=rows[0].map(x=>{x=x.trim().toLowerCase();const c=COLS.find(([,r])=>r.test(x));return c?c[0]:null}),data=rows;
+  if(map.includes('name'))data=rows.slice(1);else map=DEF;const box=$('#bkRows');const empty=[...box.querySelectorAll('[data-row]')].filter(r=>!r.querySelector('[data-k="name"]').value.trim());let n=0;
+  for(const r of data){const o={};map.forEach((k,j)=>{if(k)o[k]=(r[j]||'').trim()});if(!o.name)continue;let row=empty.shift();if(!row){box.insertAdjacentHTML('beforeend',bulkRow(box.children.length+1));row=box.lastElementChild}
+    const g=k=>row.querySelector(`[data-k="${k}"]`),set=(k,v)=>{const e=g(k);if(!e||v==null||v==='')return;if(e.tagName==='SELECT'&&![...e.options].some(op=>op.value===v))e.insertAdjacentHTML('beforeend',`<option>${esc(v)}</option>`);e.value=v};
+    set('name',o.name);set('unit',o.unit);bkSync(row,'unit');set('per',o.per);set('price',(o.price||'').replace(/[₹,\s]/g,''));set('gst',(o.gst||'').replace(/[%\s]/g,'').replace(/\.0+$/,''));set('stock',o.stock);set('sl',o.sl);set('code',o.code);set('x_batch',o.batch);set('x_exp',normDate(o.exp));bkSync(row,'');n++}
+  toast(t('rowsFilled',n))}
+function bkSave(){const P=tp(),out=[];let bad=0;$('#bkMsg').textContent='';
+  for(const row of document.querySelectorAll('[data-row]')){const g=k=>{const e=row.querySelector(`[data-k="${k}"]`);return e?e.value.trim():''};row.classList.remove('bad');const name=g('name');if(!name)continue;
+    if(!(+g('price')>0)){row.classList.add('bad');bad++;continue}
+    out.push({name,unit:g('unit'),per:g('per'),price:g('price'),gst:g('gst'),stock:g('stock'),sl:g('sl'),code:g('code'),x:Object.fromEntries(P.f.map(f=>[f.k,f.t==='date'?normDate(g('x_'+f.k)):g('x_'+f.k)]))})}
+  if(bad){const r=document.querySelector('.bk.bad');r&&r.scrollIntoView({block:'center'});return toast(t('needPrice'))}
+  if(!out.length)return toast(t('noRows'));
+  const same=(a,b)=>a.name.toLowerCase()===b.name.toLowerCase()&&(a.x.batch||'')===(b.x.batch||''),its=out.map(mkItem),nNew=its.filter(it=>!S.items.some(i=>same(i,it))).length;
+  if(!isPro()&&S.items.length+nNew>FREE_ITEMS){$('#bkMsg').innerHTML=esc(t('overLimit',FREE_ITEMS))+` <a class="lnk" href="#checkout" data-close>${S.sub.trialUsed?'Upgrade':t('unlock')}</a>`;return toast(t('limitItems',FREE_ITEMS))}
+  for(const it of its){const ex=S.items.find(i=>same(i,it));
+    if(ex){norm(ex);ex.stock=Math.round((ex.stock+it.stock/(it.per||1)*(ex.per||1))*100)/100;ex.price=it.price;ex.gst=it.gst;for(const[k,v]of Object.entries(it.x))if(v)ex.x[k]=v;continue}
+    if(it.code&&S.items.some(i=>i.code===it.code))it.code='';S.items.push(it)}
+  save();closeM();iflt='all';render();toast(t('savedN',its.length))}
+function bulkForm(){const P=tp();
+  openM(`<h2>${t('bulkT')}</h2><p class="sub">${t('bulkHint')}</p>
+  <details class="imp"><summary>${ic('list',18)} ${t('import')}</summary><p class="note" style="margin:8px 0">${t('importHint')}<br><code>name, unit, per, price, gst, stock, loose, code${P.f.some(f=>f.k==='batch')?', batch':''}${hasExp()?', expiry':''}</code>${T[S.shop.type]===T.medical?'<br><code>Dolo 650 Tab (15), strip, 15, 32, 12, 20, 5, , DL4521, 03/27</code>':''}</p>
+  <label class="btn" style="width:100%">CSV file<input type="file" accept=".csv,.txt,text/csv" id="bkFile" hidden></label><textarea id="bkTxt" rows="4" placeholder="${t('pasteHere')}"></textarea><button type="button" class="btn" id="bkFill" style="width:100%;margin-top:8px">${t('fill')}</button></details>
+  <datalist id="dlcat">${P.cat.map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist><div id="bkRows">${Array.from({length:8},(_,k)=>bulkRow(k+1)).join('')}</div>
+  <button type="button" class="addnew" id="bkMore">${t('more')}</button><p class="err" id="bkMsg" style="margin-top:10px"></p>
+  <div class="acts" style="position:sticky;bottom:-22px;background:var(--sf);padding:10px 0"><button class="btn pri" id="bkSave">${t('saveAll')}</button><button class="btn" data-close>${t('cancel')}</button></div>`,true);
+  document.querySelectorAll('[data-row]').forEach(r=>bkSync(r,'unit'));
+  $('#bkFile').onchange=async e=>{const f=e.target.files[0];if(f)bkFill(await f.text())}}
+
+/* ---------- DASHBOARD ---------- */
+function vDash(){const t0=today().getTime(),tb=S.bills.filter(b=>b.ts>=t0),sales=tb.reduce((a,b)=>a+b.total,0);
+  const days=[];for(let k=6;k>=0;k--){const d=today();d.setDate(d.getDate()-k);const s=d.getTime();days.push({l:d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric'}),v:S.bills.filter(b=>b.ts>=s&&b.ts<s+864e5).reduce((a,b)=>a+b.total,0)})}
+  const mx=Math.max(1,...days.map(d=>d.v)),wk=days.reduce((a,d)=>a+d.v,0),att=S.items.filter(i=>st(i)[1]!=='t-ok');
+  const low=tp().stock?S.items.filter(i=>i.stock<=i.min*(i.per||1)).sort((a,b)=>a.stock-b.stock):[],exp=hasExp()?S.items.filter(i=>i.x.exp&&daysTo(i.x.exp)<=60).sort((a,b)=>a.x.exp.localeCompare(b.x.exp)):[];
+  const sv={};for(const b of S.bills)if(b.ts>=t0-6*864e5)for(const l of b.items)sv[l.name]=(sv[l.name]||0)+l.qty*l.price;
+  const top=Object.keys(sv).sort((a,b)=>sv[b]-sv[a]).slice(0,5),tmx=Math.max(1,...top.map(k=>sv[k]));
+  const pm=['Cash','UPI','Card'].map(m=>({m,v:tb.filter(b=>b.mode===m).reduce((a,b)=>a+b.total,0)})),pmx=Math.max(1,...pm.map(p=>p.v));
+  const bars=(a,lab,val,w)=>`<div class="bars">${a.map(o=>`<div class="br"><span>${esc(lab(o))}</span><i style="width:${(w(o)*100).toFixed(1)}%"></i><em>${inr(val(o))}</em></div>`).join('')}</div>`;
+  const lk=h=>isPro()?h:`<div class="lock">${h}<div class="lk2"><div>${ic('lock',22)}<p style="margin:6px 0 10px;font-weight:600">${t('proOnly')}</p><a class="btn pri" href="#checkout">${S.sub.trialUsed?'Upgrade':t('unlock')}</a></div></div></div>`;
+  return`<div class="wrap"><h1>${t('today')}: ${inr(sales)}</h1><p class="sub">${today().toLocaleDateString(lang()==='te'?'te-IN':'en-IN',{weekday:'long',day:'numeric',month:'long'})} · ${tb.length} ${t('bills').toLowerCase()}</p>
+  <div class="kpis"><div class="card kpi"><span>${t('today')}</span><b>${inr0(sales)}</b></div><div class="card kpi"><span>${t('billsToday')}</span><b>${tb.length}</b></div><div class="card kpi"><span>${t('week')}</span><b>${inr0(wk)}</b></div><div class="card kpi ${att.length?'al':''}"><span>${t('alerts')}</span><b>${att.length}</b></div></div>
+  <div class="g2"><div class="card"><h3>${t('salesChart')}</h3>${bars(days,o=>o.l,o=>o.v,o=>o.v/mx)}</div>${lk(`<div class="card"><h3>${t('payToday')}</h3>${bars(pm,o=>o.m,o=>o.v,o=>o.v/pmx)}</div>`)}</div>
+  <div class="g2">${lk(`<div class="card"><h3>${t('top')} · ${t('week')}</h3>${top.length?bars(top,k=>k.length>14?k.slice(0,13)+'…':k,k=>sv[k],k=>sv[k]/tmx):`<p class="empty">${t('noBills')}</p>`}</div>`)}
+  <div class="card">${tp().stock?`<h3>${t('reorder')}</h3>${low.length?`<ul class="list">${low.map(i=>`<li><span>${esc(i.name)}</span><span class="tag ${i.stock<=0?'t-bad':'t-low'}">${esc(stTxt(i))}</span></li>`).join('')}</ul>`:`<p class="empty">${t('allGood')}</p>`}`:`<h3>${t('recent')}</h3>${billTbl(S.bills.slice().sort((a,b)=>b.ts-a.ts).slice(0,5))}`}
+  ${hasExp()?`<h3 style="margin-top:18px">${t('expWatch')}</h3>${exp.length?`<ul class="list">${exp.map(i=>{const d=daysTo(i.x.exp);return`<li><span>${esc(i.name)}<small>${i.x.batch?esc(i.x.batch)+' · ':''}${esc(stTxt(i))}</small></span><span class="tag ${d<0?'t-bad':'t-low'}">${d<0?t('expired'):fmtD(i.x.exp)}</span></li>`}).join('')}</ul>`:`<p class="empty">${t('allGood')}</p>`}`:''}</div></div></div>`}
+
+/* ---------- BILLS + INVOICE ---------- */
+function billTbl(l){if(!l.length)return`<p class="empty">${t('noBills')}</p>`;
+  return`<table class="stack"><thead><tr><th>${t('billNo')}</th><th>${t('cust')}</th><th>${t('paidBy')}</th><th class="n">${t('total')}</th><th></th></tr></thead><tbody>${l.map(b=>`<tr><td><b>${esc(b.no)}</b><br><small>${fmtT(b.ts)}</small></td><td>${esc(b.cust||t('walkin'))}</td><td>${esc(b.mode)}</td><td class="n"><b>${inr(b.total)}</b></td><td><button class="lnk" data-bill="${esc(b.no)}">${t('view')}</button></td></tr>`).join('')}</tbody></table>`}
+function vBills(){const s=bq.trim().toLowerCase();const l=S.bills.filter(b=>!s||b.no.toLowerCase().includes(s)||(b.cust||'').toLowerCase().includes(s)||b.phone.includes(s)).sort((a,b)=>b.ts-a.ts);
+  return`<div class="wrap"><h1>${t('allBills')} (${S.bills.length})</h1><p class="sub">${t('totalBilled')}: ${inr(S.bills.reduce((a,b)=>a+b.total,0))}</p>
+  <div class="tools"><input id="bq" type="search" placeholder="${t('searchBills')}" value="${esc(bq)}" aria-label="${t('searchBills')}"><button class="btn" id="setB2">${t('designBtn')}</button></div><div class="card">${billTbl(l)}</div></div>`}
+function words(n){n=Math.round(Math.abs(n));if(!n)return'Zero';const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:''),three=x=>(x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');
+  const cr=Math.floor(n/1e7);n%=1e7;const lk=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;return((cr?three(cr)+' Crore ':'')+(lk?two(lk)+' Lakh ':'')+(th?two(th)+' Thousand ':'')+(n?three(n):'')).trim()}
+function invHTML(b,sh){const P=tp(),f=1-b.disc/100,sub=b.items.reduce((a,x)=>a+x.price*x.qty,0),rates={};let gst=0;
+  for(const x of b.items){const v=x.price*x.qty*f,tx=v-v/(1+x.gst/100);const r=rates[x.gst]||(rates[x.gst]={tv:0,tx:0});r.tv+=v-tx;r.tx+=tx;gst+=tx}
+  const raw=sub*f,sx=P.sf.filter(k=>sh.sx&&sh.sx[k.k]).map(k=>esc(L(k))+': '+esc(sh.sx[k.k]));
+  const bxs=P.bf.filter(k=>b.bx&&b.bx[k.k]).map(k=>`<div><span>${esc(L(k))}</span><b>${esc(b.bx[k.k])}</b></div>`).join('');
+  const logo=sh.logo&&isPro();
+  return`<div class="invoice sz-${esc(isPro()?(sh.size||'a4'):'a4')}" style="--k:${P.c==='#bdb8a6'||P.c==='#b7d14f'||P.c==='#e7c350'?'#333':'color-mix(in srgb,'+P.c+' 70%,#000)'}">
+  <div class="ih">${logo?`<img src="${esc(sh.logo)}" alt="">`:''}<div><b class="sn">${esc(sh.name)}</b>${sh.tagline&&isPro()?`<div class="tg">${esc(sh.tagline)}</div>`:''}${sh.addr?`<div>${esc(sh.addr)}</div>`:''}
+   <div>${[sh.phone&&'Ph: '+esc(sh.phone),sh.email&&esc(sh.email)].filter(Boolean).join(' · ')}</div><div>${[sh.gstin&&'GSTIN: '+esc(sh.gstin),...sx].filter(Boolean).join(' · ')}</div></div></div>
+  <div class="ihd">${sh.gstin?t('taxInv'):t('billT')}</div>
+  <div class="im"><div><span>${t('billNo')}</span><b>${esc(b.no)}</b></div><div><span>${t('date')}</span><b>${fmtT(b.ts)}</b></div><div><span>${P.custL?esc(L(P.custL)):t('cust')}</span><b>${esc(b.cust||t('walkin'))}</b></div>${b.phone?`<div><span>${t('phone')}</span><b>${esc(b.phone)}</b></div>`:''}${bxs}</div>
+  <table><thead><tr><th class="c-x">#</th><th>${t('item')}</th><th class="n">${t('qty')}</th><th class="n c-r">${t('rate')}</th><th class="n c-x">GST</th><th class="n">${t('amount')}</th></tr></thead><tbody>
+  ${b.items.map((x,i)=>{const xi=x.x?xInfo(x):'';return`<tr><td class="c-x">${i+1}</td><td>${esc(x.name)}${xi?`<small>${esc(xi)}</small>`:''}</td><td class="n">${fq(x.qty)} ${esc(x.unit)}</td><td class="n c-r">${money(x.price)}</td><td class="n c-x">${x.gst}%</td><td class="n">${money(x.price*x.qty)}</td></tr>`}).join('')}</tbody></table>
+  <div class="isum"><div><span>${t('subtotal')}</span><span>${money(sub)}</span></div>${b.disc?`<div><span>${t('disc')} ${b.disc}%</span><span>− ${money(sub-raw)}</span></div>`:''}<div><span>${t('round')}</span><span>${money(b.total-raw)}</span></div><div class="gt"><span>${t('total')}</span><span>₹${money(b.total)}</span></div></div>
+  <div class="iw">${esc(t('words',words(b.total)))} · ${t('paidBy')}: ${esc(b.mode)}</div>
+  ${gst>0.004?`<table class="igst"><thead><tr><th>GST</th><th class="n">${t('taxable')}</th><th class="n">${t('cgst')}</th><th class="n">${t('sgst')}</th></tr></thead><tbody>${Object.keys(rates).filter(r=>+r>0).map(r=>`<tr><td>${r}%</td><td class="n">${money(rates[r].tv)}</td><td class="n">${money(rates[r].tx/2)}</td><td class="n">${money(rates[r].tx/2)}</td></tr>`).join('')}</tbody></table>`:''}
+  <div class="if"><div>${isPro()?esc(sh.footer||''):''}</div><div class="sig">${esc(P.sign?L(P.sign):t('sign'))}${sh.sx&&sh.sx.pharmacist?'<br><small>'+esc(sh.sx.pharmacist)+'</small>':''}</div></div><div class="ty">${t('thanks')}</div></div>`}
+function bText(b){const sub=b.items.reduce((a,x)=>a+x.price*x.qty,0);
+  return[S.shop.name,S.shop.addr,S.shop.phone,`${t('billNo')} ${b.no} · ${fmtT(b.ts)}`,b.cust?t('cust')+': '+b.cust:'',...tp().bf.filter(f=>b.bx&&b.bx[f.k]).map(f=>L(f)+': '+b.bx[f.k]),'',...b.items.map(x=>`${x.name} × ${fq(x.qty)} ${x.unit} = ${inr(x.price*x.qty)}`),'',b.disc?`${t('disc')} ${b.disc}%: −${inr(sub*b.disc/100)}`:'',`${t('total')}: ${inr(b.total)} (${b.mode})`,t('thanks')].filter(Boolean).join('\n')}
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+let curBill=null;
+function printBill(b){if(!b)return;const sz=isPro()?(S.shop.size||'a4'):'a4';$('#print').innerHTML=invHTML(b,S.shop);$('#pstyle').textContent=sz==='a4'?'@page{size:A4;margin:12mm}':`@page{size:${sz}mm auto;margin:2mm}`;try{window.print()}catch(e){toast(t('framed'))}}
+function showBill(b,fresh){curBill=b;const ph=b.phone.replace(/\D/g,''),wa='https://wa.me/'+(ph.length===10?'91'+ph:ph)+'?text='+encodeURIComponent(bText(b));
+  openM(`${fresh?`<p style="margin:0 0 12px"><span class="tag t-ok">${t('saved')}</span></p>`:''}<div class="pvw">${invHTML(b,S.shop)}</div>
+  <div class="acts"><button class="btn pri" id="prB">${ic('print',18)} ${t('print')}</button><button class="btn" id="cpy">${t('copy')}</button><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${ic('wa',18)} ${t('wa')}</a><button class="btn" data-close>${t('close')}</button></div>${framed?`<p class="note" style="margin-top:10px">${t('framed')}</p>`:''}`,true);
+  $('#cpy').onclick=()=>navigator.clipboard.writeText(bText(b)).then(()=>toast(t('copied')),()=>toast(t('noCopy')))}
+
+/* ---------- SETTINGS ---------- */
+function sampleBill(){const P=tp(),sbx={};for(const f of P.bf)if(f.s)sbx[f.k]=f.s;const last=S.bills.slice().sort((a,b)=>b.ts-a.ts)[0];if(last)return{...last,bx:{...sbx,...last.bx}};
+  const items=(S.items.length?S.items.slice(0,3):P.cat.slice(0,3).map(c=>({name:c[0],price:c[1],gst:c[2],unit:c[3]||P.units[0],x:{}}))).map(i=>({id:i.id||'',name:i.name,unit:i.unit,qty:1,price:i.price,gst:i.gst,x:{...i.x}}));
+  return{no:'INV-'+S.next,ts:Date.now(),cust:'Ravi Kumar',phone:'',bx:sbx,items,disc:0,mode:'UPI',total:Math.round(items.reduce((a,x)=>a+x.price*x.qty,0))}}
+function setForm(){const sh=S.shop,P=tp(),pro=isPro();let logo=sh.logo||'';const sb=sampleBill();const lock=pro?'':` <span class="tag t-low">Pro</span>`;
+  openM(`<h2>${t('settings')}</h2><form id="sf" style="margin-top:8px"><div class="lbl">${t('profile')}</div>
+  <div class="lgRow"><div class="lgP" id="lgP"></div><div><label class="btn" style="display:inline-flex;min-height:44px">${t('upLogo')}${lock}<input type="file" accept="image/png,image/jpeg,image/webp" id="lgF" hidden ${pro?'':'disabled'}></label> <button type="button" class="lnk" id="lgX">${t('rmLogo')}</button><p class="note" style="margin-top:6px">${t('logoHint')}</p></div></div>
+  <label>${t('shopName')}<input name="name" required value="${esc(sh.name)}"></label><label>${t('tagline')}${lock}<input name="tagline" value="${esc(sh.tagline||'')}" ${pro?'':'disabled'}></label><label>${t('addr')}<input name="addr" value="${esc(sh.addr||'')}"></label>
+  <div class="f2"><label>${t('phone')}<input name="phone" inputmode="tel" value="${esc(sh.phone||'')}"></label><label>${t('email')}<input name="email" type="email" value="${esc(sh.email||'')}"></label>
+  <label>GSTIN<input name="gstin" value="${esc(sh.gstin||'')}"></label>${P.sf.map(f=>`<label>${esc(L(f))}<input name="sx_${f.k}" value="${esc((sh.sx||{})[f.k]||'')}"></label>`).join('')}</div>
+  <div class="lbl">${t('design')}</div><div class="f2"><label>${t('size')}${lock}<select name="size" ${pro?'':'disabled'}>${[['a4','a4'],['80','t80'],['58','t58']].map(([v,k])=>`<option value="${v}" ${(sh.size||'a4')===v?'selected':''}>${t(k)}</option>`).join('')}</select></label>
+  <label>${t('footer')}${lock}<input name="footer" value="${esc(sh.footer||'')}" placeholder="${t('footPh')}" ${pro?'':'disabled'}></label></div>
+  ${pro?'':`<div class="demo" style="margin-bottom:12px">Logo, tagline, bill note and thermal printing are Pro features. <a class="lnk" href="#checkout" data-close>${S.sub.trialUsed?'Upgrade':t('unlock')}</a></div>`}
+  <div class="lbl">${t('preview')}</div><div class="pvw" id="pv"></div>
+  <div class="acts"><button class="btn pri" type="submit">${t('saveBtn')}</button><button class="btn" type="button" data-close>${t('cancel')}</button></div></form>
+  <hr style="border:0;border-top:1px solid var(--ln);margin:20px 0"><div class="acts"><button class="btn" id="rsB">${t('reset')}</button><button class="btn dng" id="chB">${t('change')}</button></div>`,true);
+  const from=()=>{const d=Object.fromEntries(new FormData($('#sf')));const sx={};for(const f of P.sf)sx[f.k]=(d['sx_'+f.k]||'').trim();
+    return{...S.shop,name:(d.name||'').trim()||S.shop.name,tagline:pro?(d.tagline||'').trim():sh.tagline||'',addr:(d.addr||'').trim(),phone:(d.phone||'').trim(),email:(d.email||'').trim(),gstin:(d.gstin||'').trim().toUpperCase(),size:pro?d.size:sh.size,footer:pro?(d.footer||'').trim():sh.footer||'',logo,sx}};
+  const upd=()=>{$('#lgP').innerHTML=logo?`<img src="${esc(logo)}" alt="">`:ic(sh.type,28);$('#pv').innerHTML=invHTML(sb,from())};
+  $('#sf').addEventListener('input',upd);$('#sf').addEventListener('change',e=>{if(e.target.id!=='lgF')upd()});upd();
+  $('#lgF').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;const img=new Image();img.src=URL.createObjectURL(fl);try{await img.decode()}catch(x){return toast('Image could not be read')}
+    const s=Math.min(1,240/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    logo=c.toDataURL('image/png');if(logo.length>120000)logo=c.toDataURL('image/jpeg',.85);upd()};
+  $('#lgX').onclick=()=>{logo='';upd()};
+  $('#sf').onsubmit=ev=>{ev.preventDefault();S.shop=from();save();closeM();render();toast(t('saveBtn'))};
+  $('#rsB').onclick=ev=>{if(arm!=='rs'){arm='rs';ev.target.textContent=t('resetAgain');return}const keep={...S.shop};newShop(keep.type,keep.name,keep.phone,true);S.shop=keep;save();closeM();render()};
+  $('#chB').onclick=ev=>{if(arm!=='ch'){arm='ch';ev.target.textContent=t('changeAgain');return}S.shop=null;S.items=[];S.bills=[];cart=[];ob={step:1};save();closeM();go('billing')}}
+
+/* ---------- SHELL ---------- */
+function openM(h,wide){const m=$('#modal');m.innerHTML=h;m.classList.toggle('wide',!!wide);$('#ov').classList.add('show');arm=null}
+function closeM(){stopScan();$('#ov').classList.remove('show');arm=null}
+const V={home:vHome,pricing:vPricing,login:vLogin,signup:vSignup,forgot:vForgot,checkout:vCheckout,account:vAccount,billing:vBill,items:vItems,dash:vDash,bills:vBills};
+let lastR=null;
+function render(){let r=cur();
+  if(me&&!S)loadS();
+  if(me&&(r==='login'||r==='signup')){r='billing';history.replaceState(null,'','#billing')}
+  if(['billing','items','dash','bills'].includes(r)&&!me){afterAuth=r;r='login'}
+  const needShop=['billing','items','dash','bills'].includes(r)&&S&&!S.shop;
+  if(S){document.documentElement.style.setProperty('--c',S.shop?tp().c:(ob.type?T[ob.type].c:'#a99bff'))}else document.documentElement.style.setProperty('--c','#a99bff');
+  document.documentElement.lang=lang()==='te'?'te':'en';
+  document.body.classList.toggle('app',!!(S&&S.shop&&['billing','items','dash','bills','account'].includes(r)));
+  head();$('#main').innerHTML=needShop?vOnboard():(r==='login'?vLogin():V[r]());
+  if(r!==lastR){scrollTo(0,0);lastR=r}
+  mbar();if(r==='home'){heroStart();}reveal();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-close],a[data-close]');if(!b)return;const d=b.dataset;
+  if(d.scroll){const el=document.getElementById(d.scroll);el&&el.scrollIntoView({behavior:reduce?'auto':'smooth'});return}
+  if(d.cyc){cyc=d.cyc;render();return}
+  if(b.hasAttribute('data-trial')){if(!me){afterAuth='checkout';go('signup')}else go('checkout');return}
+  if(b.hasAttribute('data-pw')){const i=b.parentNode.querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';return}
+  if(d.type){ob.type=d.type;ob.step=2;render();setTimeout(()=>{const n=$('#obF input');n&&n.focus()},0)}
+  else if(b.id==='obBack'){ob.step=1;render()}
+  else if(b.id==='langB'){S.lang=S.lang==='te'?'en':'te';save();render()}
+  else if(b.id==='setB'||b.id==='setB2')setForm();
+  else if(b.id==='prB')printBill(curBill);
+  else if(b.id==='payB')startPro();
+  else if(b.id==='cxB'){if(arm!=='cx'){arm='cx';b.textContent=S.sub.plan==='trial'?'Tap again: Pro ends with the trial':'Tap again: Pro ends on '+fmtDt(S.sub.next);return}S.sub.autopay=false;save();render();toast('Autopay cancelled')}
+  else if(b.id==='reB'){S.sub.autopay=true;save();render();toast('Autopay is on')}
+  else if(b.id==='loB'){me=null;S=null;LS.del('sd-session');cart=[];go('home')}
+  else if(d.add)addCart(d.add,0,d.u);
+  else if(d.inc){const c=cart.find(x=>x.k===d.inc);if(c)setQty(c.k,c.qty+stepOf(item(c.id),c.u))}
+  else if(d.dec){const c=cart.find(x=>x.k===d.dec);if(c)setQty(c.k,c.qty-stepOf(item(c.id),c.u))}
+  else if(d.rm){cart=cart.filter(x=>x.k!==d.rm);reCart()}
+  else if(d.sin)stockIn(item(d.sin));
+  else if(b.hasAttribute('data-bulk'))bulkForm();
+  else if(b.id==='bkMore'){const box=$('#bkRows'),n=box.children.length;box.insertAdjacentHTML('beforeend',Array.from({length:10},(_,k)=>bulkRow(n+k+1)).join(''));[...box.children].slice(n).forEach(r=>bkSync(r,'unit'))}
+  else if(b.id==='bkFill')bkFill($('#bkTxt').value);
+  else if(b.id==='bkSave')bkSave();
+  else if(d.pay){pay=d.pay;reCart()}
+  else if(b.id==='saveB')saveBill();
+  else if(b.id==='scanB')openScan(onCode);
+  else if(d.new!==undefined)itemForm(null,{name:d.new});
+  else if(d.edit)itemForm(item(d.edit));
+  else if(d.bill)showBill(S.bills.find(x=>x.no===d.bill));
+  else if(b.id==='mbar'){const c=$('#cart');c&&c.scrollIntoView({behavior:reduce?'auto':'smooth'})}
+  if(b.hasAttribute('data-close'))closeM();
+});
+document.addEventListener('submit',async e=>{const f=e.target,v=Object.fromEntries(new FormData(f)),err=m=>{const x=$('#aErr');if(x)x.textContent=m};
+  if(['obF','suF','liF','fgF'].includes(f.id))e.preventDefault();
+  if(f.id==='obF'){newShop(ob.type,v.name.trim(),v.phone,!!v.sample);ob={step:1};const nx=afterAuth||'billing';afterAuth=null;go(nx)}
+  else if(f.id==='suF'){const em=(v.email||'').trim().toLowerCase();
+    if(!(v.name||'').trim())return err('Please enter your name.');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return err('Please enter a valid email.');if((v.pw||'').length<8)return err('Password must be at least 8 characters.');
+    users=LS.get('sd-users',{});if(users[em])return err('An account with this email already exists. Log in instead.');
+    users[em]={name:v.name.trim(),hash:await hash(em+'|'+v.pw),created:Date.now()};LS.set('sd-users',users);me=em;LS.set('sd-session',em);S=null;afterLogin()}
+  else if(f.id==='liF'){const em=(v.email||'').trim().toLowerCase();users=LS.get('sd-users',{});const u=users[em];
+    if(!u||u.hash!==await hash(em+'|'+(v.pw||'')))return err('Email or password is wrong.');me=em;LS.set('sd-session',em);S=null;afterLogin()}
+  else if(f.id==='fgF'){const em=(v.email||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return err('Please enter a valid email.');err('');
+    $('#fgOk').innerHTML=`<div class="demo" style="margin-top:12px">Demo mode: emails can't be sent from this preview. When hosted with Supabase Auth, a reset link goes to ${esc(em)}.</div>`}
+});
+document.addEventListener('input',e=>{const x=e.target;
+  const br=x.closest&&x.closest('[data-row]');if(br){if(['name','unit','per'].includes(x.dataset.k))bkSync(br,x.dataset.k);return}
+  if(x.id==='q'){q=x.value;reRes()}
+  else if(x.id==='iq'||x.id==='bq'){if(x.id==='iq')iq=x.value;else bq=x.value;const p=x.selectionStart,id=x.id;render();const n=$('#'+id);if(n){n.focus();n.setSelectionRange(p,p)}}
+  else if(x.id==='cn')cust.name=x.value;else if(x.id==='cp')cust.phone=x.value;
+  else if(x.dataset.bx){bx[x.dataset.bx]=x.value;if(x.dataset.bx==='doctor'){const pb=S.bills.slice().reverse().find(b=>b.bx&&b.bx.doctor===x.value);
+    if(pb)for(const k of['docreg','clinic'])if(!bx[k]&&pb.bx[k]){bx[k]=pb.bx[k];const n=document.querySelector(`[data-bx="${k}"]`);if(n)n.value=pb.bx[k]}}}});
+document.addEventListener('change',e=>{const x=e.target;if(x.closest&&x.closest('[data-row]'))return;if(x.dataset.q)setQty(x.dataset.q,x.value);else if(x.dataset.unit)chUnit(x.dataset.unit,x.value);else if(x.dataset.price){const i=item(x.dataset.price);if(i){i.price=Math.max(0,Math.round((+x.value||0)*100)/100);save();toast(t('priceSaved')+': '+i.name+' · '+inr(i.price))}}else if(x.id==='disc'){disc=Math.min(50,Math.max(0,+x.value||0));reCart()}else if(x.id==='iflt'){iflt=x.value;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('show'))closeM();
+  if(e.key==='Enter'&&e.target.id==='q'){e.preventDefault();const v=q.trim();if(!v)return;const byCode=S.items.find(i=>i.code&&i.code===v);if(byCode)return onCode(v);
+    const r=S.items.filter(i=>i.name.toLowerCase().includes(v.toLowerCase())&&!st(i)[2]);if(r.length){addCart(r[0].id);q='';e.target.value='';reRes()}else if(/^\d{6,}$/.test(v))onCode(v)}});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
+window.addEventListener('hashchange',()=>{closeM();render()});
+loadS();render();
+}
+</script>
+</body>
+</html>
