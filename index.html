@@ -296,7 +296,7 @@ te:{billing:'బిల్లింగ్',items:'వస్తువులు',da
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let users=LS.get('sd-users',{}),me=LS.get('sd-session',null),S=null,afterAuth=null,cyc='month',ob={step:1};
 async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return'w'+h}}
-function loadS(){S=me?LS.get('sd-data:'+me,null):null;if(me&&!S){S={lang:'en',shop:null,items:[],bills:[],next:1001,sub:{plan:'free'}};save()}if(S){S.sub=S.sub||{plan:'free'};if(S.shop)S.items.forEach(norm);tickSub()}}
+function loadS(){S=me?LS.get('sd-data:'+me,null):null;if(me&&!S){S={lang:'en',shop:null,items:[],bills:[],next:1001,sub:{plan:'free'}};save()}if(S){S.sub=S.sub||{plan:'free'};if((S.bills||[]).some(b=>b.sample)){S.bills=S.bills.filter(b=>!b.sample);save()}if(S.shop)S.items.forEach(norm);tickSub()}}
 function save(){if(me&&S)LS.set('sd-data:'+me,S)}
 function addCycle(ts,c){const d=new Date(ts);c==='year'?d.setFullYear(d.getFullYear()+1):d.setMonth(d.getMonth()+1);return d.getTime()}
 function tickSub(){const s=S.sub,now=Date.now();
@@ -416,25 +416,13 @@ function heroStart(){cancelAnimationFrame(heroRAF);const cv=$('#cv');if(!cv)retu
     const C=colAt(sp),cs=a=>`rgba(${C},${a})`;const pb=$('#pb');if(pb){pb.style.width=(sp*100)+'%';pb.style.background=`rgb(${C})`}cv.parentNode.style.borderColor=cs(.4);
     cx.clearRect(0,0,W,H);const cy=H*.42,amp=Math.min(H*.2,70);cx.lineWidth=.9;
     for(let k=0;k<18;k++){const a=amp*(.35+k*.035),f=(2*Math.PI/W)*(1.1+(k%5)*.22),ph=k*.42+(reduce?0:tt*.18);cx.strokeStyle=cs(k%3?.13:.3);cx.beginPath();for(let x=0;x<=W*draw;x+=4){const y=cy+Math.sin(x*f+ph)*a+Math.sin(x*f*2.6+ph*1.4)*a*.32;x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke()}
-    /* receipt printing out of a slot */
-    const rw=Math.min(158,W*.4),rx=W-rw-16,slot=16,rhFull=H-slot-8,rh=rhFull*ease((tt-.3)/1.6)*(reduce?1:1)||0;
-    cx.fillStyle='rgba(0,0,0,.35)';cx.fillRect(rx-6,slot-4,rw+12,8);
-    if(rh>2){cx.save();cx.beginPath();cx.rect(rx,slot,rw,rh);cx.clip();cx.fillStyle='#f2efe6';cx.fillRect(rx,slot,rw,rhFull);
-      cx.fillStyle='#14120d';cx.font='800 12px Martel,Georgia,serif';cx.textAlign='center';cx.fillText('Sri Sai Medicals',rx+rw/2,slot+20);
-      cx.font='600 10px Hind,sans-serif';cx.fillStyle='#6b675e';cx.fillText('Example bill',rx+rw/2,slot+33);
-      cx.textAlign='left';let y=slot+54,sum=0;const shown=Math.min(RCP.length,Math.floor(((tt-.5)/1.6)*RCP.length+(reduce?9:0)));
-      RCP.forEach((r,i)=>{if(i>=shown&&!reduce)return;sum+=r[1];cx.fillStyle='#2a2720';cx.font='400 11px Hind,sans-serif';cx.fillText(r[0],rx+10,y);cx.textAlign='right';cx.fillText(r[1].toFixed(2),rx+rw-10,y);cx.textAlign='left';y+=17});
-      cx.strokeStyle='#8c877b';cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(rx+10,y-6);cx.lineTo(rx+rw-10,y-6);cx.stroke();cx.setLineDash([]);
-      cx.font='800 13px Martel,Georgia,serif';cx.fillStyle='#14120d';cx.fillText('Total',rx+10,y+12);cx.textAlign='right';cx.fillText('₹'+sum.toFixed(2),rx+rw-10,y+12);cx.textAlign='left';
-      cx.restore();cx.fillStyle='#f2efe6';for(let z=rx;z<rx+rw;z+=8){cx.beginPath();cx.moveTo(z,slot+rh);cx.lineTo(z+4,slot+rh+4);cx.lineTo(z+8,slot+rh);cx.fill()}}
+    const rx=W-16;
     /* rising sales line + figure */
     const bx0=18,bw=Math.max(60,rx-bx0-24),by=H-16,bh=H*.45,n=Math.max(1,Math.floor(rise*(PTS.length-1))),pt=i=>[bx0+i/(PTS.length-1)*bw,by-PTS[i]*bh];
     cx.beginPath();for(let i=0;i<=n;i++){const[x,y]=pt(i);i?cx.lineTo(x,y):cx.moveTo(x,y)}const[ex,ey]=pt(n);
     cx.save();cx.lineTo(ex,by);cx.lineTo(bx0,by);cx.closePath();const g=cx.createLinearGradient(0,by-bh,0,by);g.addColorStop(0,'rgba(63,208,143,.25)');g.addColorStop(1,'rgba(63,208,143,0)');cx.fillStyle=g;cx.fill();cx.restore();
     cx.beginPath();for(let i=0;i<=n;i++){const[x,y]=pt(i);i?cx.lineTo(x,y):cx.moveTo(x,y)}cx.strokeStyle='#3fd08f';cx.lineWidth=2.2;cx.lineJoin='round';cx.stroke();cx.fillStyle='#3fd08f';cx.beginPath();cx.arc(ex,ey,4.5,0,Math.PI*2);cx.fill();
-    cx.textAlign='left';cx.textBaseline='alphabetic';cx.fillStyle='rgba(242,239,230,.7)';cx.font='600 13px Hind,sans-serif';cx.fillText("Today's sales · example",18,30);
-    cx.fillStyle='#f2efe6';cx.font='800 26px Martel,Georgia,serif';cx.fillText('₹'+Math.round(12480*rise).toLocaleString('en-IN'),18,62);
-    cx.fillStyle='#3fd08f';cx.font='600 14px Hind,sans-serif';cx.fillText('+'+(18*rise).toFixed(1)+'% · '+Math.round(42*rise)+' bills',18,82);
+    
     if(!reduce||tt<.1)heroRAF=requestAnimationFrame(frame)}
   heroRAF=requestAnimationFrame(frame)}
 let rvObs=null;
@@ -493,7 +481,7 @@ function vOnboard(){
   const p=T[ob.type];
   return`<div class="auth" style="max-width:520px"><button class="lnk" id="obBack">← ${t('back')}</button><div class="card k" style="--k:${p.c};margin-top:8px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:16px"><span class="ti" style="--k:${p.c};margin:0">${ic(ob.type,20)}</span><div><h2 style="margin:0">${esc(L(p))}</h2><small class="note">${esc(p.d[lang()==='te'?1:0])}</small></div></div>
   <form id="obF"><label>${t('shopName')}<input name="name" required placeholder="e.g. Sri Sai ${esc(p.en.split(' ')[0])}"></label><label>${t('phone')}<input name="phone" inputmode="tel" placeholder="${t('opt')}"></label>
-  <label class="chk"><input type="checkbox" name="sample" checked>${t('sample')}</label><button class="btn pri big">${t('start')}</button><p class="note" style="margin-top:8px">${t('startHint')}</p></form></div></div>`}
+  <button class="btn pri big">${t('start')}</button><p class="note" style="margin-top:8px">${t('startHint')}</p></form></div></div>`}
 
 /* ---------- BILLING ---------- */
 function lines(){return cart.map(c=>{const i=item(c.id);return i?{...c,i,amt:uPrice(i,c.u)*c.qty}:null}).filter(Boolean)}
@@ -730,7 +718,7 @@ function setForm(){const sh=S.shop,P=tp(),pro=isPro();let logo=sh.logo||'';const
   ${pro?'':`<div class="demo" style="margin-bottom:12px">Logo, tagline, bill note and thermal printing are Pro features. <a class="lnk" href="#checkout" data-close>${S.sub.trialUsed?'Upgrade':t('unlock')}</a></div>`}
   <div class="lbl">${t('preview')}</div><div class="pvw" id="pv"></div>
   <div class="acts"><button class="btn pri" type="submit">${t('saveBtn')}</button><button class="btn" type="button" data-close>${t('cancel')}</button></div></form>
-  <hr style="border:0;border-top:1px solid var(--ln);margin:20px 0"><div class="acts"><button class="btn" id="rsB">${t('reset')}</button><button class="btn dng" id="chB">${t('change')}</button></div>`,true);
+  <hr style="border:0;border-top:1px solid var(--ln);margin:20px 0"><div class="acts"><button class="btn dng" id="chB">${t('change')}</button></div>`,true);
   const from=()=>{const d=Object.fromEntries(new FormData($('#sf')));const sx={};for(const f of P.sf)sx[f.k]=(d['sx_'+f.k]||'').trim();
     return{...S.shop,name:(d.name||'').trim()||S.shop.name,tagline:pro?(d.tagline||'').trim():sh.tagline||'',addr:(d.addr||'').trim(),phone:(d.phone||'').trim(),email:(d.email||'').trim(),gstin:(d.gstin||'').trim().toUpperCase(),size:pro?d.size:sh.size,footer:pro?(d.footer||'').trim():sh.footer||'',logo,sx}};
   const upd=()=>{$('#lgP').innerHTML=logo?`<img src="${esc(logo)}" alt="">`:ic(sh.type,28);$('#pv').innerHTML=invHTML(sb,from())};
@@ -740,7 +728,7 @@ function setForm(){const sh=S.shop,P=tp(),pro=isPro();let logo=sh.logo||'';const
     logo=c.toDataURL('image/png');if(logo.length>120000)logo=c.toDataURL('image/jpeg',.85);upd()};
   $('#lgX').onclick=()=>{logo='';upd()};
   $('#sf').onsubmit=ev=>{ev.preventDefault();S.shop=from();save();closeM();render();toast(t('saveBtn'))};
-  $('#rsB').onclick=ev=>{if(arm!=='rs'){arm='rs';ev.target.textContent=t('resetAgain');return}const keep={...S.shop};newShop(keep.type,keep.name,keep.phone,true);S.shop=keep;save();closeM();render()};
+  
   $('#chB').onclick=ev=>{if(arm!=='ch'){arm='ch';ev.target.textContent=t('changeAgain');return}S.shop=null;S.items=[];S.bills=[];cart=[];ob={step:1};save();closeM();go('billing')}}
 
 /* ---------- SHELL ---------- */
@@ -795,7 +783,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',async e=>{const f=e.target,v=Object.fromEntries(new FormData(f)),err=m=>{const x=$('#aErr');if(x)x.textContent=m};
   if(['obF','suF','liF','fgF'].includes(f.id))e.preventDefault();
-  if(f.id==='obF'){newShop(ob.type,v.name.trim(),v.phone,!!v.sample);ob={step:1};const nx=afterAuth||'billing';afterAuth=null;go(nx)}
+  if(f.id==='obF'){newShop(ob.type,v.name.trim(),v.phone,false);ob={step:1};const nx=afterAuth||'billing';afterAuth=null;go(nx)}
   else if(f.id==='suF'){const em=(v.email||'').trim().toLowerCase();
     if(!(v.name||'').trim())return err('Please enter your name.');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return err('Please enter a valid email.');if((v.pw||'').length<8)return err('Password must be at least 8 characters.');
     users=LS.get('sd-users',{});if(users[em])return err('An account with this email already exists. Log in instead.');
