@@ -6,7 +6,7 @@
 <title>ShopDesk Billing</title>
 <meta name="theme-color" content="#0c0d10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Guntur:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&family=Hind+Guntur:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE  calm, confident, a premium Indian shop app — sibling of MarketVedaPro
    IDEA   a rupee note being printed: guilloche lines draw in, a receipt prints and the day's sales rise
@@ -240,6 +240,98 @@ nav.an a.on{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,var
 }
 .logo>span:not(.mk):not(.pro){overflow:hidden}.logo>span b{display:block;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:440px){.tb>.chip{display:none}}
+
+/* ===== Public site: "paper & mint" — ShopDesk's own look (not MarketVedaPro's) ===== */
+body.lite{--bg:#f3eee3;--sf:#fffdf8;--sf2:#f7f2e7;--fld:#fff;--ln:#e2d9c6;--ln2:#cfc3aa;--ink:#17150f;--mut:#6d675a;--up:#0e8f63;--c:#0e8f63;--mint:#0e8f63;--saff:#f2a33a;color-scheme:light;
+  background:radial-gradient(circle at 1px 1px,rgba(23,21,15,.09) 1px,transparent 0) 0 0/22px 22px,var(--bg)}
+body.lite .top{background:color-mix(in srgb,#f3eee3 88%,transparent);border-bottom:1.5px solid var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.lite .logo .mk{background:var(--mint);color:#fff;box-shadow:2px 2px 0 var(--ink);border:1.5px solid var(--ink)}
+body.lite .logo b{font-family:"Bricolage Grotesque",var(--disp)}
+body.lite .pro{background:var(--saff);color:var(--ink);border:1.5px solid var(--ink)}
+body.lite .tl a:hover,body.lite .tl button.lk:hover{background:#e9e2d2}
+body.lite .btn{background:var(--sf);border:1.5px solid var(--ink);color:var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:14px}
+body.lite .btn.pri{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--mint)}
+body.lite .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}body.lite .btn.pri:hover{box-shadow:4px 4px 0 var(--mint)}
+body.lite .card,body.lite .plan{background:var(--sf);border:1.5px solid var(--ink)!important;box-shadow:5px 5px 0 var(--ink)!important;border-radius:20px}
+body.lite .plan.hot{box-shadow:5px 5px 0 var(--saff)!important}
+body.lite .plan .badge{background:var(--saff);color:var(--ink);border:1.5px solid var(--ink)}
+body.lite h1,body.lite h2{font-family:"Bricolage Grotesque",var(--disp)}
+body.lite .lq-bg{display:none}
+.lh{max-width:1120px;margin:0 auto;padding:0 18px}
+.lh-hero{display:grid;gap:28px;padding:28px 0 18px;align-items:center}
+@media(min-width:900px){.lh-hero{grid-template-columns:1.1fr .9fr;padding:56px 0 30px}}
+.lh-kick{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;border:1.5px solid var(--ink);border-radius:999px;background:var(--sf)}
+.lh-kick i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 var(--mint);animation:lh-ping 1.8s infinite}
+@keyframes lh-ping{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.lh-hero h1{font:800 clamp(42px,9vw,78px)/.95 "Bricolage Grotesque",var(--disp);letter-spacing:-.045em;margin:18px 0 16px}
+.lh-hero h1 mark{background:linear-gradient(transparent 58%,var(--saff) 58% 92%,transparent 92%);color:inherit;padding:0 .05em}
+.lh-hero h1 em{font-style:normal;color:var(--mint);position:relative}
+.lh-hero h1 em:after{content:"";position:absolute;left:0;right:0;bottom:-.06em;height:.09em;border-radius:9px;background:var(--mint);transform-origin:left;animation:lh-line 1s .4s both cubic-bezier(.22,1,.36,1)}
+@keyframes lh-line{from{transform:scaleX(0)}}
+.lh-lead{font-size:17px;line-height:1.6;color:var(--mut);max-width:34em}
+.lh-cta{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 14px}
+.lh-btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:14px;font-weight:700;font-size:16px;text-decoration:none;border:1.5px solid var(--ink);transition:transform .15s,box-shadow .15s}
+.lh-btn.ink{background:var(--ink);color:#fff;box-shadow:4px 4px 0 var(--mint)}
+.lh-btn.mint{background:var(--mint);color:#fff;box-shadow:4px 4px 0 #fff;border-color:#fff}
+.lh-btn.line{background:var(--sf);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.lh-btn.line.inv{background:transparent;color:#fff;border-color:#fff;box-shadow:none}
+.lh-btn:hover{transform:translate(-2px,-2px)}.lh-btn span{transition:transform .2s}.lh-btn:hover span{transform:translateX(3px)}
+.lh-trust{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
+.lh-trust li{font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;background:#e9e2d2}
+/* receipt */
+.lh-stage{position:relative;display:grid;place-items:center;padding:20px 10px 40px;min-height:430px}
+.lh-receipt{position:relative;width:min(300px,82vw);background:#fff;border:1.5px solid var(--ink);border-bottom:0;padding:20px 18px 26px;font:400 13.5px/1.4 "JetBrains Mono",monospace;transform:rotate(-2.5deg);box-shadow:8px 8px 0 var(--ink);overflow:hidden;
+  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 10px repeat-x;mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 10px repeat-x}
+.lh-rh{text-align:center;border-bottom:1.5px dashed var(--ln2);padding-bottom:10px;margin-bottom:8px}
+.lh-rh b{display:block;font:800 18px "Bricolage Grotesque",sans-serif}.lh-rh small{color:var(--mut)}
+.lh-receipt ol{list-style:none;min-height:150px}
+.lh-receipt li{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;animation:lh-in .45s cubic-bezier(.22,1,.36,1) both}
+.lh-receipt li small{display:block;color:var(--mut);font-size:11.5px}
+@keyframes lh-in{from{opacity:0;transform:translateY(-8px);background:#d9f5e9}}
+.lh-rt{display:flex;justify-content:space-between;align-items:baseline;border-top:1.5px dashed var(--ln2);padding-top:10px;margin-top:6px}
+.lh-rt b{font:800 26px "Bricolage Grotesque",sans-serif;color:var(--mint)}
+.lh-pay{display:flex;gap:6px;margin-top:12px}.lh-pay span{flex:1;text-align:center;padding:6px 0;border:1.5px solid var(--ln2);border-radius:8px;font-size:12px}
+.lh-pay span.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.lh-bar{height:34px;margin-top:14px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px)}
+.lh-scan{position:absolute;left:0;right:0;top:0;height:2px;background:#ff3b5c;box-shadow:0 0 12px 3px rgba(255,59,92,.55);animation:lh-scan 2.4s ease-in-out infinite;z-index:2}
+@keyframes lh-scan{0%,100%{top:8%}50%{top:88%}}
+.lh-chip{position:absolute;background:var(--sf);border:1.5px solid var(--ink);border-radius:14px;padding:9px 13px;box-shadow:4px 4px 0 var(--ink);font-size:13px;animation:lh-float 5s ease-in-out infinite}
+.lh-chip small{display:block;color:var(--mut);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.lh-chip.c1{right:2%;top:8%;transform:rotate(4deg)}.lh-chip.c1 b span{color:var(--mint)}
+.lh-chip.c1.bump b span{display:inline-block;animation:lh-bump .6s}
+@keyframes lh-bump{40%{transform:scale(1.5);color:#d6336c}}
+.lh-chip.c2{left:0;bottom:12%;transform:rotate(-5deg);animation-delay:-2.5s;background:#fff6e6}
+@keyframes lh-float{50%{translate:0 -8px}}
+/* marquee */
+.lh-marq{overflow:hidden;border-block:1.5px solid var(--ink);background:var(--ink);margin:10px calc(50% - 50vw) 0;padding:13px 0}
+.lh-marq div{display:flex;gap:28px;width:max-content;animation:lh-marq 38s linear infinite}
+.lh-marq span{display:inline-flex;align-items:center;gap:9px;color:#fff;font:700 17px "Bricolage Grotesque",sans-serif;white-space:nowrap}
+.lh-marq span svg{color:var(--k)}
+@keyframes lh-marq{to{transform:translateX(-50%)}}
+.lh-sec{margin-top:64px}
+.lh-h{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
+.lh-h span{font:600 14px "JetBrains Mono",monospace;color:var(--mint)}
+.lh-h h2,.lh-end h2{font:800 clamp(30px,6vw,48px)/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.04em}
+.lh-sub{color:var(--mut);margin:-8px 0 20px}
+.lh-bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:800px){.lh-bento{grid-template-columns:repeat(4,minmax(0,1fr))}.lh-bento .t0{grid-column:span 2;grid-row:span 2}.lh-bento .t3{grid-column:span 2}}
+.lh-tile{background:var(--sf);border:1.5px solid var(--ink);border-radius:20px;padding:18px;box-shadow:4px 4px 0 var(--ink);transition:transform .2s,box-shadow .2s}
+.lh-tile:hover{transform:translate(-2px,-2px) rotate(-.4deg);box-shadow:7px 7px 0 var(--k)}
+.lh-tile .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--k);color:#fff;border:1.5px solid var(--ink);margin-bottom:14px}
+.lh-tile b{display:block;font:800 18px/1.2 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}.lh-tile p{color:var(--mut);font-size:14px;margin-top:6px}
+.lh-bento .t0{background:#dff3ea}.lh-bento .t0 b{font-size:26px}.lh-bento .t3{background:#fff1d9}
+@media(max-width:799px){.lh-bento .t0{grid-column:1/-1}}
+.lh-steps{list-style:none;display:grid;gap:14px}@media(min-width:800px){.lh-steps{grid-template-columns:repeat(3,1fr)}}
+.lh-steps li{background:var(--sf);border:1.5px solid var(--ink);border-radius:20px;padding:20px;position:relative;overflow:hidden}
+.lh-steps em{position:absolute;right:10px;top:-14px;font:800 96px/1 "Bricolage Grotesque",sans-serif;font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--ln2)}
+.lh-steps b{display:block;font:800 19px "Bricolage Grotesque",sans-serif;margin-top:40px}.lh-steps p{color:var(--mut);font-size:14px;margin-top:4px}
+.lh-end{margin-top:64px;background:var(--ink);color:#fff;border-radius:28px;padding:34px 24px;position:relative;overflow:hidden}
+.lh-end:after{content:"₹";position:absolute;right:-10px;bottom:-60px;font:800 260px/1 "Bricolage Grotesque",sans-serif;color:var(--mint);opacity:.25}
+.lh-end p{color:#c9c3b4;margin-top:10px}
+.lh-fine{color:var(--mut);font-size:12px;margin:26px 0 calc(28px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){.lh-scan,.lh-marq div,.lh-chip,.lh-kick i{animation:none}}
+@media(min-width:800px){.lh-bento .lh-tile:last-child{grid-column:span 2}.lh-bento .t0{display:flex;flex-direction:column;justify-content:flex-end;background:radial-gradient(circle at 85% 20%,#bfe8d5 0 70px,transparent 71px),radial-gradient(circle at 70% 38%,#fff 0 30px,transparent 31px),#dff3ea}.lh-bento .t0 .ic{width:60px;height:60px;margin-bottom:auto}.lh-bento .t0 p{font-size:16px;max-width:26em}}
+body.lite .lead,body.lite .sub,body.lite .note{color:var(--mut)}body.lite .seg,body.lite .tog{background:var(--sf);border-color:var(--ink)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -416,21 +508,45 @@ const FAQ=[['What happens after the 7-day trial?',`Your autopay starts and you a
  ['Which payment methods work for autopay?','UPI AutoPay (any UPI app), debit and credit cards, and net-banking e-mandate, through Razorpay.'],
  ['Will I lose my data on the Free plan?','No. Free keeps all your bills and items; only Pro features are paused.'],
  ['Is my data safe?','Each shop only sees its own data. When hosted, data is stored in a secure cloud database with daily backups.']];
-function vHome(){return`<div class="narrow">
-  <div class="hero"><canvas id="cv" aria-hidden="true"></canvas><span class="pb" id="pb"></span></div>
-  <h1>Billing made simple for every shop.</h1>
-  <p class="lead">Medical shop, kirana, hotel, clothes or mobile store: bill in three taps, scan barcodes, cut stock automatically and print bills with your own logo.</p>
-  <div class="cta"><a class="btn pri" href="${me?'#billing':'#signup'}">${me?'Open my shop':'Start free'}</a><a class="btn" href="#pricing">Try Pro free for ${TRIAL_DAYS} days</a></div>
-  <div class="trust"><span>Free plan forever</span><span>8 business types</span><span>Telugu and English</span></div>
-  <section class="sec rv"><h2>Made for your kind of shop</h2><p class="sub">Pick one when you sign up. Fields, units and alerts change to match.</p>
-   <div class="bt">${Object.entries(T).map(([k,p])=>`<span style="--k:${p.c}">${ic(k,16)}${esc(p.en)}</span>`).join('')}</div></section>
-  <section class="sec" id="features"><h2>Everything in ShopDesk</h2><p class="sub">The whole counter, in one app.</p>
-   <div class="feat">${FEATS.map(([k,i,h,p,w])=>`<div class="f k rv${w?' wide':''}" style="--k:${k}"><span class="ic">${ic(i,18)}</span><b>${h}</b><p>${p}</p></div>`).join('')}</div></section>
-  <section class="sec rv"><h2>How it works</h2><p class="sub">Three steps, under five minutes.</p>
-   <ol class="steps"><li><span><b>Sign up with your email.</b> Pick your business type and shop name.</span></li><li><span><b>Add your items.</b> Type a name and pick a suggestion, or scan the barcode.</span></li><li><span><b>Start billing.</b> Tap items, take Cash, UPI or Card, then print or WhatsApp the bill.</span></li></ol></section>
-  <section class="sec rv" id="plans"><h2>Simple pricing</h2><p class="sub">Start free. Try Pro free for ${TRIAL_DAYS} days when you need more.</p>${pricingH()}</section>
-  <div class="end rv"><h2>Free. Fast. Made for Indian shops.</h2><p class="lead" style="font-size:15px">Sign up with your email and start billing in minutes.</p><div class="cta"><a class="btn pri" href="${me?'#billing':'#signup'}">${me?'Open my shop':'Create free account'}</a><a class="btn" href="#pricing">See plans & FAQ</a></div></div>
-  <p class="fine">Prices shown include GST where applicable. ShopDesk helps you make bills; check GST rates for your items with your accountant.</p></div>`}
+function vHome(){const go=me?'#billing':'#signup';return`<div class="lh">
+  <section class="lh-hero">
+   <div class="lh-copy">
+    <span class="lh-kick"><i></i>Billing + stock for Indian shops</span>
+    <h1>Bill in <mark>3 taps.</mark><br>Stock counts <em>itself.</em></h1>
+    <p class="lh-lead">Medical shop, kirana, hotel, clothes or mobile store. Scan or type an item, take Cash, UPI or Card, and print the bill with your own logo. Every sale cuts your stock.</p>
+    <div class="lh-cta"><a class="lh-btn ink" href="${go}">${me?'Open my shop':'Start free'} <span aria-hidden="true">→</span></a><a class="lh-btn line" href="#pricing">Try Pro free for ${TRIAL_DAYS} days</a></div>
+    <ul class="lh-trust"><li>Free plan forever</li><li>8 business types</li><li>తెలుగు & English</li></ul>
+   </div>
+   <div class="lh-stage" aria-hidden="true">
+    <div class="lh-receipt" id="rcpt"><div class="lh-scan"></div>
+     <div class="lh-rh"><b>Sri Sai Medicals</b><small>Example bill · #0142</small></div>
+     <ol id="rItems"></ol>
+     <div class="lh-rt"><span>Total</span><b id="rTot">₹0</b></div>
+     <div class="lh-pay"><span class="on">UPI</span><span>Cash</span><span>Card</span></div>
+     <div class="lh-bar"></div>
+    </div>
+    <div class="lh-chip c1" id="rStock"><small>Stock left</small><b>Dolo 650 · <span>48</span></b></div>
+    <div class="lh-chip c2"><small>Expiry alert</small><b>3 items this month</b></div>
+   </div>
+  </section>
+  <div class="lh-marq" aria-label="Business types"><div>${[0,1].map(()=>Object.entries(T).map(([k,p])=>`<span style="--k:${p.c}">${ic(k,18)}${esc(p.en)}</span>`).join('')).join('')}</div></div>
+  <section class="lh-sec rv" id="features"><div class="lh-h"><span>01</span><h2>The whole counter, in one app.</h2></div>
+   <div class="lh-bento">${FEATS.map(([k,i,h,p,w],n)=>`<div class="lh-tile t${n}" style="--k:${k}"><span class="ic">${ic(i,20)}</span><b>${h}</b><p>${p}</p></div>`).join('')}</div></section>
+  <section class="lh-sec rv"><div class="lh-h"><span>02</span><h2>Start billing in five minutes.</h2></div>
+   <ol class="lh-steps"><li><em>1</em><b>Sign up with your email.</b><p>Pick your business type and shop name.</p></li><li><em>2</em><b>Add your items.</b><p>Type a name and pick a suggestion, or scan the barcode.</p></li><li><em>3</em><b>Start billing.</b><p>Tap items, take payment, then print or WhatsApp the bill.</p></li></ol></section>
+  <section class="lh-sec rv" id="plans"><div class="lh-h"><span>03</span><h2>Simple pricing.</h2></div><p class="lh-sub">Start free. Try Pro free for ${TRIAL_DAYS} days when you need more.</p>${pricingH()}</section>
+  <div class="lh-end rv"><h2>Free. Fast. Made for Indian shops.</h2><p>Sign up with your email and start billing in minutes.</p><div class="lh-cta"><a class="lh-btn mint" href="${go}">${me?'Open my shop':'Create free account'} <span aria-hidden="true">→</span></a><a class="lh-btn line inv" href="#pricing">See plans & FAQ</a></div></div>
+  <p class="lh-fine">Prices shown include GST where applicable. ShopDesk helps you make bills; check GST rates for your items with your accountant.</p></div>`}
+let rcptT=0;function homeStart(){clearTimeout(rcptT);const ol=$('#rItems');if(!ol)return;
+  const IT=[['Dolo 650','2 strips',60],['ORS sachet','×3',66],['Vitamin C','1 strip',45],['Cotton roll','1',35]];
+  const tot=$('#rTot'),st=$('#rStock span');let i=0,sum=0,stock=48;
+  const step=()=>{if(!document.body.contains(ol))return;
+    if(i>=IT.length){rcptT=setTimeout(()=>{ol.innerHTML='';i=0;sum=0;stock=48;tot.textContent='₹0';st.textContent=stock;step()},2600);return}
+    const [n,q,p]=IT[i];const li=document.createElement('li');li.innerHTML=`<span>${n}<small>${q}</small></span><b>₹${p}</b>`;ol.appendChild(li);
+    const from=sum;sum+=p;const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/500);tot.textContent='₹'+Math.round(from+(sum-from)*k);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+    if(i===0){stock-=2;st.textContent=stock;st.parentNode.parentNode.classList.remove('bump');void st.offsetWidth;st.parentNode.parentNode.classList.add('bump')}
+    i++;rcptT=setTimeout(step,reduce?0:1100)};
+  if(reduce){IT.forEach(()=>step())}else step()}
 function vPricing(){return`<div class="narrow" style="padding-top:8px"><h1>Plans & pricing</h1><p class="lead">Free forever for small shops. Pro unlocks your logo, thermal printing, reports and unlimited bills.</p><div class="sec">${pricingH()}</div>
   <section class="sec faq"><h2>Questions</h2>${FAQ.map(([q2,a])=>`<details><summary>${q2}</summary><p>${a}</p></details>`).join('')}</section><p class="fine">Payments are handled by Razorpay. ShopDesk never sees your card or UPI PIN.</p></div>`}
 
@@ -777,11 +893,12 @@ function render(){let r=cur();
   const needShop=['billing','items','dash','bills'].includes(r)&&S&&!S.shop;
   if(S){document.documentElement.style.setProperty('--c',S.shop?tp().c:(ob.type?T[ob.type].c:'#a99bff'))}else document.documentElement.style.setProperty('--c','#a99bff');
   document.documentElement.lang=lang()==='te'?'te':'en';
+  document.body.classList.toggle('lite',r==='home'||r==='pricing');
   document.body.classList.toggle('app',!!(S&&S.shop&&['billing','items','dash','bills','account'].includes(r)));
   if(window.liquidLogin)liquidLogin(!needShop&&['login','signup','forgot'].includes(r),$('#main'));
   head();$('#main').innerHTML=needShop?vOnboard():(r==='login'?vLogin():V[r]());
   if(r!==lastR){scrollTo(0,0);lastR=r}
-  mbar();if(r==='home'){heroStart();}reveal();
+  mbar();if(r==='home'){homeStart();}reveal();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,[data-close],a[data-close]');if(!b)return;const d=b.dataset;
