@@ -1038,5 +1038,160 @@ body.lq-on .lq-scope button:not([type=button]):active::before,body.lq-on .lq-sco
 
 
 <script>(()=>{const r=location.hash.slice(1)||'home';if(['login','signup','forgot'].includes(r))liquidLogin(true,document.getElementById('main'))})();</script>
+<style>:root{--pwm-accent:#8f7cf6;--pwm-accent-ink:#b3a6ff}</style>
+<!-- password strength meter -->
+<style>
+.pwm-lock{display:grid;place-items:center;margin:2px auto 6px;width:84px;height:84px;--l1:var(--pwm-accent);--l2:color-mix(in srgb,var(--pwm-accent) 55%,#000)}
+.pwm-lock svg{width:84px;height:84px;overflow:visible;filter:drop-shadow(0 14px 18px color-mix(in srgb,var(--l1) 45%,transparent));transition:filter .4s}
+.pwm-lock .sh{transform-box:view-box;transform-origin:61px 40px;transform:translateY(-9px) rotate(16deg);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.pwm-lock.closed .sh{transform:none}
+.pwm-lock.closed svg{animation:pwm-snap .5s cubic-bezier(.34,1.56,.64,1)}
+.pwm-lock .bd,.pwm-lock .sh path{transition:fill .4s,stroke .4s}
+.pwm-lock[data-s="0"]{--l1:#ff5a5f;--l2:#c22a35}.pwm-lock[data-s="1"]{--l1:#ff8a4c;--l2:#d4521a}.pwm-lock[data-s="2"]{--l1:#f5c14a;--l2:#c48a12}.pwm-lock[data-s="3"],.pwm-lock[data-s="4"]{--l1:#3ed598;--l2:#14935f}
+.pwm-lock .spk{opacity:0;transform-box:fill-box;transform-origin:center}
+.pwm-lock.closed .spk{animation:pwm-spark .9s .15s ease-out}
+@keyframes pwm-snap{30%{transform:translateY(4px) scale(1.06,.94)}60%{transform:translateY(-3px)}}
+@keyframes pwm-spark{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(.6) rotate(40deg)}}
+.pwm-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pwm-sug{display:flex;width:max-content;margin:-2px 0 -4px auto;align-items:center;gap:6px;background:none;border:0;padding:4px 0;font:inherit;font-size:13px;font-weight:700;color:var(--pwm-accent-ink,var(--pwm-accent));cursor:pointer}
+.pwm-sug svg{width:14px;height:14px}
+.pwm-sug:hover svg{animation:pwm-twinkle .6s}
+@keyframes pwm-twinkle{50%{transform:rotate(90deg) scale(1.25)}}
+.inrow>.pwm-field{flex:1}
+.pwm-field{--pc:var(--pwm-accent);display:flex;align-items:center;gap:10px;margin-top:6px;padding:6px 8px 6px 6px;border-radius:16px;border:1.5px solid color-mix(in srgb,currentColor 14%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);transition:border-color .3s,box-shadow .3s}
+.pwm-field:focus-within{border-color:var(--pc);box-shadow:0 0 0 4px color-mix(in srgb,var(--pc) 22%,transparent),0 10px 26px -14px var(--pc)}
+.pwm-field .pwm-key{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.5),transparent 45%),linear-gradient(150deg,color-mix(in srgb,var(--pc) 75%,#fff),color-mix(in srgb,var(--pc) 75%,#000));box-shadow:inset 0 -2px 4px rgba(0,0,0,.2),0 6px 14px -6px var(--pc);transition:background .3s}
+.pwm-field .pwm-key svg{width:18px;height:18px}
+body .pwm-field input.pwm-in{flex:1;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;background:none!important;padding:8px 0!important;margin:0!important;font-size:17px;letter-spacing:.02em;color:inherit;animation:none!important}
+.pwm-eye{flex:none;width:38px;height:38px;border:0;border-radius:10px;background:none;color:inherit;opacity:.6;display:grid;place-items:center;cursor:pointer}
+.pwm-eye:hover{opacity:1;background:color-mix(in srgb,currentColor 8%,transparent)}.pwm-eye svg{width:20px;height:20px}
+.pwm-meter{margin-top:12px}
+.pwm-row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;opacity:.85}
+.pwm-row b{font-weight:800;transition:color .3s}
+.pwm-bar{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;height:8px}
+.pwm-bar i{border-radius:9px;background:color-mix(in srgb,currentColor 10%,transparent);position:relative;overflow:hidden}
+.pwm-bar i:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 70%,#fff),var(--pc));transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.22,1,.36,1),background .3s}
+.pwm-bar i.on:after{transform:scaleX(1)}
+.pwm-bar i.on:nth-child(2):after{transition-delay:.05s}.pwm-bar i.on:nth-child(3):after{transition-delay:.1s}.pwm-bar i.on:nth-child(4):after{transition-delay:.15s}
+.pwm-crack{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12.5px;opacity:.7}
+.pwm-crack svg{width:13px;height:13px}.pwm-crack b{opacity:1;font-weight:700}
+.pwm-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;margin:12px 0 4px;padding:0;font-size:13.5px}
+.pwm-list li{display:flex;align-items:center;gap:8px;opacity:.65;transition:opacity .3s}
+.pwm-list li.ok{opacity:1;font-weight:700}
+.pwm-list li i{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid color-mix(in srgb,currentColor 30%,transparent);display:grid;place-items:center;transition:background .3s,border-color .3s}
+.pwm-list li i svg{width:12px;height:12px;color:#fff;transform:scale(0);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.pwm-list li.ok i{border-color:transparent;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pc) 60%,#fff),var(--pc));box-shadow:0 4px 10px -4px var(--pc)}
+.pwm-list li.ok i svg{transform:scale(1)}
+.pwm-note{font-size:12.5px;margin-top:8px;min-height:1em;opacity:.8}
+form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturate(.6)}
+@media (prefers-reduced-motion:reduce){.pwm-lock *,.pwm-bar i:after,.pwm-list li i svg{transition:none!important;animation:none!important}}
+</style>
+<script>
+(() => {
+  const S = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+  const I = {
+    key:`<svg ${S}><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M16 7l3 3M19 4l2 2"/></svg>`,
+    eye:`<svg ${S}><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+    eyeOff:`<svg ${S}><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.1 9.1 0 0 1 12 5c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M2 2l20 20"/></svg>`,
+    spark:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 5.3 3.2 7.9 8.5 8.5-5.3.6-7.9 3.2-8.5 8.5-.6-5.3-3.2-7.9-8.5-8.5 5.3-.6 7.9-3.2 8.5-8.5z"/></svg>`,
+    clock:`<svg ${S}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+    tick:`<svg ${S} stroke-width="3.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`
+  };
+  const LOCK = `<svg viewBox="0 0 84 84" aria-hidden="true"><defs>
+    <linearGradient id="pwmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--l1)"/><stop offset="1" style="stop-color:var(--l2)"/></linearGradient>
+    <linearGradient id="pwmS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--l2)"/><stop offset=".45" style="stop-color:var(--l1)"/><stop offset="1" style="stop-color:var(--l2)"/></linearGradient></defs>
+    <g class="sh"><path d="M27 42V28a15 15 0 0 1 30 0v14" fill="none" stroke="url(#pwmS)" stroke-width="8" stroke-linecap="round"/></g>
+    <rect class="bd" x="15" y="38" width="54" height="40" rx="13" fill="url(#pwmB)"/>
+    <rect x="19" y="41" width="46" height="9" rx="4.5" fill="#fff" opacity=".28"/>
+    <path d="M42 54a5 5 0 0 1 3 9v5h-6v-5a5 5 0 0 1 3-9z" fill="#000" opacity=".38"/>
+    <path class="spk" d="M70 14c.4 3.4 2 5 5.4 5.4-3.4.4-5 2-5.4 5.4-.4-3.4-2-5-5.4-5.4 3.4-.4 5-2 5.4-5.4z" fill="#fff"/></svg>`;
+  const COMMON = /^(password|passw0rd|12345678|123456789|1234567890|qwerty123|qwertyuiop|iloveyou|11111111|00000000|abcd1234|admin123|welcome1)$/i;
+  const LABELS = ["Too weak","Weak","Okay","Strong","Very strong"], COLORS = ["#ff5a5f","#ff8a4c","#f0b429","#2fbf71","#14a865"];
+  function rate(p){
+    const c = [p.length >= 12, /[a-z]/.test(p) && /[A-Z]/.test(p), /\d/.test(p), /[^A-Za-z0-9]/.test(p)];
+    let s = c.filter(Boolean).length;
+    if (p.length < 8 || COMMON.test(p) || /^(.)\1+$/.test(p)) s = 0; else s = Math.max(1, s);
+    let pool = 0; if (/[a-z]/.test(p)) pool += 26; if (/[A-Z]/.test(p)) pool += 26; if (/\d/.test(p)) pool += 10; if (/[^A-Za-z0-9]/.test(p)) pool += 33;
+    const bits = s === 0 ? Math.min(20, p.length * 2) : p.length * Math.log2(pool || 1);
+    return {c, s, bits};
+  }
+  function crackTime(bits){
+    const sec = Math.pow(2, bits - 1) / 1e10, pl = (n, w) => `about ${n} ${w}${n === 1 ? "" : "s"}`;
+    if (sec < 1) return "instantly";
+    if (sec < 60) return pl(Math.round(sec), "second");
+    if (sec < 3600) return pl(Math.round(sec / 60), "minute");
+    if (sec < 86400) return pl(Math.round(sec / 3600), "hour");
+    const y = sec / 31557600;
+    if (y < 1) return pl(Math.round(sec / 86400), "day");
+    if (y < 100) return pl(Math.round(y), "year");
+    if (y < 1000) return "centuries";
+    if (y < 1e6) return "thousands of years";
+    return "millions of years";
+  }
+  function suggest(){
+    const sets = ["abcdefghijkmnpqrstuvwxyz","ABCDEFGHJKLMNPQRSTUVWXYZ","23456789","!@#$%&*?-_+="], all = sets.join("");
+    const r = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+    const out = sets.map(x => x[r(x.length)]);
+    while (out.length < 16) out.push(all[r(all.length)]);
+    for (let i = out.length - 1; i > 0; i--){ const j = r(i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+    return out.join("");
+  }
+  function enhance(inp){
+    if (inp.dataset.pwm) return; inp.dataset.pwm = "1";
+    const form = inp.form || inp.closest("[data-pwform]") || inp.parentNode;
+    // hide an existing show/hide button next to the field
+    const row = inp.closest(".inrow"); if (row) row.querySelectorAll("button").forEach(b => b.style.display = "none");
+    const field = document.createElement("div"); field.className = "pwm-field";
+    inp.parentNode.insertBefore(field, inp);
+    field.innerHTML = `<span class="pwm-key">${I.key}</span>`; field.appendChild(inp); inp.classList.add("pwm-in");
+    const eye = document.createElement("button"); eye.type = "button"; eye.className = "pwm-eye"; eye.setAttribute("aria-label","Show password"); eye.innerHTML = I.eyeOff; field.appendChild(eye);
+    const setShow = on => { inp.type = on ? "text" : "password"; eye.innerHTML = on ? I.eye : I.eyeOff; eye.setAttribute("aria-label", on ? "Hide password" : "Show password"); };
+    eye.onclick = () => { setShow(inp.type === "password"); inp.focus(); };
+    const sug = document.createElement("button"); sug.type = "button"; sug.className = "pwm-sug"; sug.innerHTML = `${I.spark}Suggest strong`;
+    const anchor = row || field; anchor.parentNode.insertBefore(sug, anchor);
+    const meter = document.createElement("div"); meter.className = "pwm-meter"; meter.setAttribute("aria-live","polite");
+    meter.innerHTML = `<div class="pwm-row"><span>Password strength</span><b>—</b></div><div class="pwm-bar"><i></i><i></i><i></i><i></i></div>
+      <div class="pwm-crack">${I.clock}<span>Use 12+ characters with a mix of everything.</span></div>
+      <ul class="pwm-list"><li>${"<i>"+I.tick+"</i>"}12+ characters</li><li><i>${I.tick}</i>Upper & lowercase</li><li><i>${I.tick}</i>A number</li><li><i>${I.tick}</i>A symbol</li></ul><div class="pwm-note"></div>`;
+    anchor.after(meter);
+    // 3D lock at the top of a sign-up / reset card
+    let lock = null;
+    const card = inp.closest(".card");
+    if (card && form && form.querySelector && (form.querySelector('input[type=email]') || form.id === "resetForm")){
+      lock = document.createElement("div"); lock.className = "pwm-lock"; lock.innerHTML = LOCK; card.prepend(lock);
+    }
+    const gate = form && form.querySelector && form.querySelector('button:not([type=button])');
+    if (gate) gate.setAttribute("data-pwm-gate","");
+    const lis = meter.querySelectorAll(".pwm-list li"), segs = meter.querySelectorAll(".pwm-bar i"), lab = meter.querySelector(".pwm-row b"), crack = meter.querySelector(".pwm-crack span"), note = meter.querySelector(".pwm-note");
+    let wasClosed = false;
+    function update(){
+      const p = inp.value, {c, s, bits} = rate(p), col = p ? COLORS[s] : "var(--pwm-accent)";
+      field.style.setProperty("--pc", col); meter.style.setProperty("--pc", col);
+      lis.forEach((li, i) => li.classList.toggle("ok", c[i]));
+      segs.forEach((g, i) => g.classList.toggle("on", !!p && i < Math.max(1, s)));
+      lab.textContent = p ? LABELS[s] : "—"; lab.style.color = p ? col : "";
+      crack.innerHTML = p ? `Time to crack · <b>${crackTime(bits)}</b>` : "Use 12+ characters with a mix of everything.";
+      note.textContent = !p ? "" : p.length < 8 ? `${8 - p.length} more character${8 - p.length === 1 ? "" : "s"} needed` : s < 2 ? "Add a number, a symbol or a capital letter" : "";
+      if (gate) gate.disabled = s < 2;
+      if (lock){ if (p) lock.dataset.s = s; else delete lock.dataset.s; const closed = !!p && s >= 3; lock.classList.toggle("closed", closed); if (closed && !wasClosed && navigator.vibrate) try { navigator.vibrate(12); } catch(e){} wasClosed = closed; }
+    }
+    inp.addEventListener("input", update);
+    sug.onclick = async () => {
+      const v = suggest(); inp.value = v; setShow(true);
+      const twin = form && form.querySelector && [...form.querySelectorAll('input[autocomplete="new-password"]')].find(x => x !== inp); if (twin) twin.value = v;
+      inp.dispatchEvent(new Event("input", {bubbles:true})); inp.focus();
+      try { await navigator.clipboard.writeText(v); note.textContent = "Strong password filled in and copied. Save it somewhere safe."; } catch(e){ note.textContent = "Strong password filled in. Save it somewhere safe."; }
+    };
+    update();
+  }
+  const scan = root => (root.querySelectorAll ? root.querySelectorAll('input[autocomplete="new-password"]') : []).forEach(inp => {
+    const n = (inp.name || "") + (inp.id || ""); if (/2$/.test(n)) return; enhance(inp); });
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && scan(n.parentNode || n)))).observe(document.body, {childList:true, subtree:true});
+  scan(document);
+})();
+</script>
+<!-- /password strength meter -->
+
+
 </body>
 </html>
