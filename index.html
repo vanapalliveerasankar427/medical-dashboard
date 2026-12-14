@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ShopDesk Billing</title>
 <meta name="theme-color" content="#0c0d10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ShopDesk">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&family=Hind+Guntur:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -644,7 +652,7 @@ function vAccount(){if(!me){afterAuth='account';return vLogin()}const s=S.sub,u=
     <div class="acts">${s.autopay?`<button class="btn dng" id="cxB">Cancel autopay</button>`:`<button class="btn pri" id="reB">Turn autopay back on</button>`}</div>`:`<p class="sub" style="margin-top:6px">Unlock your logo on bills, thermal printing, reports and unlimited bills.</p><a class="btn pri" style="width:100%" href="#checkout">${s.trialUsed?'Upgrade to Pro':`Try Pro free for ${TRIAL_DAYS} days`}</a>`}${usage}</div>
   <div class="card"><h3>Payment history</h3>${(s.hist||[]).length?`<ul class="list">${s.hist.slice().reverse().map(h=>`<li><span>${fmtDt(h.ts)}<small>${esc(h.note)}</small></span><b>${inr0(h.amt)}</b></li>`).join('')}</ul>`:`<p class="empty">No payments yet.</p>`}
    <h3 style="margin-top:18px">Account</h3><div class="sumr"><span>Name</span><b>${esc(u.name||'')}</b></div><div class="sumr"><span>Email</span><b>${esc(me)}</b></div>
-   <div class="acts"><a class="btn" href="#billing">Back to billing</a><button class="btn dng" id="loB">${t('logout')}</button></div></div></div>
+   <div class="acts"><a class="btn" href="#billing">Back to billing</a>${window.PWA&&!PWA.installed()&&PWA.canInstall()?`<button class="btn" type="button" onclick="PWA.install()">Install app</button>`:''}<button class="btn dng" id="loB">${t('logout')}</button></div></div></div>
   <p class="note">Demo mode: plan changes here are simulated. With Razorpay connected, cancelling stops the UPI/card mandate at the bank.</p></div>`}
 function upsell(why){openM(`<span class="tag t-low">${t('proOnly')}</span><h2 style="margin-top:10px">${esc(why)}</h2><p class="sub">Pro adds your logo and bill note, thermal printing, reports and unlimited items and bills. ${S.sub.trialUsed?'':`Free for ${TRIAL_DAYS} days, then ${inr0(PRICE.month)}/month by autopay. Cancel any time.`}</p>
   <ul class="ul">${PF.pro.slice(1).map(x=>`<li>${ic('check',16)}<span>${x}</span></li>`).join('')}</ul><div class="acts"><a class="btn pri" href="#checkout" data-close>${S.sub.trialUsed?'Upgrade to Pro':t('unlock')}</a><button class="btn" data-close>${t('close')}</button></div>`)}
@@ -1225,5 +1233,7 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
 <!-- /password strength meter -->
 
 
+<script>window.PWA_BUSY=()=>{try{return cart.length>0||document.getElementById('ov')?.classList.contains('show')}catch(e){return false}};</script>
+<script src="pwa.js" data-name="ShopDesk" data-accent="#a99bff"></script>
 </body>
 </html>
