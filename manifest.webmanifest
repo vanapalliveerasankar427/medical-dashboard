@@ -1,7 +1,7 @@
 {
   "name": "ShopDesk Billing",
   "short_name": "ShopDesk",
-  "description": "Billing and stock for Indian shops: medical, kirana, hotel, clothes and more.",
+  "description": "Billing and stock for Indian shops: medical, kirana, restaurant, clothes and more.",
   "id": "./",
   "start_url": "./#billing",
   "scope": "./",

@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ShopDesk Billing</title>
+<title>ShopDesk · Billing and stock app for Indian shops</title>
+<meta name="description" content="ShopDesk: billing and stock app for Indian shops. Medical, kirana, restaurant, clothes and mobile stores. GST bills, barcode scan, expiry alerts, Telugu and English. Free plan.">
+<link rel="canonical" href="https://medibillindia.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ShopDesk">
+<meta property="og:title" content="ShopDesk · Billing and stock for Indian shops">
+<meta property="og:description" content="Bill in 3 taps. Stock counts itself. Free plan, Telugu and English.">
+<meta property="og:url" content="https://medibillindia.com/">
+<meta property="og:image" content="https://medibillindia.com/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+
 <meta name="theme-color" content="#0c0d10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -530,7 +540,7 @@ const FEATS=[['#a99bff','receipt','Bill in three taps','Search or tap an item, c
  ['#4cb9e6','lang','Telugu and English','Switch the whole app between Telugu and English any time.'],
  ['#e85aa3','phone','Works on any phone','Phone, tablet or computer. Add it to your home screen like an app.']];
 const PF={free:['All 8 business types','Billing with search, suggestions and scan','Stock updates on every bill','Up to '+FREE_ITEMS+' items and '+FREE_BILLS+' bills a month','A4 print, WhatsApp and copy bill','Telugu and English'],
- pro:['Everything in Free','Unlimited items and bills','Your logo, tagline and bill note','58 mm and 80 mm thermal printing','Top sellers and payment reports','Cloud backup across devices (at launch)']};
+ pro:['Everything in Free','Unlimited items and bills','Your logo, tagline and bill note','58 mm and 80 mm thermal printing','Top sellers and payment reports']};
 function pricingH(){const yr=cyc==='year',p=PRICE[cyc],used=S&&S.sub.trialUsed;
   return`<div class="cyc" role="group" aria-label="Billing cycle"><button data-cyc="month" class="${yr?'':'on'}">Monthly</button><button data-cyc="year" class="${yr?'on':''}">Yearly<em>save ${Math.round((1-PRICE.year/(PRICE.month*12))*100)}%</em></button></div>
   <div class="plans"><div class="card plan"><h3 style="margin:0">Free</h3><div class="pr">₹0<small>forever</small></div><p class="sub" style="margin:0">For small shops getting started.</p><ul class="ul">${PF.free.map(x=>`<li>${ic('check',16)}<span>${x}</span></li>`).join('')}</ul><a class="btn" href="${me?'#billing':'#signup'}">${me?'Open my shop':'Start free'}</a></div>
@@ -539,13 +549,13 @@ const FAQ=[['What happens after the 7-day trial?',`Your autopay starts and you a
  ['How do I cancel?','Open Account & plan and tap Cancel autopay. You keep Pro until the end of the period you paid for, then move to Free. Your bills and items stay.'],
  ['Which payment methods work for autopay?','UPI AutoPay (any UPI app), debit and credit cards, and net-banking e-mandate, through Razorpay.'],
  ['Will I lose my data on the Free plan?','No. Free keeps all your bills and items; only Pro features are paused.'],
- ['Is my data safe?','Each shop only sees its own data. When hosted, data is stored in a secure cloud database with daily backups.']];
+ ['Is my data safe?','Each shop only sees its own data. Your data is stored in a secure cloud database with daily backups.']];
 function vHome(){const go=me?'#billing':'#signup';return`<div class="lh">
   <section class="lh-hero">
    <div class="lh-copy">
     <span class="lh-kick"><i></i>Billing + stock for Indian shops</span>
     <h1>Bill in <mark>3 taps.</mark><br>Stock counts <em>itself.</em></h1>
-    <p class="lh-lead">Medical shop, kirana, hotel, clothes or mobile store. Scan or type an item, take Cash, UPI or Card, and print the bill with your own logo. Every sale cuts your stock.</p>
+    <p class="lh-lead">Medical shop, kirana, restaurant, clothes or mobile store. Scan or type an item, take Cash, UPI or Card, and print the bill with your own logo. Every sale cuts your stock.</p>
     <div class="lh-cta"><a class="lh-btn ink" href="${go}">${me?'Open my shop':'Start free'} <span aria-hidden="true">→</span></a><a class="lh-btn line" href="#pricing">Try Pro free for ${TRIAL_DAYS} days</a></div>
     <ul class="lh-trust"><li>Free plan forever</li><li>8 business types</li><li>తెలుగు & English</li></ul>
    </div>
@@ -569,13 +579,13 @@ function vHome(){const go=me?'#billing':'#signup';return`<div class="lh">
   <section class="lh-sec rv" id="plans"><div class="lh-h"><span>03</span><h2>Simple pricing.</h2></div><p class="lh-sub">Start free. Try Pro free for ${TRIAL_DAYS} days when you need more.</p>${pricingH()}</section>
   <div class="lh-end rv"><h2>Free. Fast. Made for Indian shops.</h2><p>Sign up with your email and start billing in minutes.</p><div class="lh-cta"><a class="lh-btn mint" href="${go}">${me?'Open my shop':'Create free account'} <span aria-hidden="true">→</span></a><a class="lh-btn line inv" href="#pricing">See plans & FAQ</a></div></div>
   <p class="lh-fine">Prices shown include GST where applicable. ShopDesk helps you make bills; check GST rates for your items with your accountant.</p></div>`}
-let rcptT=0;function homeStart(){clearTimeout(rcptT);const ol=$('#rItems');if(!ol)return;
+let rcptT=0,rcptGen=0;function homeStart(){clearTimeout(rcptT);const gen=++rcptGen;const ol=$('#rItems');if(!ol)return;
   const IT=[['Dolo 650','2 strips',60],['ORS sachet','×3',66],['Vitamin C','1 strip',45],['Cotton roll','1',35]];
   const tot=$('#rTot'),st=$('#rStock span');let i=0,sum=0,stock=48;
-  const step=()=>{if(!document.body.contains(ol))return;
+  const step=()=>{if(gen!==rcptGen||!document.body.contains(ol))return;
     if(i>=IT.length){rcptT=setTimeout(()=>{ol.innerHTML='';i=0;sum=0;stock=48;tot.textContent='₹0';st.textContent=stock;step()},2600);return}
     const [n,q,p]=IT[i];const li=document.createElement('li');li.innerHTML=`<span>${n}<small>${q}</small></span><b>₹${p}</b>`;ol.appendChild(li);
-    const from=sum;sum+=p;const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/500);tot.textContent='₹'+Math.round(from+(sum-from)*k);if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+    const from=sum,to=sum+p;sum=to;const t0=performance.now();const tick=t=>{if(gen!==rcptGen||sum!==to)return;const k=Math.min(1,Math.max(0,(t-t0)/500));tot.textContent='₹'+Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(tick)};if(reduce)tot.textContent='₹'+to;else requestAnimationFrame(tick);
     if(i===0){stock-=2;st.textContent=stock;st.parentNode.parentNode.classList.remove('bump');void st.offsetWidth;st.parentNode.parentNode.classList.add('bump')}
     i++;rcptT=setTimeout(step,reduce?0:1100)};
   if(reduce){IT.forEach(()=>step())}else step()}
@@ -926,6 +936,7 @@ function render(){let r=cur();
   if(S){document.documentElement.style.setProperty('--c',S.shop?tp().c:(ob.type?T[ob.type].c:'#a99bff'))}else document.documentElement.style.setProperty('--c','#a99bff');
   document.documentElement.lang=lang()==='te'?'te':'en';
   document.body.classList.toggle('lite',r==='home'||r==='pricing');
+  {const au=!me&&['login','signup','forgot'].includes(r);document.body.classList.toggle('authg',au);if(au)document.documentElement.style.setProperty('--c','#3fd08f')}
   document.body.classList.toggle('app',!!(S&&S.shop&&['billing','items','dash','bills','account'].includes(r)));
   if(window.liquidLogin)liquidLogin(!needShop&&['login','signup','forgot'].includes(r),$('#main'));
   head();$('#main').innerHTML=needShop?vOnboard():(r==='login'?vLogin():V[r]());
@@ -1191,7 +1202,7 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
     const anchor = row || field; anchor.parentNode.insertBefore(sug, anchor);
     const meter = document.createElement("div"); meter.className = "pwm-meter"; meter.setAttribute("aria-live","polite");
     meter.innerHTML = `<div class="pwm-row"><span>Password strength</span><b>—</b></div><div class="pwm-bar"><i></i><i></i><i></i><i></i></div>
-      <div class="pwm-crack">${I.clock}<span>Use 12+ characters with a mix of everything.</span></div>
+      <div class="pwm-crack">${I.clock}<span>8 is the minimum. 12+ with a mix is strongest.</span></div>
       <ul class="pwm-list"><li>${"<i>"+I.tick+"</i>"}12+ characters</li><li><i>${I.tick}</i>Upper & lowercase</li><li><i>${I.tick}</i>A number</li><li><i>${I.tick}</i>A symbol</li></ul><div class="pwm-note"></div>`;
     anchor.after(meter);
     // 3D lock at the top of a sign-up / reset card
@@ -1210,7 +1221,7 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
       lis.forEach((li, i) => li.classList.toggle("ok", c[i]));
       segs.forEach((g, i) => g.classList.toggle("on", !!p && i < Math.max(1, s)));
       lab.textContent = p ? LABELS[s] : "—"; lab.style.color = p ? col : "";
-      crack.innerHTML = p ? `Time to crack · <b>${crackTime(bits)}</b>` : "Use 12+ characters with a mix of everything.";
+      crack.innerHTML = p ? `Time to crack · <b>${crackTime(bits)}</b>` : "8 is the minimum. 12+ with a mix is strongest.";
       note.textContent = !p ? "" : p.length < 8 ? `${8 - p.length} more character${8 - p.length === 1 ? "" : "s"} needed` : s < 2 ? "Add a number, a symbol or a capital letter" : "";
       if (gate) gate.disabled = s < 2;
       if (lock){ if (p) lock.dataset.s = s; else delete lock.dataset.s; const closed = !!p && s >= 3; lock.classList.toggle("closed", closed); if (closed && !wasClosed && navigator.vibrate) try { navigator.vibrate(12); } catch(e){} wasClosed = closed; }
@@ -1234,6 +1245,9 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
 
 
 <script>window.PWA_BUSY=()=>{try{return cart.length>0||document.getElementById('ov')?.classList.contains('show')}catch(e){return false}};</script>
+<style>/* sign-up / log-in screens wear the same green as the home page */
+body.authg{--lq1:#c8f3de;--lq2:#1fae78;--lq3:#0b3326;--lq-fill:#d3f6e6;--pwm-accent:#2fbf86;--pwm-accent-ink:#6fe0b0;--lq-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 14' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q22.5 0 45 5 T90 5 V14 H0Z' fill='%233fd08f' fill-opacity='.45'/%3E%3C/svg%3E");--lq-wave-btn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 Q30 0 60 12 T120 12 V24 H0Z' fill='%23d3f6e6'/%3E%3C/svg%3E")}
+</style>
 <script src="pwa.js" data-name="ShopDesk" data-accent="#a99bff"></script>
 </body>
 </html>
