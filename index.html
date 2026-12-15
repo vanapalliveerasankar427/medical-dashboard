@@ -719,6 +719,7 @@ function setQty(k,v){const c=cart.find(x=>x.k===k);if(!c)return;const i=item(c.i
   if(v<=0)cart=cart.filter(x=>x.k!==k);else c.qty=v;reCart()}
 function chUnit(k,u){const c=cart.find(x=>x.k===k);if(!c)return;const i=item(c.id),nk=c.id+'|'+u,ex=cart.find(x=>x.k===nk&&x!==c);if(ex){cart=cart.filter(x=>x!==c);return setQty(ex.k,ex.qty+stepOf(i,u))}cart[cart.indexOf(c)]={k:nk,id:c.id,u,qty:0};setQty(nk,stepOf(i,u))}
 function saveBill(){const ls=lines();if(!ls.length)return;
+  {const pd=cust.phone.replace(/\D/g,'');if(pd&&!(pd.length===10||(pd.length===12&&pd.startsWith('91')))){const e=$('#cp');if(e)e.focus();return toast(lang()==='te'?'10 అంకెల ఫోన్ నంబర్ ఇవ్వండి':'Enter a 10-digit phone number, or leave it empty')}}
   if(!isPro()&&billsThisMonth()>=FREE_BILLS)return upsell(t('limitBills',FREE_BILLS));
   if(tp().stock)for(const id of uniq(ls.map(l=>l.id))){const i=item(id);if(inCart(id)>i.stock+1e-9)return toast(i.name+': '+t('onlyLeft',stTxt(i)))}
   const c=calc(ls);const b={no:'INV-'+(S.next++),ts:Date.now(),cust:cust.name.trim(),phone:cust.phone.trim(),bx:{...bx},items:ls.map(l=>({id:l.id,name:l.i.name,unit:uName(l.i,l.u),qty:l.qty,price:uPrice(l.i,l.u),gst:l.i.gst,x:{...l.i.x}})),disc,mode:pay,total:c.tot};
