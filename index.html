@@ -16,9 +16,9 @@
 
 <meta name="theme-color" content="#0c0d10">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ShopDesk">
@@ -517,7 +517,7 @@ function planChip(){if(!S||!S.shop)return'';const s=S.sub;
   if(s.plan==='pro')return`<a class="chip pr" href="#account">${ic('check',14)}${t('proL')}</a>`;
   return`<a class="chip" href="#pricing">${t('free')} · <span style="color:var(--amb)">${t('proL')}</span></a>`}
 function head(){const r=cur(),inApp=APP.includes(r)&&S&&S.shop&&r!=='account'||r==='account';
-  const brand=`<a class="logo" href="#home"><span class="mk">${ic('receipt',18)}</span><b>ShopDesk</b><span class="pro">PRO</span></a>`;
+  const brand=`<a class="logo" href="#home"><span class="mk mk-app"><img src="icons/favicon-64.png" alt="" width="34" height="34"></span><b>ShopDesk</b><span class="pro">PRO</span></a>`;
   if(!inApp||!S||!S.shop){
     $('#hbar').innerHTML=`${brand}<div class="tl">${r==='home'?`<button class="lk hide-m" data-scroll="features">Features</button>`:''}<a href="#pricing" class="hide-s">Pricing</a>${me?`<a class="btn pri" style="min-height:40px;padding:8px 14px" href="#billing">Open my shop</a>`:`<a href="#login">Log in</a><a class="btn pri" style="min-height:40px;padding:8px 14px" href="#signup">Start free</a>`}</div>`;return}
   const sh=S.shop;
@@ -622,7 +622,7 @@ function reveal(){if(rvObs)rvObs.disconnect();const els=document.querySelectorAl
   rvObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvObs.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(e=>rvObs.observe(e))}
 
 /* ---------- AUTH ---------- */
-function authShell(title,sub,body){return`<div class="auth"><div style="text-align:center;margin-bottom:14px"><span class="logo" style="display:inline-flex;margin:0"><span class="mk">${ic('receipt',18)}</span><b>ShopDesk</b><span class="pro">PRO</span></span></div><div class="card"><h2 style="font-size:24px">${title}</h2><p class="sub">${sub}</p>${body}</div>
+function authShell(title,sub,body){return`<div class="auth"><div style="text-align:center;margin-bottom:14px"><span class="logo" style="display:inline-flex;margin:0"><span class="mk mk-app"><img src="icons/favicon-64.png" alt="" width="34" height="34"></span><b>ShopDesk</b><span class="pro">PRO</span></span></div><div class="card"><h2 style="font-size:24px">${title}</h2><p class="sub">${sub}</p>${body}</div>
   <p class="note" style="text-align:center;margin-top:14px">Your account and shop data are stored securely online, so you can log in from any device.</p></div>`}
 const pwF=(n,ac,ph)=>`<label>Password<span class="inrow"><input name="${n}" type="password" required minlength="8" autocomplete="${ac}" placeholder="${ph||''}"><button type="button" class="btn" data-pw style="min-height:48px;padding:0 12px">Show</button></span></label>`;
 function vSignup(){return authShell('Create your free account',afterAuth==='checkout'?`Then start your ${TRIAL_DAYS}-day Pro trial.`:'Start billing in minutes. No card needed.',`<form id="suF" novalidate>
@@ -1255,6 +1255,7 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
 <style>/* sign-up / log-in screens wear the same green as the home page */
 body.authg{--lq1:#c8f3de;--lq2:#1fae78;--lq3:#0b3326;--lq-fill:#d3f6e6;--pwm-accent:#2fbf86;--pwm-accent-ink:#6fe0b0;--lq-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 14' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q22.5 0 45 5 T90 5 V14 H0Z' fill='%233fd08f' fill-opacity='.45'/%3E%3C/svg%3E");--lq-wave-btn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 Q30 0 60 12 T120 12 V24 H0Z' fill='%23d3f6e6'/%3E%3C/svg%3E")}
 </style>
+<style>.mk.mk-app,body.lite .mk.mk-app{background:none!important;border:0!important;box-shadow:0 6px 14px -6px rgba(13,148,136,.55)!important;padding:0}.mk.mk-app img{width:100%;height:100%;display:block;object-fit:cover}</style>
 <script src="pwa.js" data-name="ShopDesk" data-accent="#a99bff"></script>
 </body>
 </html>
