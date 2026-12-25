@@ -352,6 +352,36 @@ body.lite .lq-bg{display:none}
 @media(min-width:800px){.lh-bento .t0{display:flex;flex-direction:column;justify-content:flex-end;background:radial-gradient(circle at 85% 20%,#bfe8d5 0 70px,transparent 71px),radial-gradient(circle at 70% 38%,#fff 0 30px,transparent 31px),#dff3ea}.lh-bento .t0 .ic{width:60px;height:60px;margin-bottom:auto}.lh-bento .t0 p{font-size:16px;max-width:26em}}
 body.lite .lead,body.lite .sub,body.lite .note{color:var(--mut)}body.lite .seg,body.lite .tog{background:var(--sf);border-color:var(--ink)}
 </style>
+<style>
+/* ---------- fit and finish on every screen size ---------- */
+body:has(#ov.show){overflow:hidden}
+.btn svg,.icb svg,.lnk svg{flex:none}.lnk{white-space:nowrap;flex:none}
+/* messages sit under the header, so they never cover the QR, the total or the save button */
+#toast{top:calc(74px + env(safe-area-inset-top));bottom:auto!important;height:max-content;width:max-content;max-width:min(92vw,520px);text-align:center;background:#f2eee6;color:#14120d;transform:translate(-50%,-220px);pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#toast.show{transform:translate(-50%,0)}
+.modal{position:relative}.mx+.pvw{clear:both}.mx~.pvw:first-of-type{clear:both}.sumr>b{flex:none;max-width:70%}.sumr>span:first-child{min-width:0}
+.mx{position:sticky;top:0;float:right;z-index:3;width:42px;height:42px;margin:-8px -8px 0 10px;border-radius:12px;border:1px solid var(--ln2);background:var(--sf2);color:var(--ink);display:grid;place-items:center}
+.tile>span{flex-wrap:wrap}.tile .tag{white-space:normal}
+.grand{flex-wrap:wrap}.grand span:last-child{margin-left:auto;white-space:nowrap}
+.bkg label{display:flex;flex-direction:column;justify-content:flex-end}
+.list li>span:last-child{flex:none;max-width:62%}
+.chip,.pwm-sug{min-height:36px}.auth .lnk{min-height:40px;display:inline-flex;align-items:center}
+@media(min-width:901px) and (max-width:1240px){nav.an a{padding:8px 9px;font-size:14px}nav.an a svg,#langB .hide-s{display:none}nav.an{flex:none}nav.an a{flex:none}#hbar .logo{flex:1 1 0;min-width:44px}.logo small{display:none}.icb{padding:0}}
+@media(max-width:900px){.bkg input,.bkg select{font-size:16px;min-height:46px}}
+@media(max-width:600px){
+ .bkg{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .usel{font-size:16px;min-height:40px}
+ .tools>*{flex:1 1 calc(50% - 5px)!important;min-width:0}.tools>input{flex-basis:100%!important}.tools .btn{padding:10px 12px;font-size:14.5px}
+ .line{grid-template-columns:auto minmax(0,1fr) 32px;gap:6px 10px}.line>div:first-child{grid-column:1/-1}
+ .grand{font-size:26px}
+ .custs li{flex-wrap:wrap}.custs li>span:first-child{flex:1 1 100%}.custs li>span:last-child{flex:1 1 100%;max-width:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;text-align:start!important}
+ .modal{padding:18px 16px}.pvw{padding:8px}
+}
+@media(max-width:360px){.logo .pro{display:none}}@media(max-width:345px){nav.an a{font-size:9.5px;letter-spacing:-.02em}nav.an{padding:5px 3px}}
+@media print{html,body,body.app{padding:0!important;margin:0!important;min-height:0!important;height:auto!important}}
+/* the bill preview on a phone: only the preview changes, the print stays A4 */
+@media screen and (max-width:600px){.pvw .invoice.sz-a4{padding:14px 12px}.pvw .sz-a4 .c-x{display:none}.pvw .sz-a4 .im{grid-template-columns:minmax(0,1fr)}.pvw .sz-a4 .if{flex-wrap:wrap}}
+</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -375,7 +405,7 @@ const parseD=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const daysTo=s=>Math.round((parseD(s)-today())/864e5);
 const fmtD=s=>parseD(s).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
-const fmtDt=ts=>new Date(ts).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+const fmtDt=ts=>new Date(ts).toLocaleDateString(S&&S.lang==='te'?'te-IN':'en-IN',{day:'numeric',month:'long',year:'numeric'});
 const fmtT=ts=>new Date(ts).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 const uniq=a=>[...new Set(a)];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -504,7 +534,7 @@ const isPro=()=>S&&(S.sub.plan==='pro'||(S.sub.plan==='trial'&&Date.now()<S.sub.
 const trialLeft=()=>Math.max(0,Math.ceil((S.sub.trialEnd-Date.now())/864e5));
 const billsThisMonth=()=>{const d=today();d.setDate(1);return S.bills.filter(b=>b.ts>=d.getTime()&&!b.sample&&!b.ref).length};
 
-const lang=()=>S?S.lang:'en';
+const lang=()=>S?S.lang:'en',tx=(en,te)=>lang()==='te'?te:en;
 const t=(k,v)=>{let s=(D[lang()]||D.en)[k]??D.en[k]??k;return v==null?s:s.replace('%d',v).replace('%',v)};
 const L=o=>o[lang()]||o.en;
 const tp=()=>T[S.shop.type];
@@ -548,7 +578,7 @@ function planChip(){if(!S||!S.shop)return'';const s=S.sub;
 function head(){const r=cur(),inApp=APP.includes(r)&&S&&S.shop&&r!=='account'||r==='account';
   const brand=`<a class="logo" href="#home"><span class="mk mk-app"><img src="icons/favicon-64.png" alt="" width="34" height="34"></span><b>ShopDesk</b><span class="pro">PRO</span></a>`;
   if(!inApp||!S||!S.shop){
-    $('#hbar').innerHTML=`${brand}<div class="tl">${r==='home'?`<button class="lk hide-m" data-scroll="features">Features</button>`:''}<a href="#pricing" class="hide-s">Pricing</a>${me?`<a class="btn pri" style="min-height:40px;padding:8px 14px" href="#billing">Open my shop</a>`:`<a href="#login">Log in</a><a class="btn pri" style="min-height:40px;padding:8px 14px" href="#signup">Start free</a>`}</div>`;return}
+    $('#hbar').innerHTML=`${brand}<div class="tl">${r==='home'?`<button class="lk hide-m" data-scroll="features">Features</button>`:''}<a href="#pricing" class="hide-s">Pricing</a>${me&&S&&APP.includes(r)?`<button class="icb" id="langB" aria-label="Language">${ic('lang',18)}<span>${t('lang')}</span></button><button class="icb" id="loB">${t('logout')}</button>`:me?`<a class="btn pri" style="min-height:40px;padding:8px 14px" href="#billing">Open my shop</a>`:`<a href="#login">Log in</a><a class="btn pri" style="min-height:40px;padding:8px 14px" href="#signup">Start free</a>`}</div>`;return}
   const sh=S.shop;
   $('#hbar').innerHTML=`<a class="logo" href="#home"><span class="mk">${sh.logo?`<img src="${esc(sh.logo)}" alt="">`:ic(sh.type,18)}</span><span style="min-width:0"><b>${esc(sh.name)}</b><small>${esc(L(tp()))}</small></span></a>
   <nav class="an">${[['billing','receipt'],['items','box'],['money','cart'],['dash','chart'],['bills','list']].map(([k,i])=>`<a href="#${k}" class="${r===k?'on':''}">${ic(i,19)}<span>${t(k)}</span></a>`).join('')}</nav>
@@ -680,33 +710,33 @@ function afterLogin(){me=SB.sess.user.email;users={[me]:{name:meName()}};pulled=
 function vCheckout(){if(!me){afterAuth='checkout';return vSignup()}
   if(!S.shop){if(blank&&!pulled)return vWait();afterAuth='checkout';return vOnboard()}
   const p=PRICE[cyc],used=S.sub.trialUsed,end=Date.now()+TRIAL_DAYS*864e5;
-  const top=`<div class="narrow" style="max-width:620px;padding-top:8px"><a class="lnk" href="#pricing">← Plans</a>`;
-  if(isPro())return`${top}<h1>You're on Pro</h1><p class="lead">See your plan in Account.</p><div class="cta"><a class="btn pri" href="#account">Account & plan</a><a class="btn" href="#billing">Back to billing</a></div></div>`;
-  const sum=`<div class="card k" style="--k:#f3a03f"><div class="sumr"><span>Shop</span><b>${esc(S.shop.name)}</b></div><div class="sumr"><span>Account</span><b>${esc(me)}</b></div>`;
-  if(used)return`${top}<h1>Upgrade to Pro</h1><p class="lead">Online payment is opening soon. Email us and we will tell you as soon as you can upgrade.</p>${sum}<div class="sumr" style="border:0"><span>Pro price</span><b>${inr0(PRICE.month)} a month or ${inr0(PRICE.year)} a year</b></div></div><a class="btn pri big" style="margin-top:14px" href="mailto:support.proapps@gmail.com?subject=${encodeURIComponent('ShopDesk Pro for '+S.shop.name)}">Email support.proapps@gmail.com</a></div>`;
-  return`${top}<h1>Start your ${TRIAL_DAYS}-day free trial</h1>${sum}<div class="sumr"><span>Pay today</span><b style="color:var(--up)">₹0</b></div><div class="sumr" style="border:0"><span>Trial ends</span><b>${fmtDt(end)}</b></div></div>
-  <button class="btn pri big" id="payB" style="margin-top:14px">Start free trial</button><p class="note" style="margin-top:10px">No card or UPI needed. When the trial ends you move to Free, and your bills and items stay.</p></div>`}
+  const top=`<div class="narrow" style="max-width:620px;padding-top:8px"><a class="lnk" href="#pricing">${tx('← Plans','← ప్లాన్స్')}</a>`;
+  if(isPro())return`${top}<h1>${tx('You are on Pro','మీరు Pro లో ఉన్నారు')}</h1><p class="lead">${tx('See your plan in Account.','మీ ప్లాన్ అకౌంట్‌లో చూడండి.')}</p><div class="cta"><a class="btn pri" href="#account">${tx('Account & plan','అకౌంట్ & ప్లాన్')}</a><a class="btn" href="#billing">${tx('Back to billing','బిల్లింగ్‌కి వెళ్ళండి')}</a></div></div>`;
+  const sum=`<div class="card k" style="--k:#f3a03f"><div class="sumr"><span>${tx('Shop','షాప్')}</span><b>${esc(S.shop.name)}</b></div><div class="sumr"><span>${tx('Account','అకౌంట్')}</span><b>${esc(me)}</b></div>`;
+  if(used)return`${top}<h1>${tx('Upgrade to Pro','Pro కి మారండి')}</h1><p class="lead">${tx('Online payment is opening soon. Email us and we will tell you as soon as you can upgrade.','ఆన్‌లైన్ పేమెంట్ త్వరలో వస్తుంది. మాకు ఈమెయిల్ చేయండి, రెడీ అవ్వగానే చెప్తాం.')}</p>${sum}<div class="sumr" style="border:0"><span>${tx('Pro price','Pro ధర')}</span><b>${tx(`${inr0(PRICE.month)} a month or ${inr0(PRICE.year)} a year`,`నెలకు ${inr0(PRICE.month)} లేదా సంవత్సరానికి ${inr0(PRICE.year)}`)}</b></div></div><a class="btn pri big" style="margin-top:14px" href="mailto:support.proapps@gmail.com?subject=${encodeURIComponent('ShopDesk Pro for '+S.shop.name)}">Email support.proapps@gmail.com</a></div>`;
+  return`${top}<h1>${tx(`Start your ${TRIAL_DAYS}-day free trial`,`${TRIAL_DAYS} రోజుల ఉచిత ట్రయల్`)}</h1>${sum}<div class="sumr"><span>${tx('Pay today','ఈరోజు చెల్లించేది')}</span><b style="color:var(--up)">₹0</b></div><div class="sumr" style="border:0"><span>${tx('Trial ends','ట్రయల్ ముగిసేది')}</span><b>${fmtDt(end)}</b></div></div>
+  <button class="btn pri big" id="payB" style="margin-top:14px">${tx('Start free trial','ఉచిత ట్రయల్ మొదలు పెట్టండి')}</button><p class="note" style="margin-top:10px">${tx('No card or UPI needed. When the trial ends you move to Free, and your bills and items stay.','కార్డ్, UPI అవసరం లేదు. ట్రయల్ అయ్యాక Free కి మారతారు; మీ బిల్స్, వస్తువులు అలాగే ఉంటాయి.')}</p></div>`}
 function startPro(){const s=S.sub,now=Date.now();
   if(s.trialUsed)return go('checkout');
   Object.assign(s,{plan:'trial',cycle:cyc,trialEnd:now+TRIAL_DAYS*864e5,autopay:false,trialUsed:true,started:now});
-  save();render();openM(`<div style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;margin:4px auto 12px;display:grid;place-items:center;background:rgba(63,208,143,.14);color:var(--up)">${ic('check',30)}</div><h2>Your Pro trial has started</h2><p class="sub">Pro is free until ${fmtDt(s.trialEnd)}. After that you move to Free. Nothing is charged.</p><div class="acts"><a class="btn pri" href="#billing" data-close>Start billing</a><a class="btn" href="#account" data-close>View plan</a></div></div>`)}
+  save();render();openM(`<div style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;margin:4px auto 12px;display:grid;place-items:center;background:rgba(63,208,143,.14);color:var(--up)">${ic('check',30)}</div><h2>${tx('Your Pro trial has started','మీ Pro ట్రయల్ మొదలైంది')}</h2><p class="sub">${tx(`Pro is free until ${fmtDt(s.trialEnd)}. After that you move to Free. Nothing is charged.`,`${fmtDt(s.trialEnd)} వరకు Pro ఉచితం. ఆ తర్వాత Free కి మారతారు. డబ్బు కట్ అవ్వదు.`)}</p><div class="acts"><a class="btn pri" href="#billing" data-close>${tx('Start billing','బిల్లింగ్ మొదలు పెట్టండి')}</a><a class="btn" href="#account" data-close>${tx('View plan','ప్లాన్ చూడండి')}</a></div></div>`)}
 function vAccount(){if(!me){afterAuth='account';return vLogin()}const s=S.sub,u=users[me]||{},pro=isPro();
-  const status=s.plan==='trial'&&pro?`Pro trial · ${trialLeft()} day${trialLeft()===1?'':'s'} left`:s.plan==='pro'?'Pro':'Free';
-  const usage=!pro&&S.shop?`<h3 style="margin-top:18px">Free plan usage</h3><div class="note">Items ${S.items.length} of ${FREE_ITEMS}</div><div class="meter"><i style="width:${Math.min(100,S.items.length/FREE_ITEMS*100)}%"></i></div><div class="note">Bills this month ${billsThisMonth()} of ${FREE_BILLS}</div><div class="meter"><i style="width:${Math.min(100,billsThisMonth()/FREE_BILLS*100)}%"></i></div>`:'';
-  return`<div class="wrap" style="max-width:860px"><h1>Account & plan</h1><p class="sub">${esc(u.name||'')} · ${esc(me)}</p>
-  <div class="g2"><div class="card k" style="--k:${pro?'#3fd08f':'#a99bff'}"><span class="note">Current plan</span><div class="pr" style="margin:6px 0 10px;font-size:32px">${status}</div>
-   ${s.plan==='trial'&&pro?`<div class="sumr"><span>Trial ends</span><b>${fmtDt(s.trialEnd)}</b></div><div class="sumr"><span>Then</span><b>Moves to Free</b></div>`:''}
-   ${s.plan==='pro'?`<div class="sumr"><span>Pro ends</span><b>${fmtDt(s.next)}</b></div>`:''}
-   ${pro?'':`<p class="sub" style="margin-top:6px">Unlock your logo on bills, thermal printing, reports and unlimited bills.</p><a class="btn pri" style="width:100%" href="#checkout">${s.trialUsed?'Upgrade to Pro':`Try Pro free for ${TRIAL_DAYS} days`}</a>`}${usage}</div>
-  <div class="card"><h3>Payment history</h3>${(s.hist||[]).length?`<ul class="list">${s.hist.slice().reverse().map(h=>`<li><span>${fmtDt(h.ts)}<small>${esc(h.note)}</small></span><b>${inr0(h.amt)}</b></li>`).join('')}</ul>`:`<p class="empty">No payments yet.</p>`}
-   <h3 style="margin-top:18px">Account</h3><div class="sumr"><span>Name</span><b>${esc(u.name||'')}</b></div><div class="sumr"><span>Email</span><b>${esc(me)}</b></div>
-   <div class="acts"><a class="btn" href="#billing">Back to billing</a>${window.PWA&&!PWA.installed()&&PWA.canInstall()?`<button class="btn" type="button" onclick="PWA.install()">Install app</button>`:''}<button class="btn dng" id="loB">${t('logout')}</button></div><div class="acts"><button class="lnk" style="color:var(--dn)" id="daB">${t('delAcc')}</button></div></div></div></div>`}
+  const status=s.plan==='trial'&&pro?tx(`Pro trial · ${trialLeft()} day${trialLeft()===1?'':'s'} left`,`Pro ట్రయల్ · ${trialLeft()} రోజులు ఉన్నాయి`):s.plan==='pro'?'Pro':'Free';
+  const usage=!pro&&S.shop?`<h3 style="margin-top:18px">${tx('Free plan usage','Free ప్లాన్ వాడకం')}</h3><div class="note">${t('items')} ${S.items.length} / ${FREE_ITEMS}</div><div class="meter"><i style="width:${Math.min(100,S.items.length/FREE_ITEMS*100)}%"></i></div><div class="note">${tx('Bills this month','ఈ నెల బిల్స్')} ${billsThisMonth()} / ${FREE_BILLS}</div><div class="meter"><i style="width:${Math.min(100,billsThisMonth()/FREE_BILLS*100)}%"></i></div>`:'';
+  return`<div class="wrap" style="max-width:860px"><h1>${tx('Account & plan','అకౌంట్ & ప్లాన్')}</h1><p class="sub">${esc(u.name||'')} · ${esc(me)}</p>
+  <div class="g2"><div class="card k" style="--k:${pro?'#3fd08f':'#a99bff'}"><span class="note">${tx('Current plan','ప్రస్తుత ప్లాన్')}</span><div class="pr" style="margin:6px 0 10px;font-size:clamp(22px,6vw,32px);white-space:normal;line-height:1.2">${status}</div>
+   ${s.plan==='trial'&&pro?`<div class="sumr"><span>${tx('Trial ends','ట్రయల్ ముగిసేది')}</span><b>${fmtDt(s.trialEnd)}</b></div><div class="sumr"><span>${tx('Then','ఆ తర్వాత')}</span><b>${tx('Moves to Free','Free కి మారుతుంది')}</b></div>`:''}
+   ${s.plan==='pro'?`<div class="sumr"><span>${tx('Pro ends','Pro ముగిసేది')}</span><b>${fmtDt(s.next)}</b></div>`:''}
+   ${pro?'':`<p class="sub" style="margin-top:6px">${tx('Unlock your logo on bills, thermal printing, reports and unlimited bills.','బిల్స్ మీద లోగో, థర్మల్ ప్రింటింగ్, రిపోర్ట్స్, ఎన్ని బిల్స్ అయినా.')}</p><a class="btn pri" style="width:100%" href="#checkout">${s.trialUsed?tx('Upgrade to Pro','Pro కి మారండి'):tx(`Try Pro free for ${TRIAL_DAYS} days`,`${TRIAL_DAYS} రోజులు Pro ఉచితం`)}</a>`}${usage}</div>
+  <div class="card"><h3>${tx('Payment history','చెల్లింపుల చరిత్ర')}</h3>${(s.hist||[]).length?`<ul class="list">${s.hist.slice().reverse().map(h=>`<li><span>${fmtDt(h.ts)}<small>${esc(h.note)}</small></span><b>${inr0(h.amt)}</b></li>`).join('')}</ul>`:`<p class="empty">${tx('No payments yet.','ఇంకా చెల్లింపులు లేవు.')}</p>`}
+   <h3 style="margin-top:18px">${t('account')}</h3><div class="sumr"><span>${tx('Name','పేరు')}</span><b>${esc(u.name||'')}</b></div><div class="sumr"><span>${tx('Email','ఈమెయిల్')}</span><b style="overflow-wrap:anywhere;text-align:right">${esc(me)}</b></div>
+   <div class="acts"><a class="btn" href="#billing">${tx('Back to billing','బిల్లింగ్‌కి వెళ్ళండి')}</a>${window.PWA&&!PWA.installed()&&PWA.canInstall()?`<button class="btn" type="button" onclick="PWA.install()">${tx('Install app','యాప్ ఇన్‌స్టాల్')}</button>`:''}<button class="btn dng" id="loB">${t('logout')}</button></div><div class="acts"><button class="lnk" style="color:var(--dn)" id="daB">${t('delAcc')}</button></div></div></div></div>`}
 function delAcc(){openM(`<h2>${t('delAcc')}</h2><p class="sub">${t('delAccP')}</p><form id="daF"><label>${t('delType')}<input name="c" autocomplete="off" autocapitalize="characters"></label><div class="acts"><button class="btn dng" type="submit">${t('delAcc')}</button><button class="btn" type="button" data-close>${t('cancel')}</button></div></form>`);
   $('#daF').onsubmit=async e=>{e.preventDefault();if(new FormData(e.target).get('c').trim().toUpperCase()!=='DELETE')return toast(t('delType'));const bt=e.target.querySelector('button');bt.disabled=true;clearTimeout(syncT);const who=uid();
     try{while(syncing)await new Promise(r=>setTimeout(r,100));clearTimeout(syncT);const tk=await SB.token();if(!tk)throw Error('login');await SB.call('/rest/v1/rpc/shopdesk_delete_my_account',{method:'POST',headers:SB.hdr(tk),body:'{}'})}catch(x){bt.disabled=false;return toast(t('delErr'))}
     const m=t('delDone');clearTimeout(syncT);LS.del('sd-data:'+who);me=null;S=null;pulled=false;blank=false;cart=[];SB.signOut();closeM();go('home');toast(m)}}
-function upsell(why){openM(`<span class="tag t-low">${t('proOnly')}</span><h2 style="margin-top:10px">${esc(why)}</h2><p class="sub">Pro adds your logo and bill note, thermal printing, reports and unlimited items and bills. ${S.sub.trialUsed?'':`Free for ${TRIAL_DAYS} days, no card needed.`}</p>
-  <ul class="ul">${PF.pro.slice(1).map(x=>`<li>${ic('check',16)}<span>${x}</span></li>`).join('')}</ul><div class="acts"><a class="btn pri" href="#checkout" data-close>${S.sub.trialUsed?'Upgrade to Pro':t('unlock')}</a><button class="btn" data-close>${t('close')}</button></div>`)}
+function upsell(why){openM(`<span class="tag t-low">${t('proOnly')}</span><h2 style="margin-top:10px">${esc(why)}</h2><p class="sub">${tx('Pro adds your logo and bill note, thermal printing, reports and unlimited items and bills.','Pro లో లోగో, బిల్ నోట్, థర్మల్ ప్రింటింగ్, రిపోర్ట్స్, ఎన్ని వస్తువులు, బిల్స్ అయినా.')} ${S.sub.trialUsed?'':tx(`Free for ${TRIAL_DAYS} days, no card needed.`,`${TRIAL_DAYS} రోజులు ఉచితం, కార్డ్ అవసరం లేదు.`)}</p>
+  <ul class="ul">${PF.pro.slice(1).map((x,i)=>tx(x,['ఎన్ని వస్తువులు, బిల్స్ అయినా','మీ లోగో, ట్యాగ్‌లైన్, బిల్ నోట్','58 mm, 80 mm థర్మల్ ప్రింటింగ్','ఎక్కువ అమ్ముడైనవి, పేమెంట్ రిపోర్ట్స్','ఒకే అకౌంట్‌లో ఎక్కువ షాపులు'][i])).map(x=>`<li>${ic('check',16)}<span>${x}</span></li>`).join('')}</ul><div class="acts"><a class="btn pri" href="#checkout" data-close>${S.sub.trialUsed?tx('Upgrade to Pro','Pro కి మారండి'):t('unlock')}</a><button class="btn" data-close>${t('close')}</button></div>`)}
 
 /* ---------- ONBOARDING ---------- */
 function vWait(){return`<div class="auth"><div class="card" role="status">${pullErr?`<h2>${t('noNet')}</h2><p class="sub">${t('noNetP')}</p><button class="btn pri big" id="rePull">${t('retry')}</button>`:`<h2>${t('opening')}</h2><p class="sub">${t('openingP')}</p>`}</div></div>`}
@@ -747,7 +777,7 @@ function cartH(){const ls=lines(),c=calc(ls);
   <div class="grand"><span>${t('total')}</span><span>${inr(c.tot)}</span></div></div>
   <div class="step" style="margin-top:16px"><span>3</span>${t('pay')}</div><div class="seg">${['Cash','UPI','Card','Credit'].map(p=>`<button data-pay="${p}" class="${pay===p?'on':''}">${modeT(p)}</button>`).join('')}</div>${pay==='UPI'&&ls.length?(S.shop.upi?upiBox(c.tot,'INV-'+S.next,1):`<p class="note" style="margin-top:10px">${t('upiSet')}</p>`):''}
   <button class="btn pri big" id="saveB" style="margin-top:14px" ${ls.length?'':'disabled'}>${t('save')} · ${inr(c.tot)}</button>`}
-function mbar(){const m=$('#mbar'),ls=S&&S.shop&&cur()==='billing'?lines():[];m.classList.toggle('show',ls.length>0);if(ls.length)m.innerHTML=`<span>${ls.length} ${ls.length===1&&lang()!=='te'?'item':t('itemsN')} · ${inr(calc(ls).tot)}</span><span>${t('goBill')} →</span>`}
+function mbar(){const m=$('#mbar'),ls=S&&S.shop&&cur()==='billing'?lines():[];const ce=$('#cart'),near=ce&&ce.getBoundingClientRect().top<innerHeight*.6;m.classList.toggle('show',ls.length>0&&!near);if(ls.length)m.innerHTML=`<span>${ls.length} ${ls.length===1&&lang()!=='te'?'item':t('itemsN')} · ${inr(calc(ls).tot)}</span><span>${t('goBill')} →</span>`}
 function reCart(){const e=$('#cart');if(!e){mbar();return}
   /* keep the field the shopkeeper is typing in: re-drawing the bill must not drop their focus */
   const a=document.activeElement,inside=a&&e.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName);
@@ -929,7 +959,7 @@ function bulkForm(){const P=tp();
 
 /* ---------- DASHBOARD ---------- */
 function vDash(){const t0=today().getTime(),tb=okBills().filter(b=>b.ts>=t0),sales=tb.reduce((a,b)=>a+b.total,0);
-  const days=[];for(let k=6;k>=0;k--){const d=today();d.setDate(d.getDate()-k);const s=d.getTime();days.push({l:d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric'}),v:okBills().filter(b=>b.ts>=s&&b.ts<s+864e5).reduce((a,b)=>a+b.total,0)})}
+  const days=[];for(let k=6;k>=0;k--){const d=today();d.setDate(d.getDate()-k);const s=d.getTime();days.push({l:d.toLocaleDateString(lang()==='te'?'te-IN':'en-IN',{weekday:'short',day:'numeric'}),v:okBills().filter(b=>b.ts>=s&&b.ts<s+864e5).reduce((a,b)=>a+b.total,0)})}
   const mx=Math.max(1,...days.map(d=>d.v)),wk=days.reduce((a,d)=>a+d.v,0),att=S.items.filter(i=>st(i)[1]!=='t-ok');
   const low=tp().stock?S.items.filter(i=>i.stock<=i.min*(i.per||1)).sort((a,b)=>a.stock-b.stock):[],exp=hasExp()?S.items.filter(i=>i.x.exp&&(i.stock>0||!tp().stock)&&daysTo(i.x.exp)<=60).sort((a,b)=>a.x.exp.localeCompare(b.x.exp)):[];
   const sv={};for(const b of okBills())if(b.ts>=t0-6*864e5)for(const l of b.items)sv[l.name]=(sv[l.name]||0)+l.qty*l.price;
@@ -1056,7 +1086,7 @@ const waTo=(ph,txt)=>{const p=String(ph||'').replace(/\D/g,'');return'https://wa
 function custList(){const m={};for(const b of okBills()){const p=(b.phone||'').replace(/\D/g,'').slice(-10),n=(b.cust||'').trim();if(!p&&!n)continue;const k=p||'n:'+n.toLowerCase(),c=m[k]||(m[k]={name:'',phone:p,n:0,sum:0,due:0,ts:0});if(n&&b.ts>=c.ts||!c.name)c.name=n||c.name;c.ts=Math.max(c.ts,b.ts);if(!b.ref)c.n++;c.sum+=b.total;if(isDue(b))c.due+=b.total}
   return Object.values(m).sort((a,b)=>b.due-a.due||b.ts-a.ts)}
 function custH(){const s=bq.trim().toLowerCase(),l=custList().filter(c=>!s||c.name.toLowerCase().includes(s)||c.phone.includes(s));
-  return`<div class="tools"><input id="bq" type="search" placeholder="${t('searchBills')}" value="${esc(bq)}" aria-label="${t('searchBills')}"></div><div class="card">${l.length?`<ul class="list">${l.slice(0,300).map(c=>`<li><span>${esc(c.name||c.phone)}<small>${c.phone&&c.name?esc(c.phone)+' · ':''}${c.n} ${t('billsN').toLowerCase()} · ${inr(c.sum)} · ${t('lastV')}: ${fmtDt(c.ts)}</small></span><span style="text-align:right">${c.due>0?`<span class="tag t-low">${t('due')}: ${inr(c.due)}</span> <a class="lnk" style="display:inline-flex;align-items:center" target="_blank" rel="noopener" href="${esc(waTo(c.phone,t('remindT',c.name||'').replace('@',()=>S.shop.name).replace('#',inr(c.due))+(S.shop.upi?'\nUPI: '+S.shop.upi:'')))}">${t('remind')}</a>`:''} <button class="lnk" data-cbills="${esc(c.phone||c.name)}">${t('seeBills')}</button></span></li>`).join('')}</ul>`:`<p class="empty">${t('noCusts')}</p>`}</div>`}
+  return`<div class="tools"><input id="bq" type="search" placeholder="${t('searchBills')}" value="${esc(bq)}" aria-label="${t('searchBills')}"></div><div class="card">${l.length?`<ul class="list custs">${l.slice(0,300).map(c=>`<li><span>${esc(c.name||c.phone)}<small>${c.phone&&c.name?esc(c.phone)+' · ':''}${c.n} ${t('billsN').toLowerCase()} · ${inr(c.sum)} · ${t('lastV')}: ${fmtDt(c.ts)}</small></span><span style="text-align:right">${c.due>0?`<span class="tag t-low">${t('due')}: ${inr(c.due)}</span> <a class="lnk" style="display:inline-flex;align-items:center" target="_blank" rel="noopener" href="${esc(waTo(c.phone,t('remindT',c.name||'').replace('@',()=>S.shop.name).replace('#',inr(c.due))+(S.shop.upi?'\nUPI: '+S.shop.upi:'')))}">${t('remind')}</a>`:''} <button class="lnk" data-cbills="${esc(c.phone||c.name)}">${t('seeBills')}</button></span></li>`).join('')}</ul>`:`<p class="empty">${t('noCusts')}</p>`}</div>`}
 function h1Rows(){return okBills().filter(b=>!bmon||mKey(b.ts)===bmon).sort((a,b)=>a.ts-b.ts).flatMap(b=>b.items.filter(x=>x.x&&['H1','X'].includes(x.x.sch)).map(x=>({b,x})))}
 function h1Reg(){const l=h1Rows();openM(`<h2>${t('h1Title')}</h2><p class="sub">${bmon?esc(mName(bmon)):t('allMonths')} · ${t('h1Hint')}</p>${l.length?`<div style="overflow:auto"><table class="stack"><thead><tr><th>${t('date')}</th><th>${t('billNo')}</th><th>${esc(L(T.medical.custL))}</th><th>${t('doctor')}</th><th>${t('item')}</th><th class="n">${t('qty')}</th></tr></thead><tbody>${l.map(({b,x})=>`<tr><td><small>${fmtT(b.ts)}</small></td><td>${esc(b.no)}</td><td>${esc(b.cust)}<br><small>${esc(b.phone)}</small></td><td>${esc((b.bx||{}).doctor||'')}<br><small>${esc([(b.bx||{}).docreg,(b.bx||{}).clinic].filter(Boolean).join(' · '))}</small></td><td>${esc(x.name)}<br><small>${esc([x.x.sch,x.x.salt,x.x.batch].filter(Boolean).join(' · '))}</small></td><td class="n">${fq(x.qty)} ${esc(x.unit)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">${t('h1Empty')}</p>`}<div class="acts">${l.length?`<button class="btn pri" id="h1X">${t('dl')}</button>`:''}<button class="btn" data-close>${t('close')}</button></div>`,true)}
 const h1CSV=()=>dlCSV('schedule-h1-register-'+(bmon||'all'),[['Date','Bill no','Patient','Phone','Doctor','Doctor reg. no.','Clinic / hospital','Medicine','Salt','Schedule','Batch','Expiry','Quantity','Unit'],...h1Rows().map(({b,x})=>[ymd(new Date(b.ts)),b.no,b.cust,b.phone,(b.bx||{}).doctor,(b.bx||{}).docreg,(b.bx||{}).clinic,x.name,x.x.salt,x.x.sch,x.x.batch,x.x.exp,x.qty,x.unit])]);
@@ -1107,7 +1137,10 @@ function bText(b){const sub=b.items.reduce((a,x)=>a+x.price*x.qty,0);
   return[S.shop.name,S.shop.addr,S.shop.phone,`${t('billNo')} ${b.no} · ${fmtT(b.ts)}`,b.cust?t('cust')+': '+b.cust:'',...tp().bf.filter(f=>b.bx&&b.bx[f.k]).map(f=>L(f)+': '+b.bx[f.k]),'',...b.items.map(x=>`${x.name} × ${fq(x.qty)} ${x.unit} = ${inr(x.price*x.qty)}`),'',b.disc?`${t('disc')} ${b.disc}%: −${inr(sub*b.disc/100)}`:'',`${t('total')}: ${inr(b.total)} (${payT(b)})`,isDue(b)&&!b.ref&&S.shop.upi?`UPI: ${S.shop.upi}`:'',t('thanks')].filter(Boolean).join('\n')}
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 let curBill=null;
-function printBill(b){if(!b)return;const sz=isPro()?(S.shop.size||'a4'):'a4';$('#print').innerHTML=invHTML(b,S.shop);$('#pstyle').textContent=sz==='a4'?'@page{size:A4;margin:12mm}':`@page{size:${sz}mm auto;margin:2mm}`;try{window.print()}catch(e){toast(t('framed'))}}
+function printBill(b){if(!b)return;const sz=isPro()?(S.shop.size||'a4'):'a4';$('#print').innerHTML=invHTML(b,S.shop);
+  /* a paper roll has no fixed length, and "58mm auto" is not valid CSS, so the length is measured from the bill */
+  const w=+sz-4;let len=0;if(w){const p=$('#print');p.style.cssText=`display:block;position:absolute;left:-9999px;top:0;width:${w}mm`;len=Math.ceil(p.scrollHeight/96*25.4)+8;p.style.cssText=''}
+  $('#pstyle').textContent=w?`@page{size:${sz}mm ${Math.max(len,60)}mm;margin:2mm}@media print{#print{width:${w}mm}}`:'@page{size:A4;margin:12mm}';try{window.print()}catch(e){toast(t('framed'))}}
 function showBill(b,fresh){curBill=b;const ph=b.phone.replace(/\D/g,''),wa='https://wa.me/'+(ph.length===10?'91'+ph:ph)+'?text='+encodeURIComponent(bText(b));
   openM(`${fresh?`<p style="margin:0 0 12px"><span class="tag t-ok">${t('saved')}</span></p>`:''}<div class="pvw">${invHTML(b,S.shop)}</div>
   <div class="acts"><button class="btn pri" id="prB">${ic('print',18)} ${t('print')}</button><button class="btn" id="cpy">${t('copy')}</button><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${ic('wa',18)} ${t('wa')}</a><button class="btn" data-close>${t('close')}</button></div>${isDue(b)&&!b.ref?`<div class="step" style="margin-top:16px">${t('settle')} · ${inr(dueOf(b))}</div><div class="seg">${['Cash','UPI','Card'].map(m=>`<button data-settle="${m}">${m}</button>`).join('')}</div>`:''}${b.void?'':`<div class="acts">${!b.ref&&b.items.some((x,n)=>leftQ(b,n)>0)?`<button class="btn" id="rtB">${t('retB')}</button>`:''}<button class="btn dng" id="vdB">${t('cancelBill')}</button></div>`}${framed?`<p class="note" style="margin-top:10px">${t('framed')}</p>`:''}`,true);
@@ -1125,7 +1158,7 @@ function setForm(){const sh=S.shop,P=tp(),pro=isPro();let logo=sh.logo||'';const
   <label>GSTIN<input name="gstin" value="${esc(sh.gstin||'')}"></label><label>${t('upiId')}<input name="upi" value="${esc(sh.upi||'')}" placeholder="name@okaxis" autocapitalize="off" autocorrect="off" spellcheck="false"></label>${P.sf.map(f=>`<label>${esc(L(f))}<input name="sx_${f.k}" value="${esc((sh.sx||{})[f.k]||'')}"></label>`).join('')}</div>
   <div class="lbl">${t('design')}</div><div class="f2"><label>${t('size')}${lock}<select name="size" ${pro?'':'disabled'}>${[['a4','a4'],['80','t80'],['58','t58']].map(([v,k])=>`<option value="${v}" ${(sh.size||'a4')===v?'selected':''}>${t(k)}</option>`).join('')}</select></label>
   <label>${t('footer')}${lock}<input name="footer" value="${esc(sh.footer||'')}" placeholder="${t('footPh')}" ${pro?'':'disabled'}></label></div>
-  ${pro?'':`<div class="demo" style="margin-bottom:12px">Logo, tagline, bill note and thermal printing are Pro features. <a class="lnk" href="#checkout" data-close>${S.sub.trialUsed?'Upgrade':t('unlock')}</a></div>`}
+  ${pro?'':`<div class="demo" style="margin-bottom:12px">${tx('Logo, tagline, bill note and thermal printing are Pro features.','లోగో, ట్యాగ్‌లైన్, బిల్ నోట్, థర్మల్ ప్రింటింగ్ Pro లో ఉంటాయి.')} <a class="lnk" href="#checkout" data-close>${S.sub.trialUsed?'Upgrade':t('unlock')}</a></div>`}
   <div class="lbl">${t('preview')}</div><div class="pvw" id="pv"></div>
   <div class="acts"><button class="btn pri" type="submit">${t('saveBtn')}</button><button class="btn" type="button" data-close>${t('cancel')}</button></div></form>
   <hr style="border:0;border-top:1px solid var(--ln);margin:20px 0"><div class="acts"><button class="btn dng" id="chB">${t('change')}</button></div>`,true);
@@ -1142,7 +1175,7 @@ function setForm(){const sh=S.shop,P=tp(),pro=isPro();let logo=sh.logo||'';const
   $('#chB').onclick=ev=>{if(arm!=='ch'){arm='ch';ev.target.textContent=t('changeAgain');return}wipe();reset();ob={step:1};save();closeM();if(cur()==='billing')render();else go('billing')}}
 
 /* ---------- SHELL ---------- */
-function openM(h,wide){const m=$('#modal');m.innerHTML=h;m.classList.toggle('wide',!!wide);$('#ov').classList.add('show');arm=null}
+function openM(h,wide){const m=$('#modal');m.innerHTML=`<button class="mx" type="button" data-close aria-label="${S?t('close'):'Close'}">${ic('x',18)}</button>`+h;m.classList.toggle('wide',!!wide);$('#ov').scrollTop=0;$('#ov').classList.add('show');arm=null}
 function closeM(){stopScan();$('#ov').classList.remove('show');arm=null}
 const V={home:vHome,pricing:vPricing,login:vLogin,signup:vSignup,forgot:vForgot,checkout:vCheckout,account:vAccount,billing:vBill,items:vItems,money:vMoney,dash:vDash,bills:vBills};
 let lastR=null;
@@ -1169,7 +1202,7 @@ document.addEventListener('click',e=>{
   if(b.hasAttribute('data-pw')){const i=b.parentNode.querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';return}
   if(d.type){ob.type=d.type;ob.step=2;render();setTimeout(()=>{const n=$('#obF input');n&&n.focus()},0)}
   else if(b.id==='obBack'){ob.step=1;render()}
-  else if(b.id==='langB'){S.lang=S.lang==='te'?'en':'te';save();render()}
+  else if(b.id==='langB'){S.lang=S.lang==='te'?'en':'te';if(!blank)save();render()}
   else if(b.id==='setB'||b.id==='setB2')setForm();
   else if(b.id==='prB')printBill(curBill);
   else if(b.id==='payB')startPro();
@@ -1235,6 +1268,7 @@ document.addEventListener('change',e=>{const x=e.target;if(x.closest&&x.closest(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('show'))closeM();
   if(e.key==='Enter'&&e.target.id==='q'){e.preventDefault();const v=q.trim();if(!v)return;const byCode=S.items.find(i=>i.code&&i.code===v);if(byCode)return onCode(v);
     const r=S.items.filter(i=>i.name.toLowerCase().includes(v.toLowerCase())&&!st(i)[2]);if(r.length){addCart(r[0].id);q='';e.target.value='';reRes()}else if(/^\d{6,}$/.test(v))onCode(v)}});
+let mbT=0;addEventListener('scroll',()=>{if(!mbT)mbT=requestAnimationFrame(()=>{mbT=0;if(cur()==='billing')mbar()})},{passive:true});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
 window.addEventListener('hashchange',()=>{if(/access_token=|error_description=/.test(location.hash))return;closeM();render()});
 /* Return from an email link (confirm sign-up or reset password): Supabase puts the session in the URL hash */
