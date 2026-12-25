@@ -33,13 +33,18 @@ Deno.serve(async (req) => {
   if (!allow.ok) return out(401, { error: "login" });
   const verdict = await allow.json();
   if (verdict !== "ok") return out(verdict === "login" ? 401 : 429, { error: verdict });
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash";
+  // when one model is busy or out of quota, the next one is tried
+  const models = [Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash", "gemini-3.7-flash", "gemini-3.5-flash-lite"];
+  const body = JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: image } }] }], generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema } });
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST", signal: AbortSignal.timeout(90_000), headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: image } }] }], generationConfig: { responseFormat: { text: { mimeType: "application/json", schema } } } }),
-    });
-    if (!r.ok) { console.error("gemini", r.status, (await r.text()).slice(0, 400)); return out(502, { error: "ai" }); }
+    let r: Response | null = null;
+    for (const model of models) {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", signal: AbortSignal.timeout(45_000), headers: { "x-goog-api-key": key, "Content-Type": "application/json" }, body });
+      if (r.ok) break;
+      console.error("gemini", model, r.status, (await r.text()).slice(0, 300));
+      if (![404, 429, 500, 503].includes(r.status)) break;
+    }
+    if (!r || !r.ok) return out(502, { error: "ai" });
     const j = await r.json();
     const text = (j.candidates?.[0]?.content?.parts || []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("");
     return out(200, JSON.parse(text));
