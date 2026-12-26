@@ -11,7 +11,8 @@
   const IOS_OTHER = IS_IOS && !IOS_INAPP && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(UA);
   const STANDALONE = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let EVT = null;
+  const IS_AND = /android/i.test(UA), AND_INAPP = IS_AND && /; wv\)|FBAN|FBAV|Instagram|Line\/|LinkedInApp|Snapchat/i.test(UA);
+  let EVT = null, HAVE = false;   // HAVE: the app is already on this phone
   const tx = (en, te) => document.documentElement.lang === "te" ? te : en;
 
   /* ---------- look ---------- */
@@ -76,20 +77,24 @@
   /* ---------- install ---------- */
   let bar = null;
   const AUTHY = () => /^#(signup|login|register|reset|forgot)/i.test(location.hash);
-  function hideBar(remember){ if (bar){ bar.classList.remove("on"); const b = bar; bar = null; setTimeout(() => b.remove(), 500); } document.body && document.body.style.removeProperty("padding-bottom"); if (remember) LS.set("hideUntil", Date.now() + 14 * 864e5); }
+  function hideBar(remember){ if (bar){ bar.classList.remove("on"); const b = bar; bar = null; setTimeout(() => b.remove(), 500); } document.body && document.body.style.removeProperty("padding-bottom"); if (remember) LS.set("closedAt", Date.now()); }
   function showBar(){
-    if (bar || STANDALONE() || (LS.get("hideUntil", 0) > Date.now())) return;
-    if (!EVT && !IS_IOS) return;
-    if (AUTHY()) return; // never cover a sign-up or log-in form
+    if (bar || STANDALONE() || HAVE || Date.now() - LS.get("closedAt", 0) < 864e5) return;   // closed with ×: back again the next day
+    if (!EVT && !IS_IOS && !IS_AND) return;
+    if (AUTHY() || document.querySelector("input[type=password]") || document.querySelector("#ov.show")) return setTimeout(showBar, 4000); // never cover a login form or an open window
     bar = document.createElement("div"); bar.className = "pwa-x pwa-bar"; bar.setAttribute("role", "dialog"); bar.setAttribute("aria-label", "Install " + NAME);
     { const o = bottomOffset(); bar.style.setProperty("--pwa-off", o ? o + "px" : "env(safe-area-inset-bottom)"); }
-    const sub = EVT ? tx("Opens full screen, like an app", "యాప్ లాగా ఫుల్ స్క్రీన్‌లో తెరుచుకుంటుంది") : IOS_INAPP ? "Open this page in Safari first" : `Tap Share ${SHARE} then Add to Home Screen`;
+    const sub = EVT ? tx("One tap. Opens like an app.", "ఒక్క ట్యాప్. యాప్ లాగా తెరుచుకుంటుంది.") : IOS_INAPP ? tx("Open this page in Safari first", "ముందు ఈ పేజీని Safari లో తెరవండి") : IS_IOS ? tx(`Tap Share ${SHARE} then Add to Home Screen`, `Share ${SHARE} నొక్కి, Add to Home Screen ఎంచుకోండి`) : AND_INAPP ? tx("Open this page in Chrome first", "ముందు ఈ పేజీని Chrome లో తెరవండి") : tx("Add it from the browser menu", "బ్రౌజర్ మెనూ నుంచి యాడ్ చేయండి");
     bar.innerHTML = `<img class="pwa-ic" src="${esc(icon())}" alt=""><div class="pwa-tx"><b>${tx(`Install ${esc(NAME)}`, `${esc(NAME)} ఇన్‌స్టాల్ చేయండి`)}</b><span>${sub}</span></div><button class="pwa-btn" type="button">${EVT ? tx("Install", "ఇన్‌స్టాల్") : tx("How?", "ఎలా?")}</button><button class="pwa-cl" type="button" aria-label="Not now">×</button>`;
     bar.querySelector(".pwa-btn").onclick = () => install();
     bar.querySelector(".pwa-cl").onclick = () => hideBar(true);
-    document.body.appendChild(bar); requestAnimationFrame(() => requestAnimationFrame(() => { if (!bar) return; bar.classList.add("on"); document.body.style.paddingBottom = (bar.offsetHeight + 28) + "px"; }));
+    document.body.appendChild(bar); requestAnimationFrame(() => requestAnimationFrame(() => { if (!bar) return; bar.classList.add("on"); document.body.style.paddingBottom = (parseFloat(getComputedStyle(document.body).paddingBottom) + bar.offsetHeight + 20) + "px"; }));
   }
   function iosSteps(){
+    if (IS_AND) return [...(AND_INAPP ? [tx("This page is open inside another app. Tap <b>⋮</b> and choose <b>Open in Chrome</b>.", "ఈ పేజీ వేరే యాప్‌లో తెరిచి ఉంది. <b>⋮</b> నొక్కి <b>Open in Chrome</b> ఎంచుకోండి.")] : []),
+      tx("Tap the menu <b>⋮</b> at the top right of the browser.", "బ్రౌజర్ పైన కుడివైపు ఉన్న <b>⋮</b> నొక్కండి."),
+      tx("Tap <b>Install app</b> or <b>Add to Home screen</b>.", "<b>Install app</b> లేదా <b>Add to Home screen</b> నొక్కండి."),
+      tx(`Tap <b>Install</b>. ${esc(NAME)} is now on your phone.`, `<b>Install</b> నొక్కండి. ${esc(NAME)} మీ ఫోన్‌లో వస్తుంది.`)];
     if (IOS_INAPP) return [`This page is open inside another app. Tap <b>⋯</b> or the compass icon and choose <b>Open in Safari</b>.`, `In Safari, follow these steps again.`];
     return [
       IOS_OTHER ? `Tap the Share button ${SHARE} in the address bar at the top.` : `Tap the Share button ${SHARE} at the bottom of Safari. If you don't see it, scroll up a little.`,
@@ -100,23 +105,28 @@
   function guide(){
     const scrim = document.createElement("div"), sh = document.createElement("div");
     scrim.className = "pwa-x pwa-scrim"; sh.className = "pwa-x pwa-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", "Add to Home Screen");
-    sh.innerHTML = `<div class="pwa-grab"></div><h2>Add ${esc(NAME)} to your iPhone</h2><p>iPhones don't show an Install button. It takes four taps in ${IOS_OTHER ? "your browser" : "Safari"}, once.</p>
+    sh.innerHTML = `<div class="pwa-grab"></div><h2>${tx(`Put ${esc(NAME)} on your phone`, `${esc(NAME)} ని మీ ఫోన్‌లో పెట్టుకోండి`)}</h2><p>${IS_AND ? tx("Three taps, once.", "మూడే ట్యాప్స్, ఒక్కసారి.") : tx(`iPhones don't show an Install button. It takes four taps in ${IOS_OTHER ? "your browser" : "Safari"}, once.`, `iPhone లో Install బటన్ ఉండదు. ${IOS_OTHER ? "మీ బ్రౌజర్" : "Safari"} లో నాలుగు ట్యాప్స్, ఒక్కసారి.`)}</p>
       <ol class="pwa-steps">${iosSteps().map(s => `<li>${s}</li>`).join("")}</ol>
-      ${IOS_INAPP ? "" : `<div class="pwa-arrow ${IOS_OTHER ? "top" : ""}" aria-hidden="true">${SHARE}<span>Share is ${IOS_OTHER ? "up here" : "down here"}</span></div>`}
-      <button class="pwa-btn ghost pwa-full" type="button">Got it</button>`;
+      ${IOS_INAPP || IS_AND ? "" : `<div class="pwa-arrow ${IOS_OTHER ? "top" : ""}" aria-hidden="true">${SHARE}<span>Share is ${IOS_OTHER ? "up here" : "down here"}</span></div>`}
+      <button class="pwa-btn ghost pwa-full" type="button">${tx("Got it", "సరే")}</button>`;
     const close = () => { scrim.classList.remove("on"); sh.classList.remove("on"); setTimeout(() => { scrim.remove(); sh.remove(); }, 450); };
     scrim.onclick = close; sh.querySelector(".pwa-full").onclick = close;
     document.body.append(scrim, sh); requestAnimationFrame(() => requestAnimationFrame(() => { scrim.classList.add("on"); sh.classList.add("on"); }));
   }
   async function install(){
-    if (EVT){ const e = EVT; EVT = null; hideBar(false); e.prompt(); const r = await e.userChoice.catch(() => null); if (!r || r.outcome !== "accepted") LS.set("hideUntil", Date.now() + 3 * 864e5); return; }
-    if (IS_IOS) return guide();
+    if (EVT){ const e = EVT; EVT = null; hideBar(false); e.prompt(); const r = await e.userChoice.catch(() => null); if (!r || r.outcome !== "accepted") LS.set("closedAt", Date.now()); return; }
+    if (IS_IOS || IS_AND) return guide();
     toast("Install from the browser menu", "Tap ⋮, then Install app or Add to Home screen");
   }
-  addEventListener("hashchange", () => { if (AUTHY()) hideBar(false); else if (EVT && !bar) setTimeout(showBar, 800); });
-  addEventListener("beforeinstallprompt", e => { e.preventDefault(); EVT = e; hideBar(false); setTimeout(showBar, 2500); });
-  addEventListener("appinstalled", () => { EVT = null; hideBar(false); LS.set("hideUntil", Date.now() + 3650 * 864e5); toast(NAME + " is installed", "Open it from your home screen"); });
-  if (IS_IOS) setTimeout(showBar, 4000);
+  addEventListener("hashchange", () => { if (AUTHY()) hideBar(false); else if (!bar) setTimeout(showBar, 800); });
+  /* Chrome fires this only when the app is not on the phone, so an old "installed" note never hides the button after someone removed the app */
+  const got = e => { EVT = e; HAVE = false; hideBar(false); setTimeout(showBar, 1200); };
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); got(e); });
+  if (window.__bip) got(window.__bip);   // it came before this file was ready: the page head kept it
+  addEventListener("appinstalled", () => { EVT = null; HAVE = true; hideBar(false); toast(tx(NAME + " is installed", NAME + " ఇన్‌స్టాల్ అయింది"), tx("Open it from your home screen", "హోమ్ స్క్రీన్ నుంచి తెరవండి")); });
+  if (IS_IOS) setTimeout(showBar, 2500);
+  /* Android browsers that never offer it (Firefox, or a page inside another app): show the steps, unless the app is already here */
+  if (IS_AND) setTimeout(async () => { try { HAVE = HAVE || !!(await navigator.getInstalledRelatedApps?.())?.length; } catch(e){} if (!EVT) showBar(); }, 7000);
 
   /* ---------- automatic updates ----------
      The app checks the live page when opened, when you come back to it and every 3 minutes. If the code changed,
@@ -165,5 +175,5 @@
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(() => {});
   check();
 
-  window.PWA = {install, isIOS:IS_IOS, installed:STANDALONE, canInstall:() => !!EVT || IS_IOS, checkUpdate:check};
+  window.PWA = {install, isIOS:IS_IOS, installed:STANDALONE, canInstall:() => !HAVE && (!!EVT || IS_IOS || IS_AND), checkUpdate:check};
 })();
