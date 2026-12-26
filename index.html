@@ -670,7 +670,10 @@ async function syncDo(full){const who=uid(),D=S,key='sd-base:'+who,pk='sd-pend:'
   if((chg||was)&&(was||calm()))render();else if(chg)head();
   if(first||full===1){syncPlan().finally(()=>noteLoad(1));pushKeep()}}
 /* nobody is typing, billing or reading a window: safe to redraw */
-const calm=()=>!$('#ov').classList.contains('show')&&!cart.length&&!/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
+const typed=()=>[...document.querySelectorAll('#main input,#main textarea')].some(e=>!/^(checkbox|radio|file|search|hidden)$/.test(e.type)&&e.value!==e.defaultValue);
+const calm=()=>!$('#ov').classList.contains('show')&&!cart.length&&!/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')&&!typed();
+/* a new version waits while a bill, a window or a half-filled form is open */
+window.PWA_BUSY=()=>!!cart.length||$('#ov').classList.contains('show')||typed();
 /* pick up bills made on another phone when coming back to this one, and send bills made offline */
 const resync=()=>{if(me&&S&&(calm()||!pulled))syncDown()};
 /* with more than one phone on this login, look for new bills every 40 seconds; the check itself is a few bytes */
@@ -695,7 +698,7 @@ async function syncPlan(ask){if(!PAY_ON||!me)return null;const who=uid();try{con
   const until=p[0]?new Date(p[0].pro_until).getTime():0,s=S.sub,was=JSON.stringify(s);
   s.hist=o.filter(x=>x.status==='paid').reverse().map(x=>({ts:new Date(x.paid_at).getTime(),amt:x.amount/100,id:x.order_id,pid:x.payment_id||'',c:x.cycle,note:(x.cycle==='year'?'Pro, 1 year':'Pro, 1 month')+' · '+x.order_id}));
   if(until>Date.now()){s.plan='pro';s.next=until;s.trialUsed=true}else if(s.plan==='pro')s.plan='free';
-  if(JSON.stringify(s)!==was){save();if(!$('#ov').classList.contains('show')&&!cart.length)render();else head()}
+  if(JSON.stringify(s)!==was){save();if(calm())render();else head()}
   return{added,until}}catch(e){console.warn('plan check failed',e.message);return null}}
 const rzpJs=()=>window.Razorpay?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://checkout.razorpay.com/v1/checkout.js';e.onload=ok;e.onerror=()=>{e.remove();no(Error('load'))};document.head.appendChild(e)});
 async function payPro(btn){const old=btn.textContent;btn.disabled=true;btn.textContent=tx('Opening payment…','పేమెంట్ ఓపెన్ అవుతోంది…');
@@ -850,7 +853,7 @@ const nfFor=n=>n.audience==='all'||(n.audience==='visitors'?!me:!!(me&&S&&S.shop
 const nfGo=l=>{if(/^#[a-z-]+$/.test(l))go(l.slice(1));else if(/^https:\/\//.test(l))window.open(l,'_blank','noopener')};
 async function noteLoad(force){if(document.hidden&&!force||Date.now()-noteT<(force?3000:60000))return;noteT=Date.now();
   try{const tk=me?await SB.token():null;const l=await SB.call('/rest/v1/shopdesk_notices?select=id,kind,title,title_te,body,body_te,btn,btn_te,link,audience,active,starts_at,ends_at&active=is.true&order=starts_at.desc&limit=30',{headers:SB.hdr(tk)});if(Array.isArray(l)){notices=l;LS.set('sd-notes',l)}
-    if(tk&&adminOf!==uid()){const w=uid(),a=await SB.call('/rest/v1/rpc/shopdesk_is_admin',{method:'POST',headers:SB.hdr(tk),body:'{}'});adminOf=w;isAdmin=a===true&&uid()===w;if(isAdmin&&['account','admin'].includes(cur())&&!$('#ov').classList.contains('show'))render()}
+    if(tk&&adminOf!==uid()){const w=uid(),a=await SB.call('/rest/v1/rpc/shopdesk_is_admin',{method:'POST',headers:SB.hdr(tk),body:'{}'});adminOf=w;isAdmin=a===true&&uid()===w;if(isAdmin&&['account','admin'].includes(cur())&&calm())render()}
   }catch(e){console.warn('notices',e.message)}nfDot();popShow()}
 function feed(){const f=[],add=(id,ic,t,b,go,ts)=>f.push({id,ic,t,b,go,ts});
   if(me&&S&&S.shop&&!staff()){const U=tp().stock,nm=l=>l.slice(0,3).map(i=>i.name).join(', ')+(l.length>3?' …':''),live=S.items.filter(i=>i.stock>0||!U);
@@ -1128,7 +1131,7 @@ function afterLogin(){me=SB.sess.user.email;users={[me]:{name:meName()}};pulled=
 function vCheckout(){if(!me){afterAuth='checkout';return vSignup()}
   if(!S.shop){if(blank&&!pulled)return vWait();afterAuth='checkout';return vOnboard()}
   const p=PRICE[cyc],used=S.sub.trialUsed,end=Date.now()+TRIAL_DAYS*864e5;
-  const top=`<div class="narrow" style="max-width:620px;padding-top:8px"><a class="lnk" href="#pricing">${tx('← Plans','← ప్లాన్స్')}</a>`;
+  const top=`<div class="narrow" style="max-width:620px;padding-top:8px"><a class="lnk" style="display:inline-flex;align-items:center;min-height:40px" href="#pricing">${tx('← Plans','← ప్లాన్స్')}</a>`;
   const payH=()=>`<div class="cyc" role="group"><button data-cyc="month" class="${cyc==='month'?'on':''}">${tx('1 month','1 నెల')} · ${inr0(PRICE.month)}</button><button data-cyc="year" class="${cyc==='year'?'on':''}">${tx('1 year','1 సంవత్సరం')} · ${inr0(PRICE.year)}</button></div><button class="btn pri big" id="rzB">${tx('Pay','చెల్లించండి')} ${inr0(p)}</button><p class="note" style="margin-top:10px">${tx('One payment with UPI, card or net banking, handled by Razorpay. It does not renew by itself.','UPI, కార్డ్ లేదా నెట్ బ్యాంకింగ్‌తో ఒకేసారి చెల్లింపు, Razorpay ద్వారా. దానంతటదే మళ్ళీ కట్ అవ్వదు.')} <a class="lnk" style="min-height:0;padding:0" href="refund.html">${tx('Refund rules','రిఫండ్ రూల్స్')}</a></p>`;
   if(PAY_ON&&(used||S.sub.plan==='pro'))return`${top}<h1>${S.sub.plan==='pro'?tx('Add more Pro time','Pro సమయం పెంచండి'):tx('Upgrade to Pro','Pro కి మారండి')}</h1><div class="card k" style="--k:#f3a03f;margin-bottom:16px"><div class="sumr"><span>${tx('Shop','షాప్')}</span><b>${esc(S.shop.name)}</b></div><div class="sumr" style="border:0"><span>${S.sub.plan==='pro'?tx('Pro ends','Pro ముగిసేది'):tx('Account','అకౌంట్')}</span><b>${S.sub.plan==='pro'?fmtDt(S.sub.next):esc(me)}</b></div></div>${payH()}</div>`;
   if(isPro())return`${top}<h1>${tx('You are on Pro','మీరు Pro లో ఉన్నారు')}</h1><p class="lead">${tx('See your plan in Account.','మీ ప్లాన్ అకౌంట్‌లో చూడండి.')}</p><div class="cta"><a class="btn pri" href="#account">${tx('Account & plan','అకౌంట్ & ప్లాన్')}</a><a class="btn" href="#billing">${tx('Back to billing','బిల్లింగ్‌కి వెళ్ళండి')}</a></div></div>`;
@@ -1290,11 +1293,11 @@ function got(code){const cb=sCb;closeM();cb&&cb(code)}
 
 /* ---------- ITEMS ---------- */
 function vItems(){const s=iq.trim().toLowerCase(),U=tp().stock;let r=S.items.filter(i=>!s||i.name.toLowerCase().includes(s)||i.code.includes(s));
-  if(iflt==='att')r=r.filter(i=>st(i)[1]!=='t-ok');r.sort((a,b)=>a.name.localeCompare(b.name));
+  if(iflt==='att')r=r.filter(i=>st(i)[1]!=='t-ok');r.sort((a,b)=>NC.compare(a.name,b.name));
   return`<div class="wrap"><h1>${t('items')} (${S.items.length}${isPro()?'':' / '+FREE_ITEMS})</h1><p class="sub">${esc(L(tp()))} · ${esc(tp().d[lang()==='te'?1:0])}</p>
   <div class="tools"><input id="iq" type="search" placeholder="${t('searchItems')}" value="${esc(iq)}" aria-label="${t('searchItems')}">${U||hasExp()?`<select id="iflt" aria-label="Filter"><option value="all">${t('all')}</option><option value="att" ${iflt==='att'?'selected':''}>${t('attention')}</option></select>`:''}
   <button class="btn pri" data-new="">${ic('plus',18)} ${t('addItem')}</button>${tp().stock?`<button class="btn" data-bulk>${ic('box',18)} ${t('bulk')}</button>`:''}</div>
-  ${r.length?`<div class="card"><ul class="its">${r.map(i=>{const[l,c]=st(i),x=xInfo(i);return`<li><div class="itn"><b>${esc(i.name)}</b>${c!=='t-ok'?` <span class="tag ${c}">${esc(l)}</span>`:''}${x?`<small>${esc(x)}</small>`:''}</div>${U?`<div class="its-s"><small>${t('stock')}</small><b>${esc(stTxt(i))}</b></div>`:''}<label class="itp"><small>₹ / ${esc(i.unit)}</small><input aria-label="${t('price')}" class="pin" data-price="${esc(i.id)}" type="number" step="0.01" min="0" inputmode="decimal" value="${i.price}"></label><div class="ita">${U?`<button class="btn" data-sin="${esc(i.id)}">${ic('plus',16)} ${t('stock')}</button>`:''}<button class="btn" data-edit="${esc(i.id)}">${t('edit')}</button></div></li>`}).join('')}</ul></div>`:`<div class="card"><p class="empty">${S.items.length?t('noMatch'):t('noItems')}</p></div>`}</div>`}
+  ${r.length?`<div class="card"><ul class="its">${r.slice(0,lim).map(i=>{const[l,c]=st(i),x=xInfo(i);return`<li><div class="itn"><b>${esc(i.name)}</b>${c!=='t-ok'?` <span class="tag ${c}">${esc(l)}</span>`:''}${x?`<small>${esc(x)}</small>`:''}</div>${U?`<div class="its-s"><small>${t('stock')}</small><b>${esc(stTxt(i))}</b></div>`:''}<label class="itp"><small>₹ / ${esc(i.unit)}</small><input aria-label="${t('price')}" class="pin" data-price="${esc(i.id)}" type="number" step="0.01" min="0" inputmode="decimal" value="${i.price}"></label><div class="ita">${U?`<button class="btn" data-sin="${esc(i.id)}">${ic('plus',16)} ${t('stock')}</button>`:''}<button class="btn" data-edit="${esc(i.id)}">${t('edit')}</button></div></li>`}).join('')}</ul>${moreB(r.length)}</div>`:`<div class="card"><p class="empty">${S.items.length?t('noMatch'):t('noItems')}</p></div>`}</div>`}
 function fH(f,v){const n='x_'+f.k;if(f.t==='select')return`<label>${esc(L(f))}<select name="${n}">${f.o.map(o=>`<option value="${esc(o)}" ${o===(v||'')&&(o||!v)?'selected':''}>${esc(o||'—')}</option>`).join('')}</select></label>`;
   return`<label>${esc(L(f))}<input name="${n}" type="${f.t}" ${f.t==='number'?'min="0"':''} value="${esc(v??'')}"></label>`}
 function itemForm(it,pre={}){
@@ -1506,8 +1509,11 @@ function addShop(){if(!isPro())return upsell(t('multiPro'));stash();wipe();reset
 const shopsH=()=>`<div class="lbl">${t('shops')}</div><ul class="list"><li><b>${esc(S.shop.name)}</b><span class="tag t-ok">✓</span></li>${(S.others||[]).map((o,n)=>`<li><span>${esc(o.shop.name)}<small>${esc(L(T[o.shop.type]))}</small></span><button type="button" class="btn" data-shop="${n}">${t('openShop')}</button></li>`).join('')}</ul><div class="acts" style="margin-bottom:18px"><button type="button" class="btn" id="adS">${ic('plus',18)} ${t('addShop')}</button></div>`;
 
 /* ---------- BILLS + INVOICE ---------- */
+/* long lists show 100 rows at a time so an old phone stays fast */
+let lim=100;const NC=new Intl.Collator();
+const moreB=n=>n>lim?`<div class="acts"><button class="btn" type="button" data-more>${tx(`Show more (${n-lim} left)`,`ఇంకా చూపించు (${n-lim})`)}</button></div>`:'';
 function billTbl(l){if(!l.length)return`<p class="empty">${t('noBills')}</p>`;
-  return`<ul class="list bls">${l.map(b=>`<li><button data-bill="${esc(b.no)}"><span><b>${esc(b.cust||t('walkin'))}</b><small>${esc(b.no)} · ${fmtT(b.ts)}</small></span><span><b${b.void?' style="text-decoration:line-through;opacity:.6"':''}>${inr(b.total)}</b><small>${b.void||b.ref||isDue(b)?`<span class="tag ${b.void?'t-bad':'t-low'}">${esc(payT(b))}</span>`:esc(payT(b))}</small></span><i aria-hidden="true">›</i></button></li>`).join('')}</ul>`}
+  return`<ul class="list bls">${l.slice(0,lim).map(b=>`<li><button data-bill="${esc(b.no)}"><span><b>${esc(b.cust||t('walkin'))}</b><small>${esc(b.no)} · ${fmtT(b.ts)}</small></span><span><b${b.void?' style="text-decoration:line-through;opacity:.6"':''}>${inr(b.total)}</b><small>${b.void||b.ref||isDue(b)?`<span class="tag ${b.void?'t-bad':'t-low'}">${esc(payT(b))}</span>`:esc(payT(b))}</small></span><i aria-hidden="true">›</i></button></li>`).join('')}</ul>${moreB(l.length)}`}
 let bflt='all',bmon='',btab='bills';
 const waTo=(ph,txt)=>{const p=String(ph||'').replace(/\D/g,'');return'https://wa.me/'+(p.length===10?'91'+p:p)+'?text='+encodeURIComponent(txt)};
 function custList(){const m={};for(const b of okBills()){const p=(b.phone||'').replace(/\D/g,'').slice(-10),n=(b.cust||'').trim();if(!p&&!n)continue;const k=p||'n:'+n.toLowerCase(),c=m[k]||(m[k]={name:'',phone:p,n:0,sum:0,due:0,ts:0});if(n&&b.ts>=c.ts||!c.name)c.name=n||c.name;c.ts=Math.max(c.ts,b.ts);if(!b.ref)c.n++;c.sum+=b.total;if(isDue(b))c.due+=b.total}
@@ -1618,7 +1624,8 @@ function render(){let r=cur();
   document.body.classList.toggle('app',!!(me&&S&&S.shop));
   if(window.liquidLogin)liquidLogin(!needShop&&['login','signup','forgot'].includes(r),$('#main'));
   head();$('#main').innerHTML=needShop&&blank&&!pulled?vWait():needShop?vOnboard():(r==='login'?vLogin():V[r]());
-  if(r!==lastR){scrollTo(0,0);lastR=r}
+  if(r!=='home'){su=null;suOpen=false}
+  if(r!==lastR){scrollTo(0,0);lastR=r;if(lim>100){lim=100;return render()}}
   if(PUB.includes(r)){trPub($('#main'))}
   mbar();if(r==='home'){homeStart();}reveal();
 }
@@ -1631,6 +1638,7 @@ document.addEventListener('click',e=>{
   if(b.hasAttribute('data-pw')){const i=b.parentNode.querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?tx('Show','చూపించు'):tx('Hide','దాచు');return}
   if(b.id==='rsB'){b.disabled=true;SB.resend(authEm).then(()=>authInfo(tx('Sent again to ','మళ్ళీ పంపాం: ')+authEm+tx('. Check spam too.','. Spam లో కూడా చూడండి.'),1),x=>authInfo(authErr(x)));return}
   if(d.sut||d.sup||d.sud){if(!su)return;const k=d.sut?'type':d.sup?'ppl':'dev',a=d.sut?'sut':d.sup?'sup':'sud';su[k]=d[a];return bizR(`[data-${a}="${d[a]}"]`)}
+  if('more' in d){const y=scrollY;lim+=200;render();return scrollTo(0,y)}
   if(b.id==='suCh')return bizEdit();
   if(b.id==='suX'){su=null;suOpen=false;bizR();return bizTop()}
   if(b.id==='suGo')return bizSave();
@@ -1712,7 +1720,7 @@ document.addEventListener('submit',async e=>{const f=e.target,v=Object.fromEntri
 document.addEventListener('input',e=>{const x=e.target;
   const br=x.closest&&x.closest('[data-row]');if(br){if(br.hasAttribute('data-prow'))return;if(['name','unit','per'].includes(x.dataset.k))bkSync(br,x.dataset.k);return}
   if(x.id==='q'){q=x.value;reRes()}
-  else if(x.id==='iq'||x.id==='bq'){if(x.id==='iq')iq=x.value;else bq=x.value;const p=x.selectionStart,id=x.id;render();const n=$('#'+id);if(n){n.focus();n.setSelectionRange(p,p)}}
+  else if(x.id==='iq'||x.id==='bq'){lim=100;if(x.id==='iq')iq=x.value;else bq=x.value;const p=x.selectionStart,id=x.id;render();const n=$('#'+id);if(n){n.focus();n.setSelectionRange(p,p)}}
   else if(x.id==='cn')cust.name=x.value;else if(x.id==='cp')cust.phone=x.value;else if(x.id==='cg')cust.gstin=x.value.toUpperCase().replace(/\s/g,'');
   else if(x.dataset.bx){bx[x.dataset.bx]=x.value;if(x.dataset.bx==='doctor'){const pb=S.bills.slice().reverse().find(b=>b.bx&&b.bx.doctor===x.value);
     if(pb)for(const k of['docreg','clinic'])if(!bx[k]&&pb.bx[k]){bx[k]=pb.bx[k];const n=document.querySelector(`[data-bx="${k}"]`);if(n)n.value=pb.bx[k]}}}});
@@ -1966,7 +1974,7 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
 <!-- /password strength meter -->
 
 
-<script>window.PWA_BUSY=()=>{try{return cart.length>0||document.getElementById('ov')?.classList.contains('show')}catch(e){return false}};</script>
+
 <style>/* sign-up / log-in screens wear the same green as the home page */
 body.authg{--lq1:#c8f3de;--lq2:#1fae78;--lq3:#0b3326;--lq-fill:#d3f6e6;--pwm-accent:#2fbf86;--pwm-accent-ink:#6fe0b0;--lq-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 14' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q22.5 0 45 5 T90 5 V14 H0Z' fill='%233fd08f' fill-opacity='.45'/%3E%3C/svg%3E");--lq-wave-btn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 Q30 0 60 12 T120 12 V24 H0Z' fill='%23d3f6e6'/%3E%3C/svg%3E")}
 </style>
