@@ -12,3 +12,9 @@ Switched by `SCAN_ON` in `index.html`. It needs `supabase/migrations/20261225_sh
 
 ## Pro payments (Razorpay)
 Off until set up (`PAY_ON` in `index.html`). It needs `supabase/migrations/20261226_shopdesk_pay.sql`, the `pay` function, and the secrets `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in Supabase (never in this repo). The Razorpay account is shared with CVBuddyPro and has one live key: if its secret is rotated, choose "In 24 hours" and update both apps.
+
+## Notifications, popups and updates
+- Write messages in the app: Account → Messages to users (only accounts in `shopdesk_admins`). No code change needed.
+- Phone alerts: `supabase/functions/notify` (deploy with verify_jwt off; it checks the login itself). It makes its own push keys on first use.
+- 9 AM job: `shopdesk-morning-alerts` in pg_cron. It sends only when a shop's counts changed.
+- `pwa.js` looks for a new version every 3 minutes and when the app is opened. It updates by itself, or shows a Refresh bar while someone is busy.

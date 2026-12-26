@@ -12,6 +12,7 @@
   const STANDALONE = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let EVT = null;
+  const tx = (en, te) => document.documentElement.lang === "te" ? te : en;
 
   /* ---------- look ---------- */
   const css = document.createElement("style");
@@ -38,8 +39,8 @@
 .pwa-arrow .pwa-share{width:24px;height:24px}.pwa-arrow.top{animation-name:pwabobup}
 @keyframes pwabob{50%{transform:translateY(6px)}}@keyframes pwabobup{50%{transform:translateY(-6px)}}
 .pwa-full{display:block;width:100%;margin-top:12px;padding:13px}
-.pwa-toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));z-index:2147483003;transform:translate(-50%,-160%);display:flex;align-items:center;gap:10px;max-width:min(92vw,440px);padding:10px 10px 10px 14px;border-radius:14px;background:rgba(22,23,27,.97);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:14px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-.pwa-toast.on{transform:translate(-50%,0)}.pwa-toast span{flex:1}.pwa-toast small{display:block;opacity:.7;font-size:12.5px}
+.pwa-toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;top:calc(12px + env(safe-area-inset-top));z-index:2147483003;transform:translateY(-160%);display:flex;align-items:center;gap:10px;max-width:460px;padding:10px 10px 10px 14px;border-radius:14px;background:rgba(22,23,27,.97);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:14px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.pwa-toast.on{transform:none}.pwa-toast span{flex:1}.pwa-toast small{display:block;opacity:.7;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){.pwa-bar,.pwa-sheet,.pwa-toast{transition:none}.pwa-arrow{animation:none}}`;
   document.head.appendChild(css);
 
@@ -69,7 +70,7 @@
     toastEl.querySelector(".pwa-cl").onclick = hide;
     if (action) toastEl.querySelector(".pwa-btn").onclick = () => { hide(); action.fn(); };
     requestAnimationFrame(() => toastEl.classList.add("on"));
-    clearTimeout(toastT); toastT = setTimeout(hide, action ? 9000 : 3500);
+    clearTimeout(toastT); if (!action || !action.stay) toastT = setTimeout(hide, action ? 9000 : 3500);
   }
 
   /* ---------- install ---------- */
@@ -82,8 +83,8 @@
     if (AUTHY()) return; // never cover a sign-up or log-in form
     bar = document.createElement("div"); bar.className = "pwa-x pwa-bar"; bar.setAttribute("role", "dialog"); bar.setAttribute("aria-label", "Install " + NAME);
     { const o = bottomOffset(); bar.style.setProperty("--pwa-off", o ? o + "px" : "env(safe-area-inset-bottom)"); }
-    const sub = EVT ? "Opens full screen, like an app" : IOS_INAPP ? "Open this page in Safari first" : `Tap Share ${SHARE} then Add to Home Screen`;
-    bar.innerHTML = `<img class="pwa-ic" src="${esc(icon())}" alt=""><div class="pwa-tx"><b>Install ${esc(NAME)}</b><span>${sub}</span></div><button class="pwa-btn" type="button">${EVT ? "Install" : "How?"}</button><button class="pwa-cl" type="button" aria-label="Not now">×</button>`;
+    const sub = EVT ? tx("Opens full screen, like an app", "యాప్ లాగా ఫుల్ స్క్రీన్‌లో తెరుచుకుంటుంది") : IOS_INAPP ? "Open this page in Safari first" : `Tap Share ${SHARE} then Add to Home Screen`;
+    bar.innerHTML = `<img class="pwa-ic" src="${esc(icon())}" alt=""><div class="pwa-tx"><b>${tx(`Install ${esc(NAME)}`, `${esc(NAME)} ఇన్‌స్టాల్ చేయండి`)}</b><span>${sub}</span></div><button class="pwa-btn" type="button">${EVT ? tx("Install", "ఇన్‌స్టాల్") : tx("How?", "ఎలా?")}</button><button class="pwa-cl" type="button" aria-label="Not now">×</button>`;
     bar.querySelector(".pwa-btn").onclick = () => install();
     bar.querySelector(".pwa-cl").onclick = () => hideBar(true);
     document.body.appendChild(bar); requestAnimationFrame(() => requestAnimationFrame(() => { if (!bar) return; bar.classList.add("on"); document.body.style.paddingBottom = (bar.offsetHeight + 28) + "px"; }));
@@ -118,11 +119,13 @@
   if (IS_IOS) setTimeout(showBar, 4000);
 
   /* ---------- automatic updates ----------
-     The app checks the live page when opened, when you come back to it and every 15 minutes. If the code changed,
+     The app checks the live page when opened, when you come back to it and every 3 minutes. If the code changed,
      the new service worker is fetched and the page reloads, unless you're busy, in which case it waits and offers Update. */
-  let BASE = null, READY = false, UPDATING = false;
+  let BASE = null, HEAD = null, READY = false, UPDATING = false, ASKED = 0;
   const hashOf = async t => { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, "0")).join(""); };
   async function live(){ const r = await fetch(location.pathname + "?u=" + Date.now(), {cache:"no-store", credentials:"same-origin"}); if (!r.ok) throw new Error(r.status); return hashOf(await r.text()); }
+  /* only the headers are asked for, so a check costs almost no data; the page itself is read when they changed */
+  async function mark(){ const r = await fetch(location.pathname + "?u=" + Date.now(), {method:"HEAD", cache:"no-store", credentials:"same-origin"}); if (!r.ok) throw new Error(r.status); return r.headers.get("last-modified") || r.headers.get("etag") || ""; }
   function busy(){
     try { if (typeof window.PWA_BUSY === "function" && window.PWA_BUSY()) return true; } catch(e){}
     const el = document.activeElement;
@@ -136,23 +139,28 @@
     try { const reg = await navigator.serviceWorker?.getRegistration();
       if (reg){ await reg.update().catch(() => {}); const w = reg.installing || reg.waiting;
         if (w) await new Promise(res => { const t = setTimeout(res, 4000); navigator.serviceWorker.addEventListener("controllerchange", () => { clearTimeout(t); res(); }, {once:true}); try { w.postMessage("skip"); } catch(e){} }); } } catch(e){}
-    try { sessionStorage.setItem("pwa_updated", "1"); } catch(e){}
+    try { sessionStorage.setItem("pwa_updated", "1"); LS.set("updatedAt", Date.now()); } catch(e){}
     location.reload();
   }
   async function check(){
     if (!navigator.onLine || UPDATING || location.protocol !== "https:" || !window.crypto?.subtle) return;
-    let h; try { h = await live(); } catch(e){ return; }
+    if (READY) return offer();
+    let h; try { const m = await mark(); if (BASE !== null && m && m === HEAD) return; h = await live(); HEAD = m; } catch(e){ return; }
     if (BASE === null){ BASE = h; return; }
     if (h === BASE) return;
     READY = true;
-    if (!busy()) return apply();
-    toast(`A new version of ${NAME} is ready`, "It updates by itself when you're done, or tap Update", {label:"Update", fn:apply});
+    offer();
   }
-  setInterval(() => { if (document.visibilityState === "visible") check(); }, 15 * 60 * 1000);
+  function offer(){
+    if (!busy()) return apply();
+    if (toastEl && toastEl.classList.contains("on") || Date.now() - ASKED < 60000) return; ASKED = Date.now();
+    toast(tx(`New version of ${NAME}`, `${NAME} కొత్త వెర్షన్ వచ్చింది`), tx("It updates by itself when you finish, or tap Refresh.", "మీ పని అయ్యాక దానంతటదే మారుతుంది, లేదా రిఫ్రెష్ నొక్కండి."), {label:tx("Refresh", "రిఫ్రెష్"), fn:apply, stay:true});
+  }
+  setInterval(() => { if (document.visibilityState === "visible") check(); }, 3 * 60 * 1000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
   addEventListener("online", check);
   setInterval(() => { if (READY && !UPDATING && document.visibilityState === "visible" && !busy()) apply(); }, 5000);
-  try { if (sessionStorage.getItem("pwa_updated")){ sessionStorage.removeItem("pwa_updated"); setTimeout(() => toast(NAME + " updated", "You're on the newest version"), 1000); } } catch(e){}
+  try { if (sessionStorage.getItem("pwa_updated")){ sessionStorage.removeItem("pwa_updated"); setTimeout(() => toast(tx(NAME + " updated", NAME + " అప్‌డేట్ అయింది"), tx("You're on the newest version", "మీరు కొత్త వెర్షన్‌లో ఉన్నారు")), 1000); } } catch(e){}
 
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(() => {});
   check();

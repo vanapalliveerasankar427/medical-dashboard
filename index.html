@@ -16,9 +16,9 @@
 
 <meta name="theme-color" content="#101216">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="icons/favicon-32.png?v=2" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" href="icons/icon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ShopDesk">
@@ -447,6 +447,15 @@ button.kpi{text-align:left;color:inherit;width:100%}button.kpi:hover{border-colo
 @media(min-width:800px){.lh-bento{grid-template-columns:repeat(3,minmax(0,1fr))}.lh-bento .lh-tile,.lh-bento .lh-tile:nth-last-child(-n+2){grid-column:auto;grid-row:auto}}
 @media(max-width:600px){.hc{grid-template-columns:1fr}.lh-bento{grid-template-columns:1fr;gap:10px}.lh-tile{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 14px;padding:14px 16px;box-shadow:3px 3px 0 var(--ink)}.lh-tile .ic{grid-row:1/3;margin:0}.lh-tile p{margin-top:2px}.lh-sec{margin-top:48px}}
 .err.okm{color:var(--up)}.err .lnk{min-height:36px;padding:0 4px}.btn[disabled]{cursor:wait}
+/* bell, messages, popups */
+#nfB{position:relative}#nfN{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ff5a5f;color:#fff;font:700 11px/19px var(--txt);text-align:center}
+@media(max-width:600px){.top .lgA{display:none}}
+.nfp{display:flex;align-items:center;gap:14px;border:1px solid var(--ln2);background:var(--sf2);border-radius:16px;padding:14px 16px;margin:14px 0 6px}.nfp>div{flex:1;min-width:0}.nfp b{display:block}.nfp small{color:var(--mut);font-size:13px;line-height:1.45;display:block;margin-top:2px}.nfp .btn{flex:none;min-height:42px;padding:8px 14px;font-size:14px}
+.nfl{list-style:none;margin-top:8px}.nfl li+li{border-top:1px solid var(--ln)}.nfl button{width:100%;display:flex;gap:14px;align-items:flex-start;text-align:left;background:none;border:0;color:var(--ink);padding:14px 4px;min-height:60px}.nfl svg{flex:none;color:var(--mut);margin-top:2px}.nfl .new svg{color:var(--c)}.nfl span{flex:1;min-width:0}.nfl b{font-weight:500;display:block;overflow-wrap:anywhere}.nfl .new b{font-weight:700}.nfl small{display:block;color:var(--mut);font-size:13.5px;overflow-wrap:anywhere}.nfl em{font-style:normal;color:var(--mut);font-size:12px}.nfl i{font-style:normal;color:var(--mut);font-size:20px}
+.pop{text-align:center;padding:10px 4px 0}.pop>svg{color:var(--c);margin:0 auto 10px;display:block}.pop h2{overflow-wrap:anywhere}.pop .sub{overflow-wrap:anywhere}
+.ck{display:flex!important;gap:10px;align-items:center;margin:8px 0}.ck input{width:22px;height:22px;min-height:0;flex:none;margin:0}.ck b{color:var(--c)}
+.adl .ab{display:flex;flex-wrap:wrap;justify-content:flex-end}#nwF .chip{min-height:38px;background:var(--sf2);color:var(--ink)}[hidden]{display:none!important}
+@media(max-width:600px){.nfp{flex-wrap:wrap}.nfp .btn{width:100%}.adl li{flex-wrap:wrap}.adl li>span:first-child{flex:1 1 100%}.adl li>.ab{flex:1 1 100%;max-width:none;justify-content:flex-start;gap:14px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -582,7 +591,7 @@ async function pullNow(){const who=uid();if(!who)return;try{const row=await SB.p
   const remote=row&&row.data&&row.data.shop!==undefined?row.data:null;
   if(remote&&(!S||blank&&remote.shop||!S.savedAt||(remote.savedAt||0)>S.savedAt)){blank=false;S=remote;S.sub=S.sub||{plan:'free'};if(S.shop)S.items.forEach(norm);LS.set('sd-data:'+who,S);tickSub();render()}
   else{const was=blank;blank=false;if(S&&S.savedAt&&(!remote||S.savedAt>(remote.savedAt||0)))await syncUp();if(was)render()}
-  syncPlan();
+  syncPlan().finally(()=>noteLoad(1));pushKeep();
   }catch(e){console.warn('load failed',e.message);if(!pulled){pullErr=true;if(blank)render()}}}
 /* pick up bills made on another phone when coming back to this one, and send bills made offline */
 const resync=()=>{if(me&&S&&!syncing&&!$('#ov').classList.contains('show')&&!cart.length&&!/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))syncDown();else if(me&&S&&!pulled)syncDown()};
@@ -721,7 +730,7 @@ function gstCSV(){const k=bmon||mKey(Date.now()),g=gstData(k),R=[],row=(...a)=>R
   dlCSV('gst-summary-'+k,R)}
 
 /* ---------- Routing ---------- */
-const PUB=['home','pricing','help','login','signup','forgot','checkout','payment-success','payment-failed'],APP=['billing','items','money','dash','bills','account'];
+const PUB=['home','pricing','help','login','signup','forgot','checkout','payment-success','payment-failed'],APP=['billing','items','money','dash','bills','account','admin'];
 function cur(){const h=location.hash.slice(1);return PUB.includes(h)||APP.includes(h)?h:'home'}
 function go(h){if(location.hash.slice(1)===h)render();else location.hash=h}
 
@@ -732,7 +741,7 @@ function planChip(){if(!S||!S.shop)return'';const s=S.sub;
   return`<a class="chip" href="#pricing">${t('free')} · <span style="color:var(--amb)">${t('proL')}</span></a>`}
 /* the bars are drawn once and stay put: moving between pages only changes which link is marked */
 let barH='';
-function setBar(h,r){const b=$('#hbar');if(h!==barH){barH=h;b.innerHTML=h;trPub(b)}for(const a of b.querySelectorAll('nav.an a,a[href="#account"],a[href="#pricing"],a[href="#help"]')){const on=a.getAttribute('href')==='#'+r;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}}
+function setBar(h,r){const b=$('#hbar');if(h!==barH){barH=h;b.innerHTML=h;trPub(b)}for(const a of b.querySelectorAll('nav.an a,a[href="#account"],a[href="#pricing"],a[href="#help"]')){const on=a.getAttribute('href')==='#'+r;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}nfDot()}
 /* five tabs, five different jobs: [route, icon, English, Telugu] */
 const TABS=[['#billing','nbill','New bill','కొత్త బిల్'],['#bills','nhist','Old bills','పాత బిల్స్'],['#items','box','Items','వస్తువులు'],['#money','cart','Purchases','కొనుగోళ్లు'],['#dash','chart','Sales','అమ్మకాలు']],
  VTABS=[['#home','nhome','Home','హోమ్'],['#billing','nbill','New bill','కొత్త బిల్'],['#pricing','ntag','Pricing','ధరలు'],['#help','nhelp','Help','సహాయం'],['#login','user','Log in','లాగిన్']],
@@ -745,8 +754,89 @@ function head(){const r=cur(),inApp=!!(me&&S&&S.shop);
   if(sf){setBar(`<span class="logo"><span class="mk">${sh.logo?`<img src="${esc(sh.logo)}" alt="">`:ic(sh.type,18)}</span><span style="min-width:0"><b>${esc(sh.name)}</b><small>${tx('Staff mode','స్టాఫ్ మోడ్')}</small></span></span>${navH(TABS.slice(0,2))}<button class="icb" id="langB" aria-label="Language">${ic('lang',18)}<span class="hide-s">${t('lang')}</span></button><button class="icb" id="stOff">${ic('lock',18)}<span>${tx('Owner','ఓనర్')}</span></button>`,r);return}
   setBar(`<a class="logo" href="#home" title="${tx('Home page','హోమ్ పేజీ')}"><span class="mk">${sh.logo?`<img src="${esc(sh.logo)}" alt="">`:ic(sh.type,18)}</span><span style="min-width:0"><b>${esc(sh.name)}</b><small>${esc(L(tp()))}</small></span></a>
   ${navH(TABS)}
-  ${planChip()}<button class="icb" id="langB" aria-label="Language">${ic('lang',18)}<span class="hide-s">${t('lang')}</span></button><button class="icb" id="setB" title="${t('settings')}" aria-label="${t('settings')}">${ic('gear',18)}</button><a class="icb" href="#account" aria-label="${t('account')}">${ic('user',18)}</a>`,r);
+  ${planChip()}<button class="icb" id="nfB" title="${tx('Notifications','నోటిఫికేషన్లు')}" aria-label="${tx('Notifications','నోటిఫికేషన్లు')}">${ic('bell',18)}<i id="nfN" hidden></i></button><button class="icb lgA" id="langB" aria-label="Language">${ic('lang',18)}<span class="hide-s">${t('lang')}</span></button><button class="icb" id="setB" title="${t('settings')}" aria-label="${t('settings')}">${ic('gear',18)}</button><a class="icb" href="#account" aria-label="${t('account')}">${ic('user',18)}</a>`,r);
 }
+
+
+/* ---------- NOTIFICATIONS, POPUPS, PHONE ALERTS ----------
+   Shop alerts are worked out from the shop's own data. Messages and popups are written by the owner on the #admin page and read from Supabase. */
+let notices=LS.get('sd-notes',[]),isAdmin=false,adminOf=null,noteT=0,adm={list:null,ed:null,n:null};
+const nfTxt=(n,k)=>(lang()==='te'&&n[k+'_te'])||n[k]||'';
+const nfLive=n=>n.active&&new Date(n.starts_at)<=Date.now()&&(!n.ends_at||new Date(n.ends_at)>Date.now());
+const nfFor=n=>n.audience==='all'||(n.audience==='visitors'?!me:!!(me&&S&&S.shop)&&(n.audience==='shops'||(n.audience==='pro')===!!isPro()));
+const nfGo=l=>{if(/^#[a-z-]+$/.test(l))go(l.slice(1));else if(/^https:\/\//.test(l))window.open(l,'_blank','noopener')};
+async function noteLoad(force){if(document.hidden&&!force||Date.now()-noteT<(force?3000:60000))return;noteT=Date.now();
+  try{const tk=me?await SB.token():null;const l=await SB.call('/rest/v1/shopdesk_notices?select=id,kind,title,title_te,body,body_te,btn,btn_te,link,audience,active,starts_at,ends_at&active=is.true&order=starts_at.desc&limit=30',{headers:SB.hdr(tk)});if(Array.isArray(l)){notices=l;LS.set('sd-notes',l)}
+    if(tk&&adminOf!==uid()){const w=uid(),a=await SB.call('/rest/v1/rpc/shopdesk_is_admin',{method:'POST',headers:SB.hdr(tk),body:'{}'});adminOf=w;isAdmin=a===true&&uid()===w;if(isAdmin&&['account','admin'].includes(cur())&&!$('#ov').classList.contains('show'))render()}
+  }catch(e){console.warn('notices',e.message)}nfDot();popShow()}
+function feed(){const f=[],add=(id,ic,t,b,go,ts)=>f.push({id,ic,t,b,go,ts});
+  if(me&&S&&S.shop&&!staff()){const U=tp().stock,nm=l=>l.slice(0,3).map(i=>i.name).join(', ')+(l.length>3?' …':''),live=S.items.filter(i=>i.stock>0||!U);
+    const ex=hasExp()?live.filter(i=>i.x.exp):[],dead=ex.filter(i=>daysTo(i.x.exp)<0),soon=ex.filter(i=>{const d=daysTo(i.x.exp);return d>=0&&d<=60}),low=U?S.items.filter(i=>i.stock<=i.min*(i.per||1)):[],due=S.bills.filter(b=>isDue(b)&&!b.ref),k=l=>l.map(i=>i.id).sort().join().slice(0,80)+l.length;
+    if(dead.length)add('dead'+k(dead),'bell',tx(`${dead.length} expired. Do not sell.`,`${dead.length} ఎక్స్‌పైర్ అయ్యాయి. అమ్మకండి.`),nm(dead),'#dash');
+    if(soon.length)add('soon'+k(soon),'bell',tx(`${soon.length} expiring within 60 days`,`${soon.length} 60 రోజుల్లో ఎక్స్‌పైర్ అవుతాయి`),nm(soon),'#dash');
+    if(low.length)add('low'+k(low),'box',tx(`${low.length} low on stock`,`${low.length} స్టాక్ తక్కువగా ఉంది`),nm(low),'#dash');
+    if(due.length)add('due'+due.map(b=>b.no).join().slice(-80)+due.length,'user',tx(`${inr(due.reduce((a,b)=>a+dueOf(b),0))} to collect`,`${inr(due.reduce((a,b)=>a+dueOf(b),0))} రావాలి`),tx(`${due.length} unpaid ${due.length===1?'bill':'bills'}`,`${due.length} బిల్స్ చెల్లించలేదు`),'#bills');
+    const end=S.sub.plan==='pro'?S.sub.next:S.sub.plan==='trial'?S.sub.trialEnd:0,d=end?Math.ceil((end-Date.now())/864e5):0;
+    if(end&&d>0&&d<=5)add('end'+end+d,'spark',S.sub.plan==='pro'?tx(`Pro ends in ${d} ${d===1?'day':'days'}`,`Pro ${d} రోజుల్లో ముగుస్తుంది`):tx(`Your trial ends in ${d} ${d===1?'day':'days'}`,`ట్రయల్ ${d} రోజుల్లో ముగుస్తుంది`),tx('Your bills and items stay safe.','మీ బిల్స్, వస్తువులు భద్రంగా ఉంటాయి.'),'#checkout')}
+  const up=LS.get('pwa_updatedAt',0);if(Date.now()-up<3*864e5)add('upd'+up,'check',tx('ShopDesk was updated','ShopDesk అప్‌డేట్ అయింది'),tx('You are on the newest version.','మీరు కొత్త వెర్షన్‌లో ఉన్నారు.'),'',up);
+  for(const n of notices)if(nfLive(n)&&nfFor(n))add('n'+n.id,n.kind==='update'?'spark':'bell',nfTxt(n,'title'),nfTxt(n,'body'),n.link,new Date(n.starts_at).getTime());
+  return f}
+function nfDot(){const e=$('#nfN');if(!e)return;const seen=LS.get('sd-nread',[]),n=feed().filter(x=>!seen.includes(x.id)).length;e.hidden=!n;e.textContent=n>9?'9+':n}
+async function nfOpen(){const f=feed(),seen=LS.get('sd-nread',[]),st=await pushState();
+  const P={off:[tx('Get alerts on this phone','ఈ ఫోన్‌లో అలర్ట్స్ పొందండి'),tx('Low stock, expiry and important news, even when the app is closed.','యాప్ మూసి ఉన్నా స్టాక్, ఎక్స్‌పైరీ, ముఖ్యమైన వార్తలు వస్తాయి.'),`<button class="btn pri" id="pshOn">${tx('Turn on','ఆన్ చేయండి')}</button>`],
+    on:[tx('Alerts are on for this phone','ఈ ఫోన్‌లో అలర్ట్స్ ఆన్‌లో ఉన్నాయి'),tx('We send one short message in the morning, only when something changed.','ఏదైనా మారితేనే ఉదయం ఒక చిన్న మెసేజ్ వస్తుంది.'),`<button class="btn" id="pshOff">${tx('Turn off','ఆఫ్ చేయండి')}</button>`],
+    ios:[tx('Install the app first','ముందు యాప్ ఇన్‌స్టాల్ చేయండి'),tx('iPhone sends alerts only to apps on the Home Screen.','iPhone హోమ్ స్క్రీన్‌లో ఉన్న యాప్‌లకే అలర్ట్స్ పంపుతుంది.'),`<button class="btn pri" data-close onclick="PWA.install()">${tx('How?','ఎలా?')}</button>`],
+    denied:[tx('Alerts are blocked','అలర్ట్స్ బ్లాక్ అయ్యాయి'),tx('Allow notifications for medibillindia.com in your browser or phone settings, then come back.','బ్రౌజర్ లేదా ఫోన్ సెట్టింగ్స్‌లో medibillindia.com కి నోటిఫికేషన్లు అనుమతించి, మళ్ళీ రండి.'),'']}[st];
+  openM(`<h2>${tx('Notifications','నోటిఫికేషన్లు')}</h2>${P&&!staff()?`<div class="nfp"><div><b>${P[0]}</b><small>${P[1]}</small></div>${P[2]}</div>`:''}${f.length?`<ul class="nfl">${f.map((x,i)=>`<li class="${seen.includes(x.id)?'':'new'}"><button data-nfgo="${i}">${ic(x.ic,20)}<span><b>${esc(x.t)}</b>${x.b?`<small>${esc(x.b)}</small>`:''}${x.ts?`<em>${fmtDt(x.ts)}</em>`:''}</span>${x.go?'<i aria-hidden="true">›</i>':''}</button></li>`).join('')}</ul>`:`<p class="empty big">${ic('bell',34)}<br>${tx('Nothing new. All good.','కొత్తవి ఏమీ లేవు. అంతా బాగుంది.')}</p>`}`);
+  LS.set('sd-nread',uniq([...f.map(x=>x.id),...seen]).slice(0,120));nfDot()}
+/* one popup at a time, once on each device, and never over a bill, a form or a payment */
+function popHTML(n){if(!/^(#[a-z-]+|https:\/\/\S+)$/.test(n.link||''))n={...n,link:''};const l=nfTxt(n,'btn')||tx('Open','తెరవండి');return`<div class="pop">${ic(n.kind==='update'?'spark':'bell',34)}<h2>${esc(nfTxt(n,'title'))}</h2><p class="sub">${esc(nfTxt(n,'body')).replace(/\n/g,'<br>')}</p><div class="acts">${n.link?`<a class="btn pri" data-close href="${esc(n.link)}" ${n.link[0]==='#'?'':'target="_blank" rel="noopener"'}>${esc(l)}</a>`:''}<button class="btn" data-close>${n.link?tx('Not now','ఇప్పుడు వద్దు'):t('close')}</button></div></div>`}
+function popShow(){const a=document.activeElement;if(document.hidden||$('#ov').classList.contains('show')||cart.length||staff()||pv||me&&!pulled||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||!['home','pricing','help','billing','items','money','dash','bills'].includes(cur())||$('#liF'))return;
+  const seen=LS.get('sd-pops',[]),n=notices.find(x=>x.kind==='popup'&&nfLive(x)&&nfFor(x)&&!seen.includes(x.id));if(!n)return;LS.set('sd-pops',[n.id,...seen].slice(0,100));LS.set('sd-nread',uniq(['n'+n.id,...LS.get('sd-nread',[])]).slice(0,120));openM(popHTML(n));nfDot()}
+/* ---------- alerts on the phone (Web Push) ---------- */
+const pushApi=async b=>SB.call('/functions/v1/notify',{method:'POST',headers:SB.hdr(await SB.token()),body:JSON.stringify(b)});
+const swReg=()=>'serviceWorker'in navigator?navigator.serviceWorker.getRegistration():Promise.resolve(null);
+async function pushState(){if(!me)return'none';if(!('PushManager'in window)||!('Notification'in window))return window.PWA&&PWA.isIOS&&!PWA.installed()?'ios':'none';if(Notification.permission==='denied')return'denied';const g=await swReg();if(!g)return'none';return Notification.permission==='granted'&&LS.get('sd-push',{}).u===uid()&&await g.pushManager.getSubscription()?'on':'off'}
+async function pushSend(){const g=await navigator.serviceWorker.ready,{key}=await pushApi({action:'key'}),raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let x=await g.pushManager.getSubscription();
+  if(x&&x.options.applicationServerKey&&btoa(String.fromCharCode(...new Uint8Array(x.options.applicationServerKey)))!==btoa(String.fromCharCode(...raw))){await x.unsubscribe();x=null}
+  x=x||await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});await pushApi({action:'subscribe',sub:x.toJSON(),lang:lang()});LS.set('sd-push',{u:uid(),ts:Date.now()})}
+async function pushOn(b){const old=b.textContent;b.disabled=true;b.textContent=tx('Wait…','ఆగండి…');try{if(await Notification.requestPermission()!=='granted'){toast(tx('Alerts were not allowed','అలర్ట్స్ అనుమతించలేదు'));return nfOpen()}await pushSend();toast(tx('Alerts are on','అలర్ట్స్ ఆన్ అయ్యాయి'));pushApi({action:'test'}).catch(()=>{});nfOpen()}catch(e){console.warn('push',e.message);toast(tx('Could not turn on alerts. Try again.','అలర్ట్స్ ఆన్ అవ్వలేదు. మళ్ళీ ప్రయత్నించండి.'));if(b.isConnected){b.disabled=false;b.textContent=old}}}
+async function pushOff(){const tk=SB.sess&&SB.sess.access_token;if(!LS.get('sd-push',null))return;LS.del('sd-push');try{const g=await swReg(),x=g&&await g.pushManager.getSubscription();if(!x)return;const e=x.endpoint;await x.unsubscribe();if(tk)await SB.call('/functions/v1/notify',{method:'POST',headers:SB.hdr(tk),body:JSON.stringify({action:'unsubscribe',endpoint:e})})}catch(e){console.warn('push off',e.message)}}
+/* phones change their push address now and then: send the present one again once a day, or when the language changes */
+async function pushKeep(now){const l=LS.get('sd-push',null);if(!l||!me||l.u!==uid()||!now&&Date.now()-l.ts<864e5||!('Notification'in window)||Notification.permission!=='granted')return;try{await pushSend()}catch(e){console.warn('push',e.message)}}
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='notice')noteLoad(1)});
+setInterval(()=>noteLoad(),120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)noteLoad()});addEventListener('online',()=>noteLoad(1));setTimeout(()=>noteLoad(1),1500);
+/* ---------- OWNER PAGE: write messages and popups. The database refuses anyone who is not an admin. ---------- */
+const KIND={bell:['Bell message','గంటలో మెసేజ్'],popup:['Popup','పాపప్'],update:['New version news','కొత్త వెర్షన్ వార్త']},AUD={all:['Everyone','అందరికీ'],shops:['All shops (logged in)','అన్ని షాపులు'],free:['Free shops','Free షాపులు'],pro:['Pro shops','Pro షాపులు'],visitors:['Visitors, not logged in','లాగిన్ అవ్వని వాళ్లు']};
+const LINKS=[['','No button','బటన్ వద్దు'],['#checkout','Upgrade to Pro','Pro కి మారండి'],['#billing','New bill','కొత్త బిల్'],['#items','Items','వస్తువులు'],['#dash','Sales','అమ్మకాలు'],['#help','Help','సహాయం'],['url','Another web page…','వేరే వెబ్ పేజీ…']];
+const TPL=[{n:['New version','కొత్త వెర్షన్'],kind:'update',title:'ShopDesk has something new',title_te:'ShopDesk లో కొత్తది వచ్చింది',body:'',body_te:''},{n:['Offer','ఆఫర్'],kind:'popup',title:'Special offer on Pro',title_te:'Pro మీద ప్రత్యేక ఆఫర్',body:'',body_te:'',link:'#checkout',btn:'See Pro',btn_te:'Pro చూడండి'},{n:['Work on the server','సర్వర్ పని'],kind:'popup',title:'ShopDesk will pause for a short time',title_te:'ShopDesk కొంతసేపు ఆగుతుంది',body:'',body_te:''}];
+async function admLoad(){try{adm.list=await SB.call('/rest/v1/shopdesk_notices?select=*&order=id.desc&limit=100',{headers:SB.hdr(await SB.token())})}catch(e){adm.list=[];toast(authErr(e))}if(cur()==='admin')render()}
+async function admCount(){const a=($('#nwF')||{elements:{}}).elements.audience;if(!a)return;try{const j=await pushApi({action:'count',audience:a.value});adm.n=j.count}catch(e){adm.n=null}const x=$('#nwC');if(x)x.textContent=adm.n==null?'':adm.n+' '+tx(adm.n===1?'phone':'phones','ఫోన్లు')}
+function vAdmin(){if(!isAdmin)return`<div class="wrap"><p class="empty">${tx('This page is only for the owner of ShopDesk.','ఈ పేజీ ShopDesk ఓనర్‌కి మాత్రమే.')}</p></div>`;
+  if(!adm.list){adm.list=[];admLoad()}const e=adm.ed||{kind:'bell',title:'',title_te:'',body:'',body_te:'',btn:'',btn_te:'',link:'',audience:'all'},url=e.link&&!LINKS.some(l=>l[0]===e.link),op=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${tx(...l)}</option>`).join('');
+  const stt=n=>!n.active?['Off','ఆఫ్','t-low']:new Date(n.starts_at)>Date.now()?['Waiting','వేచి ఉంది','t-low']:n.ends_at&&new Date(n.ends_at)<=Date.now()?['Ended','ముగిసింది','t-low']:['Live','లైవ్','t-ok'];
+  return`<div class="wrap" style="max-width:860px"><h1>${tx('Messages to users','యూజర్లకి మెసేజ్‌లు')}</h1><p class="sub">${tx('What you write here shows in the app within two minutes. No code needed.','ఇక్కడ రాసింది రెండు నిమిషాల్లో యాప్‌లో కనిపిస్తుంది. కోడ్ అవసరం లేదు.')}</p>
+  <form class="card" id="nwF" autocomplete="off"><h3>${e.id?tx('Edit message','మెసేజ్ మార్చండి'):tx('New message','కొత్త మెసేజ్')}</h3>${e.id?'':`<div class="bt" style="margin:10px 0 14px">${TPL.map((x,i)=>`<button type="button" class="chip" data-adm="tpl" data-i="${i}">${tx(...x.n)}</button>`).join('')}</div>`}
+  <div class="f2"><label>${tx('Show as','ఎలా చూపించాలి')}<select name="kind">${op(KIND,e.kind)}</select></label><label>${tx('For','ఎవరికి')}<select name="audience">${op(AUD,e.audience)}</select></label>
+  <label>${tx('Title in English','టైటిల్ (ఇంగ్లీష్)')}<input name="title" maxlength="80" required value="${esc(e.title)}"></label><label>${tx('Title in Telugu','టైటిల్ (తెలుగు)')}<input name="title_te" maxlength="80" value="${esc(e.title_te)}" placeholder="${t('opt')}"></label>
+  <label>${tx('Message in English','మెసేజ్ (ఇంగ్లీష్)')}<textarea name="body" rows="3" maxlength="400">${esc(e.body)}</textarea></label><label>${tx('Message in Telugu','మెసేజ్ (తెలుగు)')}<textarea name="body_te" rows="3" maxlength="400" placeholder="${t('opt')}">${esc(e.body_te)}</textarea></label>
+  <label>${tx('Button opens','బటన్ ఏది తెరవాలి')}<select name="lk">${LINKS.map(([v,a,b])=>`<option value="${v}" ${v===(url?'url':e.link)?'selected':''}>${tx(a,b)}</option>`).join('')}</select></label><label id="nwU" ${url?'':'hidden'}>${tx('Web address','వెబ్ అడ్రస్')}<input name="url" inputmode="url" placeholder="https://" value="${url?esc(e.link):''}"></label></div>
+  ${moreH('',tx('Button words, end date','బటన్ మాట, ముగింపు తేదీ'),`<div class="f2"><label>${tx('Button in English','బటన్ (ఇంగ్లీష్)')}<input name="btn" maxlength="30" value="${esc(e.btn)}"></label><label>${tx('Button in Telugu','బటన్ (తెలుగు)')}<input name="btn_te" maxlength="30" value="${esc(e.btn_te)}"></label><label>${tx('Show until','ఎప్పటివరకు')}<input name="until" type="date" min="${ymd(new Date())}" value="${e.ends_at?ymd(new Date(new Date(e.ends_at)-1)):''}"></label></div>`)}
+  ${e.pushed_at?'':`<label class="ck"><input type="checkbox" name="push"> <span>${tx('Also send to phones now','ఫోన్లకి కూడా ఇప్పుడే పంపండి')} <b id="nwC"></b></span></label>`}
+  <p class="err" id="nwE" role="alert"></p><div class="acts"><button class="btn pri">${e.id?t('saveBtn'):tx('Publish','పంపండి')}</button><button class="btn" type="button" data-adm="see">${tx('Preview','ఎలా ఉంటుందో చూడండి')}</button>${e.id?`<button class="btn" type="button" data-adm="new">${t('cancel')}</button>`:''}</div></form>
+  <h2 style="margin:28px 0 12px">${tx('Sent before','ముందు పంపినవి')}</h2><div class="card">${adm.list.length?`<ul class="list adl">${adm.list.map(n=>{const[a,b,c]=stt(n);return`<li><span><b>${esc(nfTxt(n,'title'))}</b> <span class="tag ${c}">${tx(a,b)}</span><small>${tx(...KIND[n.kind])} · ${tx(...AUD[n.audience])} · ${fmtDt(n.starts_at)}${n.pushed_at?' · '+n.pushed_to+' '+tx(n.pushed_to===1?'phone':'phones','ఫోన్లు'):''}</small></span><span class="ab"><button class="lnk" data-adm="flip" data-id="${n.id}">${n.active?tx('Turn off','ఆఫ్ చేయండి'):tx('Turn on','ఆన్ చేయండి')}</button><button class="lnk" data-adm="edit" data-id="${n.id}">${t('edit')}</button><button class="lnk" style="color:var(--dn)" data-adm="del" data-id="${n.id}">${t('del')}</button></span></li>`}).join('')}</ul>`:`<p class="empty">${tx('Nothing sent yet.','ఇంకా ఏమీ పంపలేదు.')}</p>`}</div></div>`}
+function admRead(){const v=Object.fromEntries(new FormData($('#nwF'))),g=k=>(v[k]||'').trim();const n={kind:v.kind,audience:v.audience,title:g('title'),title_te:g('title_te'),body:g('body'),body_te:g('body_te'),btn:g('btn'),btn_te:g('btn_te'),link:v.lk==='url'?g('url'):v.lk||'',ends_at:v.until?new Date(v.until+'T23:59:59').toISOString():null};
+  return{n,push:!!v.push,bad:!n.title?tx('Write a title.','టైటిల్ రాయండి.'):v.lk==='url'&&!/^https:\/\/[^\s"'<>]{3,300}$/.test(n.link)?tx('The web address must start with https://','వెబ్ అడ్రస్ https:// తో మొదలవ్వాలి'):''}}
+async function admAct(d,b){const id=+d.id,n=(adm.list||[]).find(x=>x.id===id),hd=async p=>({...SB.hdr(await SB.token()),Prefer:p||'return=minimal'});
+  if(d.adm==='tpl'){adm.ed={btn:'',btn_te:'',link:'',audience:'all',...TPL[+d.i]};render();const x=$('#nwF [name=body]');x&&x.focus();return}
+  if(d.adm==='new'){adm.ed=null;return render()}if(d.adm==='edit'){adm.ed=n;render();scrollTo(0,0);return}
+  if(d.adm==='see'){const{n,bad}=admRead();if(bad)return $('#nwE').textContent=bad;$('#nwE').textContent='';return openM(popHTML(n))}
+  if(d.adm==='del'&&arm!=='n'+id){arm='n'+id;b.textContent=t('delAgain');return}
+  try{if(d.adm==='flip')await SB.call('/rest/v1/shopdesk_notices?id=eq.'+id,{method:'PATCH',headers:await hd(),body:JSON.stringify({active:!n.active})});if(d.adm==='del')await SB.call('/rest/v1/shopdesk_notices?id=eq.'+id,{method:'DELETE',headers:await hd()});arm=null;await admLoad();noteLoad(1)}catch(e){toast(authErr(e))}}
+document.addEventListener('change',e=>{const f=e.target.form;if(!f||f.id!=='nwF')return;if(e.target.name==='lk')$('#nwU').hidden=e.target.value!=='url';if(e.target.name==='push'||e.target.name==='audience')if(f.elements.push&&f.elements.push.checked)admCount();else if($('#nwC'))$('#nwC').textContent=''});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='nwF')return;e.preventDefault();const{n,push,bad}=admRead();$('#nwE').textContent=bad;if(bad)return;
+  authBusy(f,tx('Sending…','పంపుతోంది…'),async()=>{try{const id=adm.ed&&adm.ed.id,tk=await SB.token(),j=await SB.call('/rest/v1/shopdesk_notices'+(id?'?id=eq.'+id:''),{method:id?'PATCH':'POST',headers:{...SB.hdr(tk),Prefer:'return=representation'},body:JSON.stringify(n)});if(!j||!j[0])throw Error('no');
+    let m=id?tx('Saved','సేవ్ అయింది'):tx('Published','పంపాం');if(push){const x=await pushApi({action:'send',id:j[0].id});m+=' · '+x.sent+' '+tx(x.sent===1?'phone':'phones','ఫోన్లు')}adm.ed=null;await admLoad();noteLoad(1);toast(m)}catch(x){const y=$('#nwE');if(y)y.textContent=authErr(x)}})});
 
 /* ---------- HOME (matches MarketVedaPro welcome) ---------- */
 const NOTES=['#a99bff','#4cb9e6','#e85aa3','#d99a66','#f3a03f','#bdb8a6','#e7c350','#a99bff'];
@@ -791,7 +881,7 @@ const QA=[['Getting started','మొదలుపెట్టడం',[
   ['Do I need a computer?','కంప్యూటర్ కావాలా?','No. ShopDesk works in the browser on a phone, tablet or computer. You can also add it to your home screen like an app.','అవసరం లేదు. ఫోన్, ట్యాబ్లెట్, కంప్యూటర్ దేనిలో అయినా బ్రౌజర్‌లో పనిచేస్తుంది. యాప్ లాగా హోమ్ స్క్రీన్‌కి కూడా యాడ్ చేసుకోవచ్చు.'],
   ['How do I add all my items quickly?','నా వస్తువులన్నీ త్వరగా ఎలా యాడ్ చేయాలి?','Open Items and tap “Add many items”. Type them in rows, or bring them in from an Excel or CSV list.','వస్తువులు ఓపెన్ చేసి “ఒకేసారి చాలా వస్తువులు” నొక్కండి. వరుసగా టైప్ చేయండి, లేదా Excel, CSV లిస్ట్ నుంచి తెచ్చుకోండి.'],
   ['Which shops is it for?','ఏ షాపులకి పనికొస్తుంది?','Medical, kirana, clothing, restaurant, mobile, hardware, bakery and general stores. Each one gets its own units and bill fields.','మెడికల్, కిరాణా, బట్టలు, రెస్టారెంట్, మొబైల్, హార్డ్‌వేర్, బేకరీ, జనరల్ స్టోర్స్. ఒక్కోదానికి తగిన యూనిట్లు, బిల్ వివరాలు ఉంటాయి.'],
-  ['How do I change the language?','భాష ఎలా మార్చాలి?','Tap the language button at the top. The whole app switches between English and Telugu.','పైన ఉన్న భాష బటన్ నొక్కండి. యాప్ మొత్తం తెలుగు, ఇంగ్లీష్ మధ్య మారుతుంది.']]],
+  ['How do I change the language?','భాష ఎలా మార్చాలి?','Tap the language button at the top. On a phone, after you log in, it is in Account. The whole app switches between English and Telugu.','పైన ఉన్న భాష బటన్ నొక్కండి. ఫోన్‌లో లాగిన్ అయ్యాక అది అకౌంట్ పేజీలో ఉంటుంది. యాప్ మొత్తం తెలుగు, ఇంగ్లీష్ మధ్య మారుతుంది.']]],
  ['Billing','బిల్లింగ్',[
   ['Which printers work?','ఏ ప్రింటర్లు పనిచేస్తాయి?','Any printer that already prints from your phone or computer. A4 is in Free. 58 mm and 80 mm thermal rolls are in Pro.','మీ ఫోన్ లేదా కంప్యూటర్ నుంచి ఇప్పటికే ప్రింట్ అయ్యే ఏ ప్రింటర్ అయినా. A4 Free లో ఉంది. 58 mm, 80 mm థర్మల్ రోల్స్ Pro లో ఉన్నాయి.'],
   ['Where does the UPI money go?','UPI డబ్బు ఎక్కడికి వెళ్తుంది?','Straight to the UPI ID you save in Settings. ShopDesk never holds it. Check that the money has reached you before you save the bill.','సెట్టింగ్స్‌లో మీరు ఇచ్చిన UPI ID కి నేరుగా వెళ్తుంది. ShopDesk దగ్గర ఉండదు. డబ్బు వచ్చిందో చూసుకుని బిల్ సేవ్ చేయండి.'],
@@ -945,7 +1035,7 @@ function vAccount(){if(!me){afterAuth='account';return vLogin()}const s=S.sub,u=
    ${pro?'':`<p class="sub" style="margin-top:6px">${tx('Unlock your logo on bills, thermal printing, reports and unlimited bills.','బిల్స్ మీద లోగో, థర్మల్ ప్రింటింగ్, రిపోర్ట్స్, ఎన్ని బిల్స్ అయినా.')}</p><a class="btn pri" style="width:100%" href="#checkout">${s.trialUsed?tx('Upgrade to Pro','Pro కి మారండి'):tx(`Try Pro free for ${TRIAL_DAYS} days`,`${TRIAL_DAYS} రోజులు Pro ఉచితం`)}</a>`}${usage}</div>
   <div class="card"><h3>${tx('Payment history','చెల్లింపుల చరిత్ర')}</h3>${(s.hist||[]).length?`<ul class="list">${s.hist.slice().reverse().map(h=>`<li><span>${fmtDt(h.ts)}<small>${esc(h.note)}</small></span><span style="text-align:right;flex:none"><b>${inr0(h.amt)}</b>${h.id?`<button class="lnk" style="display:block;margin-left:auto" data-rcpt="${esc(h.id)}">${tx('Receipt','రసీదు')}</button>`:''}</span></li>`).join('')}</ul>`:`<p class="empty">${tx('No payments yet.','ఇంకా చెల్లింపులు లేవు.')}</p>`}
    <h3 style="margin-top:18px">${t('account')}</h3><div class="sumr"><span>${tx('Name','పేరు')}</span><b>${esc(u.name||'')}</b></div><div class="sumr"><span>${tx('Email','ఈమెయిల్')}</span><b style="overflow-wrap:anywhere;text-align:right">${esc(me)}</b></div>
-   <div class="acts"><a class="btn" href="#billing">${tx('Back to billing','బిల్లింగ్‌కి వెళ్ళండి')}</a><a class="btn" href="#home">${tx('Home page','హోమ్ పేజీ')}</a><a class="btn" href="#help">${tx('Help','సహాయం')}</a>${window.PWA&&!PWA.installed()&&PWA.canInstall()?`<button class="btn" type="button" onclick="PWA.install()">${tx('Install app','యాప్ ఇన్‌స్టాల్')}</button>`:''}<button class="btn dng" id="loB">${t('logout')}</button></div><div class="acts"><button class="lnk" style="color:var(--dn)" id="daB">${t('delAcc')}</button></div></div></div></div>`}
+   <div class="acts"><a class="btn" href="#billing">${tx('Back to billing','బిల్లింగ్‌కి వెళ్ళండి')}</a><a class="btn" href="#home">${tx('Home page','హోమ్ పేజీ')}</a><a class="btn" href="#help">${tx('Help','సహాయం')}</a><button class="btn" id="langB2">${ic('lang',18)} ${lang()==='te'?'English':'తెలుగు'}</button>${isAdmin?`<a class="btn" href="#admin">${ic('bell',18)} ${tx('Messages to users','యూజర్లకి మెసేజ్‌లు')}</a>`:''}${window.PWA&&!PWA.installed()&&PWA.canInstall()?`<button class="btn" type="button" onclick="PWA.install()">${tx('Install app','యాప్ ఇన్‌స్టాల్')}</button>`:''}<button class="btn dng" id="loB">${t('logout')}</button></div><div class="acts"><button class="lnk" style="color:var(--dn)" id="daB">${t('delAcc')}</button></div></div></div></div>`}
 function delAcc(){openM(`<h2>${t('delAcc')}</h2><p class="sub">${t('delAccP')}</p><form id="daF"><label>${t('delType')}<input name="c" autocomplete="off" autocapitalize="characters"></label><div class="acts"><button class="btn dng" type="submit">${t('delAcc')}</button><button class="btn" type="button" data-close>${t('cancel')}</button></div></form>`);
   $('#daF').onsubmit=async e=>{e.preventDefault();if(new FormData(e.target).get('c').trim().toUpperCase()!=='DELETE')return toast(t('delType'));const bt=e.target.querySelector('button');bt.disabled=true;clearTimeout(syncT);const who=uid();
     try{while(syncing)await new Promise(r=>setTimeout(r,100));clearTimeout(syncT);const tk=await SB.token();if(!tk)throw Error('login');await SB.call('/rest/v1/rpc/shopdesk_delete_my_account',{method:'POST',headers:SB.hdr(tk),body:'{}'})}catch(x){bt.disabled=false;return toast(t('delErr'))}
@@ -1392,14 +1482,14 @@ function setForm(look){const sh=S.shop,P=tp(),pro=isPro();let logo=sh.logo||'';c
 /* ---------- SHELL ---------- */
 function openM(h,wide){const m=$('#modal');m.innerHTML=`<button class="mx" type="button" data-close aria-label="${S?t('close'):'Close'}">${ic('x',18)}</button>`+h;m.classList.toggle('wide',!!wide);$('#ov').scrollTop=0;if(!$('#ov').classList.contains('show')&&!(history.state&&history.state.m))try{history.pushState({m:1},'')}catch(e){}$('#ov').classList.add('show');arm=null}
 function closeM(){stopScan();$('#ov').classList.remove('show');arm=null}
-const V={home:vHome,pricing:vPricing,help:vHelp,login:vLogin,signup:vSignup,forgot:vForgot,checkout:vCheckout,'payment-success':vPaid,'payment-failed':vPayFail,account:vAccount,billing:vBill,items:vItems,money:vMoney,dash:vDash,bills:vBills};
+const V={home:vHome,pricing:vPricing,help:vHelp,login:vLogin,signup:vSignup,forgot:vForgot,checkout:vCheckout,'payment-success':vPaid,'payment-failed':vPayFail,account:vAccount,admin:()=>vAdmin(),billing:vBill,items:vItems,money:vMoney,dash:vDash,bills:vBills};
 let lastR=null;
 function render(){let r=cur();
   if(me&&!S)loadS();
   if(staff()&&S.shop&&!STAFF_OK.includes(r)){r='billing';history.replaceState(null,'','#billing')}
   document.body.classList.toggle('staff',staff());
   if(me&&(r==='login'||r==='signup')){r='billing';history.replaceState(null,'','#billing')}
-  if(['billing','items','money','dash','bills'].includes(r)&&!me){afterAuth=r;r='login'}
+  if(['billing','items','money','dash','bills','admin'].includes(r)&&!me){afterAuth=r;r='login'}
   const needShop=['billing','items','money','dash','bills'].includes(r)&&S&&!S.shop;
   if(S){document.documentElement.style.setProperty('--c',S.shop?tp().c:(ob.type?T[ob.type].c:'#a99bff'))}else document.documentElement.style.setProperty('--c','#a99bff');
   document.documentElement.style.setProperty('--bc',me?document.documentElement.style.getPropertyValue('--c'):'#3fd08f');
@@ -1424,7 +1514,12 @@ document.addEventListener('click',e=>{
   if(b.id==='rsB'){b.disabled=true;SB.resend(authEm).then(()=>authInfo(tx('Sent again to ','మళ్ళీ పంపాం: ')+authEm+tx('. Check spam too.','. Spam లో కూడా చూడండి.'),1),x=>authInfo(authErr(x)));return}
   if(d.type){ob.type=d.type;ob.step=2;render();setTimeout(()=>{const n=$('#obF input');n&&n.focus()},0)}
   else if(b.id==='obBack'){ob.step=1;render()}
-  else if(b.id==='langB'){const n=lang()==='te'?'en':'te';LS.set('sd-lang',n);if(S){S.lang=n;if(!blank)save()}render()}
+  else if(b.id==='nfB')nfOpen();
+  else if(b.id==='pshOn')pushOn(b);
+  else if(b.id==='pshOff')pushOff().then(nfOpen);
+  else if('nfgo' in d){const x=feed()[+d.nfgo];closeM();if(x&&x.go)nfGo(x.go)}
+  else if('adm' in d)admAct(d,b);
+  else if(b.id==='langB'||b.id==='langB2'){const n=lang()==='te'?'en':'te';LS.set('sd-lang',n);if(S){S.lang=n;if(!blank)save()}render();pushKeep(1)}
   else if(b.id==='stPin'){if(!proNeed('Staff mode is in Pro','స్టాఫ్ మోడ్ Pro లో ఉంది'))pinSet()}
   else if(b.id==='stOn'){if(proNeed('Staff mode is in Pro','స్టాఫ్ మోడ్ Pro లో ఉంది'))return;LS.set('sd-staff:'+uid(),1);closeM();cart=[];go('billing');render();toast(tx('Staff mode is on','స్టాఫ్ మోడ్ ఆన్ అయింది'))}
   else if(b.id==='stOff')pinAsk();
@@ -1434,7 +1529,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='setB'||b.id==='setB2')setForm(b.id==='setB2');
   else if(b.id==='prB')printBill(curBill);
   else if(b.id==='payB')startPro();
-  else if(b.id==='loB'){clearTimeout(syncT);SB.out=SB.sess;syncUp().finally(()=>SB.signOut());me=null;S=null;pulled=false;blank=false;cart=[];go('home')}
+  else if(b.id==='loB'){clearTimeout(syncT);pushOff();isAdmin=false;SB.out=SB.sess;syncUp().finally(()=>SB.signOut());me=null;S=null;pulled=false;blank=false;cart=[];go('home')}
   else if(d.add)addCart(d.add,0,d.u);
   else if(d.inc){const c=cart.find(x=>x.k===d.inc);if(c)setQty(c.k,c.qty+stepOf(item(c.id),c.u))}
   else if(d.dec){const c=cart.find(x=>x.k===d.dec);if(c)setQty(c.k,c.qty-stepOf(item(c.id),c.u))}
@@ -1754,6 +1849,6 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
 body.authg{--lq1:#c8f3de;--lq2:#1fae78;--lq3:#0b3326;--lq-fill:#d3f6e6;--pwm-accent:#2fbf86;--pwm-accent-ink:#6fe0b0;--lq-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 14' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q22.5 0 45 5 T90 5 V14 H0Z' fill='%233fd08f' fill-opacity='.45'/%3E%3C/svg%3E");--lq-wave-btn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 Q30 0 60 12 T120 12 V24 H0Z' fill='%23d3f6e6'/%3E%3C/svg%3E")}
 </style>
 <style>.mk.mk-app,body.lite .mk.mk-app{background:none!important;border:0!important;box-shadow:0 6px 14px -6px rgba(13,148,136,.55)!important;padding:0}.mk.mk-app img{width:100%;height:100%;display:block;object-fit:cover}</style>
-<script src="pwa.js" data-name="ShopDesk" data-accent="#a99bff"></script>
+<script src="pwa.js" data-name="ShopDesk" data-accent="#3fd08f"></script>
 </body>
 </html>
