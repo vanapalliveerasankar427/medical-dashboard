@@ -528,7 +528,7 @@ function loadS(){S=me?LS.get('sd-data:'+uid(),null):null;if(me&&!pulled)syncDown
 function save(){if(me&&S){S.savedAt=Date.now();LS.set('sd-data:'+uid(),S);clearTimeout(syncT);syncT=setTimeout(syncUp,800)}}
 function addCycle(ts,c){const d=new Date(ts);c==='year'?d.setFullYear(d.getFullYear()+1):d.setMonth(d.getMonth()+1);return d.getTime()}
 /* turn on only when the Razorpay keys are saved in Supabase and medibillindia.com is approved in Razorpay */
-const PAY_ON=false;
+const PAY_ON=true;
 /* the server decides who has paid; the saved copy is only for working offline */
 async function syncPlan(ask){if(!PAY_ON||!me)return null;const who=uid();try{const tk=await SB.token();if(!tk)return null;
   let o=await SB.call('/rest/v1/shopdesk_orders?select=order_id,cycle,amount,status,paid_at,created_at&order=created_at.desc&limit=50',{headers:SB.hdr(tk)}),added=0;
