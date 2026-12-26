@@ -531,26 +531,48 @@ function addCycle(ts,c){const d=new Date(ts);c==='year'?d.setFullYear(d.getFullY
 const PAY_ON=true;
 /* the server decides who has paid; the saved copy is only for working offline */
 async function syncPlan(ask){if(!PAY_ON||!me)return null;const who=uid();try{const tk=await SB.token();if(!tk)return null;
-  let o=await SB.call('/rest/v1/shopdesk_orders?select=order_id,cycle,amount,status,paid_at,created_at&order=created_at.desc&limit=50',{headers:SB.hdr(tk)}),added=0;
+  let o=await SB.call('/rest/v1/shopdesk_orders?select=order_id,payment_id,cycle,amount,status,paid_at,created_at&order=created_at.desc&limit=50',{headers:SB.hdr(tk)}),added=0;
   if(ask||o.some(x=>x.status==='created'&&Date.now()-new Date(x.created_at)<14*864e5)){const j=await SB.call('/functions/v1/pay',{method:'POST',headers:SB.hdr(tk),body:JSON.stringify({action:'sync'})});added=j.added;
-    if(added)o=await SB.call('/rest/v1/shopdesk_orders?select=order_id,cycle,amount,status,paid_at,created_at&order=created_at.desc&limit=50',{headers:SB.hdr(tk)})}
+    if(added)o=await SB.call('/rest/v1/shopdesk_orders?select=order_id,payment_id,cycle,amount,status,paid_at,created_at&order=created_at.desc&limit=50',{headers:SB.hdr(tk)})}
   const p=await SB.call('/rest/v1/shopdesk_plans?select=pro_until',{headers:SB.hdr(tk)});if(!S||uid()!==who||!pulled)return null;
   const until=p[0]?new Date(p[0].pro_until).getTime():0,s=S.sub,was=JSON.stringify(s);
-  s.hist=o.filter(x=>x.status==='paid').reverse().map(x=>({ts:new Date(x.paid_at).getTime(),amt:x.amount/100,note:(x.cycle==='year'?'Pro, 1 year':'Pro, 1 month')+' · '+x.order_id}));
+  s.hist=o.filter(x=>x.status==='paid').reverse().map(x=>({ts:new Date(x.paid_at).getTime(),amt:x.amount/100,id:x.order_id,pid:x.payment_id||'',c:x.cycle,note:(x.cycle==='year'?'Pro, 1 year':'Pro, 1 month')+' · '+x.order_id}));
   if(until>Date.now()){s.plan='pro';s.next=until;s.trialUsed=true}else if(s.plan==='pro')s.plan='free';
   if(JSON.stringify(s)!==was){save();if(!$('#ov').classList.contains('show')&&!cart.length)render();else head()}
   return{added,until}}catch(e){console.warn('plan check failed',e.message);return null}}
 const rzpJs=()=>window.Razorpay?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://checkout.razorpay.com/v1/checkout.js';e.onload=ok;e.onerror=()=>{e.remove();no(Error('load'))};document.head.appendChild(e)});
 async function payPro(btn){const old=btn.textContent;btn.disabled=true;btn.textContent=tx('Opening payment…','పేమెంట్ ఓపెన్ అవుతోంది…');
   try{const tk=await SB.token();if(!tk)throw Error('login');const [o]=await Promise.all([SB.call('/functions/v1/pay',{method:'POST',headers:SB.hdr(tk),body:JSON.stringify({action:'create',cycle:cyc})}),rzpJs()]);
-    const x=new Razorpay({key:o.key,order_id:o.order,amount:o.amount,currency:'INR',name:'ShopDesk',description:cyc==='year'?'Pro for 1 year':'Pro for 1 month',image:'https://medibillindia.com/icons/favicon-64.png',prefill:{email:me,name:meName(),contact:(S.shop&&S.shop.phone)||''},theme:{color:'#0b7a54'},handler:()=>payDone(0)});
-    x.open()}
+    let done=0,why='';const x=new Razorpay({key:o.key,order_id:o.order,amount:o.amount,currency:'INR',name:'ShopDesk',description:cyc==='year'?'Pro for 1 year':'Pro for 1 month',image:'https://medibillindia.com/icons/favicon-64.png',prefill:{email:me,name:meName(),contact:(S.shop&&S.shop.phone)||''},theme:{color:'#0b7a54'},handler:()=>{done=1;payDone(o.order)},modal:{ondismiss:()=>{if(!done)payStop(o.order,why)}}});
+    x.on('payment.failed',e=>{why=(e&&e.error&&e.error.description)||'-'});x.open()}
   catch(e){toast(tx('Could not open the payment. Nothing was charged. Try again.','పేమెంట్ ఓపెన్ అవ్వలేదు. డబ్బు కట్ అవ్వలేదు. మళ్ళీ ప్రయత్నించండి.'))}
   finally{if(btn.isConnected){btn.disabled=false;btn.textContent=old}}}
-async function payDone(n){if(!n)openM(`<h2>${tx('Checking your payment…','మీ పేమెంట్ చూస్తున్నాం…')}</h2><p class="sub">${tx('This takes a few seconds.','కొన్ని సెకన్లు పడుతుంది.')}</p>`);
-  const j=await syncPlan(1);if(j&&j.until>Date.now()&&(j.added||n)){render();return openM(`<div style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;margin:4px auto 12px;display:grid;place-items:center;background:rgba(63,208,143,.14);color:var(--up)">${ic('check',30)}</div><h2>${tx('You are on Pro','మీరు Pro లో ఉన్నారు')}</h2><p class="sub">${tx('Pro is active until','Pro ఎప్పటివరకు:')} ${fmtDt(j.until)}</p><div class="acts"><a class="btn pri" href="#billing" data-close>${tx('Start billing','బిల్లింగ్ మొదలు పెట్టండి')}</a></div></div>`)}
-  if(n<4){await new Promise(r=>setTimeout(r,2500));return payDone(n+1)}
-  openM(`<h2>${tx('Payment is still being confirmed','పేమెంట్ ఇంకా నిర్ధారణ అవుతోంది')}</h2><p class="sub">${tx('If money was taken, Pro turns on by itself within a few minutes. Do not pay again. Still not on? Email support.proapps@gmail.com.','డబ్బు కట్ అయితే కొన్ని నిమిషాల్లో Pro దానంతటదే ఆన్ అవుతుంది. మళ్ళీ చెల్లించకండి. ఇంకా రాకపోతే support.proapps@gmail.com కి ఈమెయిల్ చేయండి.')}</p><div class="acts"><button class="btn" data-close>${t('close')}</button></div>`)}
+/* a payment counts only when the server lists that order as paid; the browser's word is never enough */
+let pv=null;const PS='payment-success',PX='payment-failed',paidOf=id=>((S&&S.sub.hist)||[]).find(h=>h.id===id);
+const payGo=(v,h)=>{pv=v;closeM();go(h)},paySee=(id,v,h)=>{if(!pv||pv.id!==id||![PS,PX].includes(cur()))return;pv=v;if(cur()===h)render();else{history.replaceState(null,'','#'+h);render()}};
+async function payPoll(id,times){let up=false;for(let n=0;n<times;n++){if(n)await new Promise(r=>setTimeout(r,2500));if(await syncPlan(1))up=true;if(paidOf(id))return'ok'}return up?'no':'net'}
+async function payDone(id){payGo({st:'check',id},PS);const a=await payPoll(id,5);paySee(id,{st:a==='ok'?'ok':'late',id},PS)}
+async function payStop(id,why){payGo({st:'check',id},PX);const a=await payPoll(id,2);paySee(id,{st:a==='ok'?'ok':a==='net'?'late':'fail',id,why},a==='no'?PX:PS)}
+const payIc=(k,c)=>`<div style="width:72px;height:72px;border-radius:50%;margin:6px auto 14px;display:grid;place-items:center;background:color-mix(in srgb,${c} 16%,transparent);color:${c}">${k==='check'?ic('check',34):`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${k==='x'?'M6 6l12 12M18 6L6 18':'M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18'}"/></svg>`}</div>`;
+const payPg=h=>`<div class="narrow" style="max-width:560px;padding-top:8px"><div class="card" role="status" style="text-align:center">${h}</div></div>`;
+const planN=h=>h.c==='year'?tx('Pro, 1 year','Pro, 1 సంవత్సరం'):tx('Pro, 1 month','Pro, 1 నెల');
+const fmtDT=ts=>fmtDt(ts)+', '+new Date(ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+const payHelp=()=>`<p class="note" style="margin-top:14px">${tx('Need help?','సహాయం కావాలా?')} <a class="lnk" style="min-height:0;padding:0" href="mailto:support.proapps@gmail.com">support.proapps@gmail.com</a> · <a class="lnk" style="min-height:0;padding:0" href="tel:+917799800495">77998 00495</a></p>`;
+const payRow=(k,v,last)=>`<div class="sumr"${last?' style="border:0"':''}><span>${k}</span><b style="overflow-wrap:anywhere;text-align:right;flex:0 1 auto">${v}</b></div>`;
+function vPayWait(){return payPg(`${payIc('clock','#4fb8e8')}<h1 style="font-size:28px">${tx('Checking your payment…','మీ పేమెంట్ చూస్తున్నాం…')}</h1><p class="sub">${tx('This takes a few seconds. Please do not close this page.','కొన్ని సెకన్లు పడుతుంది. ఈ పేజీ మూసేయకండి.')}</p>`)}
+function vPayLate(){return payPg(`${payIc('clock','#f3a03f')}<h1 style="font-size:28px">${tx('Payment is still being confirmed','పేమెంట్ ఇంకా నిర్ధారణ అవుతోంది')}</h1><p class="sub">${tx('If money was taken, Pro turns on by itself within a few minutes. Do not pay again.','డబ్బు కట్ అయితే కొన్ని నిమిషాల్లో Pro దానంతటదే ఆన్ అవుతుంది. మళ్ళీ చెల్లించకండి.')}</p><div class="acts"><button class="btn pri" id="pyCk">${tx('Check again','మళ్ళీ చూడండి')}</button><a class="btn" href="#billing">${tx('Back to billing','బిల్లింగ్‌కి వెళ్ళండి')}</a></div>${payHelp()}`)}
+function vPaid(){if(!me){afterAuth=PS;return vLogin()}if(!S.shop&&blank&&!pulled)return vWait();
+  if(pv&&pv.st==='check')return vPayWait();if(pv&&pv.st==='late')return vPayLate();
+  const l=S.sub.hist||[],h=pv?paidOf(pv.id):l[l.length-1];
+  if(!h||!h.id)return payPg(`<h1 style="font-size:28px">${tx('No payment found','పేమెంట్ ఏదీ లేదు')}</h1><p class="sub">${tx('This account has no completed payment yet.','ఈ అకౌంట్‌లో పూర్తయిన పేమెంట్ ఇంకా లేదు.')}</p><div class="acts"><a class="btn pri" href="#account">${tx('Account & plan','అకౌంట్ & ప్లాన్')}</a></div>${payHelp()}`);
+  const on=h===l[l.length-1]&&S.sub.plan==='pro';
+  return payPg(`${payIc('check','#3fd08f')}<h1 style="font-size:30px">${tx('Payment successful','పేమెంట్ విజయవంతం')}</h1><p class="sub">${on?tx(`You are on Pro until ${fmtDt(S.sub.next)}.`,`${fmtDt(S.sub.next)} వరకు మీరు Pro లో ఉన్నారు.`):tx('Thank you. This is your receipt.','ధన్యవాదాలు. ఇది మీ రసీదు.')}</p><div style="text-align:left;margin-top:14px">${payRow(tx('Amount paid','చెల్లించిన మొత్తం'),inr0(h.amt))}${payRow(tx('Plan','ప్లాన్'),planN(h))}${payRow(tx('Paid on','చెల్లించిన తేదీ'),fmtDT(h.ts))}${h.pid?payRow(tx('Payment ID','పేమెంట్ ID'),esc(h.pid)):''}${payRow(tx('Order ID','ఆర్డర్ ID'),esc(h.id),1)}</div><div class="acts"><button class="btn pri" id="rcP" data-id="${esc(h.id)}">${ic('print',18)} ${tx('Print or save receipt','రసీదు ప్రింట్ / సేవ్')}</button><a class="btn" href="#billing">${tx('Start billing','బిల్లింగ్ మొదలు పెట్టండి')}</a></div>${payHelp()}`)}
+function vPayFail(){if(!me){afterAuth='checkout';return vLogin()}if(!pv||pv.st==='ok')return vCheckout();if(pv.st==='check')return vPayWait();if(pv.st==='late')return vPayLate();
+  const bad=!!pv.why;
+  return payPg(`${payIc('x','#ff7b72')}<h1 style="font-size:30px">${bad?tx('Payment failed','పేమెంట్ ఫెయిల్ అయింది'):tx('Payment not completed','పేమెంట్ పూర్తి కాలేదు')}</h1><p class="sub">${bad?tx('The payment did not go through, so your plan has not changed.','పేమెంట్ జరగలేదు, కాబట్టి మీ ప్లాన్ మారలేదు.'):tx('The payment window was closed before the payment finished. Your plan has not changed.','పేమెంట్ పూర్తి అయ్యే ముందే విండో మూసేశారు. మీ ప్లాన్ మారలేదు.')}</p>${bad&&pv.why!=='-'?`<p class="note" style="margin-top:8px">${tx('Reason from Razorpay','Razorpay చెప్పిన కారణం')}: ${esc(pv.why)}</p>`:''}<div class="demo" style="margin-top:14px;text-align:left">${tx('If money left your account, do not pay again. Tap “Check again” after a few minutes. Money for a failed payment is normally returned by your bank.','మీ డబ్బు కట్ అయితే మళ్ళీ చెల్లించకండి. కొన్ని నిమిషాల తర్వాత “మళ్ళీ చూడండి” నొక్కండి. ఫెయిల్ అయిన పేమెంట్ డబ్బు సాధారణంగా బ్యాంక్ తిరిగి ఇస్తుంది.')}</div><div class="acts"><a class="btn pri" href="#checkout">${tx('Try again','మళ్ళీ ప్రయత్నించండి')}</a><button class="btn" id="pyCk">${tx('Check again','మళ్ళీ చూడండి')}</button></div>${payHelp()}`)}
+function printRcpt(id){const h=paidOf(id);if(!h)return;const sh=S.shop||{},g=sh.gstin||'',tr=(k,v)=>`<tr><td style="color:#555;width:38%">${k}</td><td style="overflow-wrap:anywhere"><b>${v}</b></td></tr>`;
+  $('#print').innerHTML=`<div class="invoice sz-a4"><h2 style="margin:0;font-size:24px;color:#0b7a54">ShopDesk</h2><div>medibillindia.com</div><h3 style="margin:22px 0 8px;font-size:18px;color:#111">${tx('Payment receipt','పేమెంట్ రసీదు')}</h3><table style="width:100%;border-collapse:collapse">${tr(tx('Amount paid','చెల్లించిన మొత్తం'),inr0(h.amt))}${tr(tx('Plan','ప్లాన్'),'ShopDesk '+planN(h))}${tr(tx('Paid on','చెల్లించిన తేదీ'),fmtDT(h.ts))}${h.pid?tr(tx('Payment ID','పేమెంట్ ID')+' (Razorpay)',esc(h.pid)):''}${tr(tx('Order ID','ఆర్డర్ ID'),esc(h.id))}${sh.name?tr(tx('Shop','షాప్'),esc(sh.name)):''}${g?tr('GSTIN',esc(g)):''}${tr(tx('Account','అకౌంట్'),esc(me))}${tr(tx('Received by','స్వీకరించినవారు'),'Veerasankar Vanapalli (Pro Apps)')}</table><p style="margin-top:18px;color:#444">${tx('This is a payment receipt, not a GST tax invoice. Pro does not renew by itself.','ఇది పేమెంట్ రసీదు మాత్రమే, GST ట్యాక్స్ ఇన్‌వాయిస్ కాదు. Pro దానంతటదే రెన్యూ అవ్వదు.')}<br>support.proapps@gmail.com · +91 77998 00495</p></div>`;
+  $('#pstyle').textContent='@page{size:A4;margin:12mm}';try{window.print()}catch(e){toast(t('framed'))}}
 function tickSub(){const s=S.sub,now=Date.now(),was=JSON.stringify(s);
   /* a trial ends on Free by itself; nothing renews or is charged on its own */
   if(s.hist)s.hist=s.hist.filter(h=>!/demo/i.test(h.note||''));s.autopay=false;
@@ -633,7 +655,7 @@ function gstCSV(){const k=bmon||mKey(Date.now()),g=gstData(k),R=[],row=(...a)=>R
   dlCSV('gst-summary-'+k,R)}
 
 /* ---------- Routing ---------- */
-const PUB=['home','pricing','login','signup','forgot','checkout'],APP=['billing','items','money','dash','bills','account'];
+const PUB=['home','pricing','login','signup','forgot','checkout','payment-success','payment-failed'],APP=['billing','items','money','dash','bills','account'];
 function cur(){const h=location.hash.slice(1);return PUB.includes(h)||APP.includes(h)?h:'home'}
 function go(h){if(location.hash.slice(1)===h)render();else location.hash=h}
 
@@ -801,7 +823,7 @@ function vAccount(){if(!me){afterAuth='account';return vLogin()}const s=S.sub,u=
    ${s.plan==='trial'&&pro?`<div class="sumr"><span>${tx('Trial ends','ట్రయల్ ముగిసేది')}</span><b>${fmtDt(s.trialEnd)}</b></div><div class="sumr"><span>${tx('Then','ఆ తర్వాత')}</span><b>${tx('Moves to Free','Free కి మారుతుంది')}</b></div>`:''}
    ${s.plan==='pro'?`<div class="sumr"><span>${tx('Pro ends','Pro ముగిసేది')}</span><b>${fmtDt(s.next)}</b></div>${PAY_ON?`<a class="btn" style="width:100%;margin-top:12px" href="#checkout">${tx('Add more time','సమయం పెంచండి')}</a>`:''}`:s.plan==='trial'&&pro&&PAY_ON?`<a class="btn pri" style="width:100%;margin-top:12px" href="#checkout">${tx('Keep Pro after the trial','ట్రయల్ తర్వాత కూడా Pro')}</a>`:''}
    ${pro?'':`<p class="sub" style="margin-top:6px">${tx('Unlock your logo on bills, thermal printing, reports and unlimited bills.','బిల్స్ మీద లోగో, థర్మల్ ప్రింటింగ్, రిపోర్ట్స్, ఎన్ని బిల్స్ అయినా.')}</p><a class="btn pri" style="width:100%" href="#checkout">${s.trialUsed?tx('Upgrade to Pro','Pro కి మారండి'):tx(`Try Pro free for ${TRIAL_DAYS} days`,`${TRIAL_DAYS} రోజులు Pro ఉచితం`)}</a>`}${usage}</div>
-  <div class="card"><h3>${tx('Payment history','చెల్లింపుల చరిత్ర')}</h3>${(s.hist||[]).length?`<ul class="list">${s.hist.slice().reverse().map(h=>`<li><span>${fmtDt(h.ts)}<small>${esc(h.note)}</small></span><b>${inr0(h.amt)}</b></li>`).join('')}</ul>`:`<p class="empty">${tx('No payments yet.','ఇంకా చెల్లింపులు లేవు.')}</p>`}
+  <div class="card"><h3>${tx('Payment history','చెల్లింపుల చరిత్ర')}</h3>${(s.hist||[]).length?`<ul class="list">${s.hist.slice().reverse().map(h=>`<li><span>${fmtDt(h.ts)}<small>${esc(h.note)}</small></span><span style="text-align:right;flex:none"><b>${inr0(h.amt)}</b>${h.id?`<button class="lnk" style="display:block;margin-left:auto" data-rcpt="${esc(h.id)}">${tx('Receipt','రసీదు')}</button>`:''}</span></li>`).join('')}</ul>`:`<p class="empty">${tx('No payments yet.','ఇంకా చెల్లింపులు లేవు.')}</p>`}
    <h3 style="margin-top:18px">${t('account')}</h3><div class="sumr"><span>${tx('Name','పేరు')}</span><b>${esc(u.name||'')}</b></div><div class="sumr"><span>${tx('Email','ఈమెయిల్')}</span><b style="overflow-wrap:anywhere;text-align:right">${esc(me)}</b></div>
    <div class="acts"><a class="btn" href="#billing">${tx('Back to billing','బిల్లింగ్‌కి వెళ్ళండి')}</a>${window.PWA&&!PWA.installed()&&PWA.canInstall()?`<button class="btn" type="button" onclick="PWA.install()">${tx('Install app','యాప్ ఇన్‌స్టాల్')}</button>`:''}<button class="btn dng" id="loB">${t('logout')}</button></div><div class="acts"><button class="lnk" style="color:var(--dn)" id="daB">${t('delAcc')}</button></div></div></div></div>`}
 function delAcc(){openM(`<h2>${t('delAcc')}</h2><p class="sub">${t('delAccP')}</p><form id="daF"><label>${t('delType')}<input name="c" autocomplete="off" autocapitalize="characters"></label><div class="acts"><button class="btn dng" type="submit">${t('delAcc')}</button><button class="btn" type="button" data-close>${t('cancel')}</button></div></form>`);
@@ -1251,7 +1273,7 @@ function setForm(){const sh=S.shop,P=tp(),pro=isPro();let logo=sh.logo||'';const
 /* ---------- SHELL ---------- */
 function openM(h,wide){const m=$('#modal');m.innerHTML=`<button class="mx" type="button" data-close aria-label="${S?t('close'):'Close'}">${ic('x',18)}</button>`+h;m.classList.toggle('wide',!!wide);$('#ov').scrollTop=0;if(!$('#ov').classList.contains('show')&&!(history.state&&history.state.m))try{history.pushState({m:1},'')}catch(e){}$('#ov').classList.add('show');arm=null}
 function closeM(){stopScan();$('#ov').classList.remove('show');arm=null}
-const V={home:vHome,pricing:vPricing,login:vLogin,signup:vSignup,forgot:vForgot,checkout:vCheckout,account:vAccount,billing:vBill,items:vItems,money:vMoney,dash:vDash,bills:vBills};
+const V={home:vHome,pricing:vPricing,login:vLogin,signup:vSignup,forgot:vForgot,checkout:vCheckout,'payment-success':vPaid,'payment-failed':vPayFail,account:vAccount,billing:vBill,items:vItems,money:vMoney,dash:vDash,bills:vBills};
 let lastR=null;
 function render(){let r=cur();
   if(me&&!S)loadS();
@@ -1302,6 +1324,9 @@ document.addEventListener('click',e=>{
   else if(d.pay){pay=d.pay;reCart()}
   else if(b.id==='saveB')saveBill();
   else if(b.id==='rzB')payPro(b);
+  else if(b.id==='pyCk'){if(pv)payStop(pv.id,pv.why)}
+  else if(b.id==='rcP')printRcpt(d.id);
+  else if(d.rcpt){pv={st:'ok',id:d.rcpt};go(PS)}
   else if(b.id==='rePull'){pullErr=false;render();syncDown()}
   else if(d.settle)settleBill(curBill,d.settle);
   else if(b.id==='vdB'){if(arm!=='vd'){arm='vd';b.textContent=t('voidAgain');return}voidBill(curBill)}
