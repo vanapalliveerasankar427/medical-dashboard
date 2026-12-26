@@ -349,7 +349,7 @@ body.lite .lead,body.lite .sub,body.lite .note{color:var(--mut)}body.lite .seg,b
 </style>
 <style>
 /* ---------- fit and finish on every screen size ---------- */
-body:has(#ov.show){overflow:hidden}
+html:has(#ov.show){overflow:hidden}
 .btn svg,.icb svg,.lnk svg{flex:none}.lnk{white-space:nowrap;flex:none}
 /* messages sit under the header, so they never cover the QR, the total or the save button */
 #toast{top:calc(74px + env(safe-area-inset-top));bottom:auto!important;height:max-content;width:max-content;max-width:min(92vw,520px);text-align:center;background:#f2eee6;color:#14120d;transform:translate(-50%,-220px);pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.35)}
@@ -380,7 +380,7 @@ body.staff .addnew,body.staff #vdB,body.staff #rtB,body.staff #setB2,body.staff 
 @media screen and (max-width:600px){.pvw .invoice.sz-a4{padding:14px 12px}.pvw .sz-a4 .c-x{display:none}.pvw .sz-a4 .im{grid-template-columns:minmax(0,1fr)}.pvw .sz-a4 .if{flex-wrap:wrap}}
 /* ===== one fixed frame: solid top bar and bottom bar, the same on every page ===== */
 @media(min-width:901px){html{scrollbar-gutter:stable}}
-.top{--ink:#f2eee6;--mut:#a3a7b0;--sf:#14161b;--sf2:#1c1f26;--ln:#23262e;--ln2:#343843;position:sticky;top:0;z-index:20;background:#101216!important;color:var(--ink);border-bottom:1px solid var(--ln)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color-scheme:dark}
+.top{--c:var(--bc,#3fd08f);--up:#3fd08f;--amb:#f3a03f;--ink:#f2eee6;--mut:#a3a7b0;--sf:#14161b;--sf2:#1c1f26;--ln:#23262e;--ln2:#343843;position:sticky;top:0;z-index:20;background:#101216!important;color:var(--ink);border-bottom:1px solid var(--ln)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color-scheme:dark}
 .tb{height:calc(64px + env(safe-area-inset-top));min-height:0;padding:env(safe-area-inset-top) 16px 0}
 .top a,.top button{color:var(--ink)}.top .icb{width:auto;height:42px;background:transparent;border-color:var(--ln2)}.top .icb:hover{background:var(--sf2)}
 .top .icb.on{background:color-mix(in srgb,var(--c) 18%,var(--sf));border-color:color-mix(in srgb,var(--c) 45%,var(--ln2))}
@@ -399,6 +399,23 @@ body.app .wrap,body.app .narrow{padding-top:24px!important}body.app #main h1:fir
 }
 @media(max-width:600px){.top .icb{min-width:40px;height:40px;padding:0}.top .tb{gap:7px}.top .tl .icb{min-width:42px}.top .logo b{max-width:none}.top .logo{flex:1 1 0}.top .logo:has(+.tl){flex:none}.top .tl{gap:4px;margin-left:auto}.top .tl a:not(.btn){padding:8px}.top .tl .btn{padding:8px 11px!important}}
 @media(max-width:345px){.top .tb{padding-left:12px;padding-right:12px}.top .tl .icb{min-width:34px;padding:0!important}.top .tl .btn{padding:8px!important}.top .tl{gap:2px}.top .tl a:not(.btn){padding:8px 5px}.top nav.an a{font-size:9.5px;padding:0}.top nav.an a svg{padding:3px 9px}}
+.top .logo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* phone held sideways: slim bars, so the page keeps the height */
+@media(max-width:900px) and (max-height:500px) and (orientation:landscape){
+ .tb{height:calc(50px + env(safe-area-inset-top))}.top .logo small{display:none}.top .logo .mk,.top .logo .mk img{width:30px;height:30px}.top .icb{height:36px}
+ .top nav.an{height:calc(46px + env(safe-area-inset-bottom))}.top nav.an a,.top nav.an a:hover,.top nav.an a.on{flex-direction:row;gap:4px;font-size:13px}.top nav.an a svg{padding:3px 8px}
+ body.app{padding-bottom:calc(56px + env(safe-area-inset-bottom))}.mbar.show{bottom:calc(52px + env(safe-area-inset-bottom));min-height:46px}#toast{top:calc(58px + env(safe-area-inset-top))}
+ body.app .wrap,body.app .narrow{padding-top:14px!important}
+}
+/* notch at the side */
+@media(orientation:landscape){.tb{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}body.app .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
+@media(max-width:300px){.top nav.an a,.top nav.an a:hover,.top nav.an a.on{font-size:8.5px}}
+/* big monitors */
+@media(min-width:1600px){.tb,body.app .wrap:not([style*=max-width]){max-width:1440px}}
+/* small tablets and phones held sideways: rows as cards, so Edit is never pushed off the screen */
+@media(min-width:601px) and (max-width:760px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}.stack td:empty{display:none}#langB .hide-s{display:none}}
+.seg button{padding-left:6px;padding-right:6px;line-height:1.25;white-space:normal}
+@media(min-width:901px) and (max-width:1599px){#cart .seg button{font-size:14px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -689,7 +706,7 @@ function head(){const r=cur(),inApp=!!(me&&S&&S.shop);
     setBar(`${brand}<div class="tl">${r==='home'?`<button class="lk hide-m" data-scroll="features">Features</button>`:''}<a href="#pricing" class="hide-s">Pricing</a>${me&&S&&APP.includes(r)?'':`<button class="icb" id="langB" aria-label="${lang()==='te'?'English':'తెలుగు'}" style="padding:0 10px">${lang()==='te'?'EN':'తె'}</button>`}${me&&S&&APP.includes(r)?`<button class="icb" id="langB" aria-label="Language">${ic('lang',18)}<span>${t('lang')}</span></button><button class="icb" id="loB">${t('logout')}</button>`:me?`<a class="btn pri" style="min-height:40px;padding:8px 14px" href="#billing">${tx('Open my shop','నా షాప్')}</a>`:`<a href="#login">Log in</a><a class="btn pri" style="min-height:40px;padding:8px 14px" href="#signup">${tx('Start free','మొదలు')}</a>`}</div>`,r);return}
   const sh=S.shop,sf=staff();
   if(sf){setBar(`<span class="logo"><span class="mk">${sh.logo?`<img src="${esc(sh.logo)}" alt="">`:ic(sh.type,18)}</span><span style="min-width:0"><b>${esc(sh.name)}</b><small>${tx('Staff mode','స్టాఫ్ మోడ్')}</small></span></span><nav class="an">${[['billing','receipt'],['bills','list']].map(([k,i])=>`<a href="#${k}">${ic(i,19)}<span>${t(k)}</span></a>`).join('')}</nav><button class="icb" id="langB" aria-label="Language">${ic('lang',18)}<span class="hide-s">${t('lang')}</span></button><button class="icb" id="stOff">${ic('lock',18)}<span>${tx('Owner','ఓనర్')}</span></button>`,r);return}
-  setBar(`<a class="logo" href="#billing"><span class="mk">${sh.logo?`<img src="${esc(sh.logo)}" alt="">`:ic(sh.type,18)}</span><span style="min-width:0"><b>${esc(sh.name)}</b><small>${esc(L(tp()))}</small></span></a>
+  setBar(`<a class="logo" href="#home" title="${tx('Home page','హోమ్ పేజీ')}"><span class="mk">${sh.logo?`<img src="${esc(sh.logo)}" alt="">`:ic(sh.type,18)}</span><span style="min-width:0"><b>${esc(sh.name)}</b><small>${esc(L(tp()))}</small></span></a>
   <nav class="an">${[['billing','receipt'],['items','box'],['money','cart'],['dash','chart'],['bills','list']].map(([k,i])=>`<a href="#${k}">${ic(i,19)}<span>${t(k)}</span></a>`).join('')}</nav>
   ${planChip()}<button class="icb" id="langB" aria-label="Language">${ic('lang',18)}<span class="hide-s">${t('lang')}</span></button><button class="icb" id="setB" aria-label="${t('settings')}">${ic('gear',18)}</button><a class="icb" href="#account" aria-label="${t('account')}">${ic('user',18)}</a>`,r);
 }
@@ -739,7 +756,7 @@ function vHome(){const go=me?'#billing':'#signup';return`<div class="lh">
     <span class="lh-kick"><i></i>Billing + stock for Indian shops</span>
     <h1>Bill in <mark>3 taps.</mark><br>Stock counts <em>itself.</em></h1>
     <p class="lh-lead">Medical shop, kirana, restaurant, clothes or mobile store. Scan or type an item, take Cash, UPI or Card, and print the bill with your own logo. Every sale cuts your stock.</p>
-    <div class="lh-cta"><a class="lh-btn ink" href="${go}">${me?'Open my shop':'Start free'} <span aria-hidden="true">→</span></a><a class="lh-btn line" href="#pricing">Try Pro free for ${TRIAL_DAYS} days</a></div>
+    <div class="lh-cta"><a class="lh-btn ink" href="${go}">${me?'Open my shop':'Start free'} <span aria-hidden="true">→</span></a>${me&&S&&S.sub.trialUsed||isPro()?`<a class="lh-btn line" href="#pricing">Pricing</a>`:`<a class="lh-btn line" href="#pricing">Try Pro free for ${TRIAL_DAYS} days</a>`}</div>
     <ul class="lh-trust"><li>Free plan forever</li><li>8 business types</li><li>తెలుగు & English</li></ul>
    </div>
    <div class="lh-stage" aria-hidden="true">
@@ -844,7 +861,7 @@ function vAccount(){if(!me){afterAuth='account';return vLogin()}const s=S.sub,u=
    ${pro?'':`<p class="sub" style="margin-top:6px">${tx('Unlock your logo on bills, thermal printing, reports and unlimited bills.','బిల్స్ మీద లోగో, థర్మల్ ప్రింటింగ్, రిపోర్ట్స్, ఎన్ని బిల్స్ అయినా.')}</p><a class="btn pri" style="width:100%" href="#checkout">${s.trialUsed?tx('Upgrade to Pro','Pro కి మారండి'):tx(`Try Pro free for ${TRIAL_DAYS} days`,`${TRIAL_DAYS} రోజులు Pro ఉచితం`)}</a>`}${usage}</div>
   <div class="card"><h3>${tx('Payment history','చెల్లింపుల చరిత్ర')}</h3>${(s.hist||[]).length?`<ul class="list">${s.hist.slice().reverse().map(h=>`<li><span>${fmtDt(h.ts)}<small>${esc(h.note)}</small></span><span style="text-align:right;flex:none"><b>${inr0(h.amt)}</b>${h.id?`<button class="lnk" style="display:block;margin-left:auto" data-rcpt="${esc(h.id)}">${tx('Receipt','రసీదు')}</button>`:''}</span></li>`).join('')}</ul>`:`<p class="empty">${tx('No payments yet.','ఇంకా చెల్లింపులు లేవు.')}</p>`}
    <h3 style="margin-top:18px">${t('account')}</h3><div class="sumr"><span>${tx('Name','పేరు')}</span><b>${esc(u.name||'')}</b></div><div class="sumr"><span>${tx('Email','ఈమెయిల్')}</span><b style="overflow-wrap:anywhere;text-align:right">${esc(me)}</b></div>
-   <div class="acts"><a class="btn" href="#billing">${tx('Back to billing','బిల్లింగ్‌కి వెళ్ళండి')}</a>${window.PWA&&!PWA.installed()&&PWA.canInstall()?`<button class="btn" type="button" onclick="PWA.install()">${tx('Install app','యాప్ ఇన్‌స్టాల్')}</button>`:''}<button class="btn dng" id="loB">${t('logout')}</button></div><div class="acts"><button class="lnk" style="color:var(--dn)" id="daB">${t('delAcc')}</button></div></div></div></div>`}
+   <div class="acts"><a class="btn" href="#billing">${tx('Back to billing','బిల్లింగ్‌కి వెళ్ళండి')}</a><a class="btn" href="#home">${tx('Home page','హోమ్ పేజీ')}</a>${window.PWA&&!PWA.installed()&&PWA.canInstall()?`<button class="btn" type="button" onclick="PWA.install()">${tx('Install app','యాప్ ఇన్‌స్టాల్')}</button>`:''}<button class="btn dng" id="loB">${t('logout')}</button></div><div class="acts"><button class="lnk" style="color:var(--dn)" id="daB">${t('delAcc')}</button></div></div></div></div>`}
 function delAcc(){openM(`<h2>${t('delAcc')}</h2><p class="sub">${t('delAccP')}</p><form id="daF"><label>${t('delType')}<input name="c" autocomplete="off" autocapitalize="characters"></label><div class="acts"><button class="btn dng" type="submit">${t('delAcc')}</button><button class="btn" type="button" data-close>${t('cancel')}</button></div></form>`);
   $('#daF').onsubmit=async e=>{e.preventDefault();if(new FormData(e.target).get('c').trim().toUpperCase()!=='DELETE')return toast(t('delType'));const bt=e.target.querySelector('button');bt.disabled=true;clearTimeout(syncT);const who=uid();
     try{while(syncing)await new Promise(r=>setTimeout(r,100));clearTimeout(syncT);const tk=await SB.token();if(!tk)throw Error('login');await SB.call('/rest/v1/rpc/shopdesk_delete_my_account',{method:'POST',headers:SB.hdr(tk),body:'{}'})}catch(x){bt.disabled=false;return toast(t('delErr'))}
@@ -1298,13 +1315,13 @@ function render(){let r=cur();
   if(me&&!S)loadS();
   if(staff()&&S.shop&&!STAFF_OK.includes(r)){r='billing';history.replaceState(null,'','#billing')}
   document.body.classList.toggle('staff',staff());
-  if(me&&S&&S.shop&&r==='home'){r='billing';history.replaceState(null,'','#billing')}
   if(me&&(r==='login'||r==='signup')){r='billing';history.replaceState(null,'','#billing')}
   if(['billing','items','money','dash','bills'].includes(r)&&!me){afterAuth=r;r='login'}
   const needShop=['billing','items','money','dash','bills'].includes(r)&&S&&!S.shop;
   if(S){document.documentElement.style.setProperty('--c',S.shop?tp().c:(ob.type?T[ob.type].c:'#a99bff'))}else document.documentElement.style.setProperty('--c','#a99bff');
+  document.documentElement.style.setProperty('--bc',document.documentElement.style.getPropertyValue('--c'));
   document.documentElement.lang=lang()==='te'?'te':'en';
-  document.body.classList.toggle('lite',(r==='home'||r==='pricing')&&!(me&&S&&S.shop));
+  document.body.classList.toggle('lite',r==='home'||r==='pricing'&&!(me&&S&&S.shop));
   {const au=!me&&['login','signup','forgot'].includes(r);document.body.classList.toggle('authg',au);if(au)document.documentElement.style.setProperty('--c','#3fd08f')}
   document.body.classList.toggle('app',!!(me&&S&&S.shop));
   if(window.liquidLogin)liquidLogin(!needShop&&['login','signup','forgot'].includes(r),$('#main'));
@@ -1400,7 +1417,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.
 let mbT=0;addEventListener('scroll',()=>{if(!mbT)mbT=requestAnimationFrame(()=>{mbT=0;if(cur()==='billing')mbar()})},{passive:true});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
 addEventListener('popstate',()=>{if($('#ov').classList.contains('show')&&!(history.state&&history.state.m))closeM()});
-window.addEventListener('hashchange',()=>{if(/access_token=|error_description=/.test(location.hash))return;closeM();render()});
+window.addEventListener('hashchange',()=>{if(/access_token=|error_description=/.test(location.hash))return;$('#toast').classList.remove('show');closeM();render()});
 /* Return from an email link (confirm sign-up or reset password): Supabase puts the session in the URL hash */
 (async()=>{const h=new URLSearchParams(location.hash.slice(1));
   if(h.get('error_description')){history.replaceState(null,'',location.pathname+'#login');loadS();render();toast(h.get('error_description'));return}
