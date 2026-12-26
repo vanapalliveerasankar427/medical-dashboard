@@ -9,3 +9,6 @@ iPhone users see an install banner with a step-by-step guide (Share, then Add to
 
 ## Reading supplier bills from a photo
 Switched by `SCAN_ON` in `index.html`. It needs `supabase/migrations/20261225_shopdesk_scans.sql`, the `read-bill` function, and a `GEMINI_API_KEY` secret in Supabase (never in this repo). Limits: 30 photos a month per account, 200 a day in total. Use a Gemini project with billing on, so Google does not use the bills to improve its products; then update the photo note in `index.html` and the Gemini line in `privacy.html`, which describe the free tier.
+
+## Pro payments (Razorpay)
+Off until set up (`PAY_ON` in `index.html`). It needs `supabase/migrations/20261226_shopdesk_pay.sql`, the `pay` function, and the secrets `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in Supabase (never in this repo). The Razorpay account is shared with CVBuddyPro and has one live key: if its secret is rotated, choose "In 24 hours" and update both apps.
