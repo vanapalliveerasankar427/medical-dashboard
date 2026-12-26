@@ -446,6 +446,7 @@ button.kpi{text-align:left;color:inherit;width:100%}button.kpi:hover{border-colo
 .lh-tile .pro,.allF .pro{font:800 10px/1 var(--txt);padding:3px 6px;vertical-align:middle;color:#17150f}
 @media(min-width:800px){.lh-bento{grid-template-columns:repeat(3,minmax(0,1fr))}.lh-bento .lh-tile,.lh-bento .lh-tile:nth-last-child(-n+2){grid-column:auto;grid-row:auto}}
 @media(max-width:600px){.hc{grid-template-columns:1fr}.lh-bento{grid-template-columns:1fr;gap:10px}.lh-tile{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 14px;padding:14px 16px;box-shadow:3px 3px 0 var(--ink)}.lh-tile .ic{grid-row:1/3;margin:0}.lh-tile p{margin-top:2px}.lh-sec{margin-top:48px}}
+.err.okm{color:var(--up)}.err .lnk{min-height:36px;padding:0 4px}.btn[disabled]{cursor:wait}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -560,13 +561,15 @@ const SB={sess:LS.get('sd-sb',null),
   keep(j){if(!j||!j.access_token)return null;this.sess={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:j.user};LS.set('sd-sb',this.sess);return this.sess},
   clear(){this.sess=null;LS.del('sd-sb')},
   async token(){const s=this.sess;if(!s)return null;if(s.expires_at-60>Date.now()/1000)return s.access_token;
-    try{const j=await this.call('/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:this.hdr(),body:JSON.stringify({refresh_token:s.refresh_token})});this.keep(j);return this.sess.access_token}
-    catch(e){if(e.status>=400&&e.status<500){this.clear();me=null;S=null;render()}return null}},
+    return this.ref||(this.ref=this.renew(s).finally(()=>{this.ref=null}))},
+  async renew(s){try{const j=await this.call('/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:this.hdr(),body:JSON.stringify({refresh_token:s.refresh_token})});if(this.sess!==s)return null;this.keep(j);return this.sess.access_token}
+    catch(e){if(e.status>=400&&e.status<500&&e.status!==429&&this.sess===s){this.clear();me=null;S=null;authMsg=tx('You were logged out. Please log in again.','మీరు లాగ్ అవుట్ అయ్యారు. మళ్ళీ లాగిన్ అవ్వండి.');render()}return null}},
+  resend(email){return this.call('/auth/v1/resend?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:this.hdr(),body:JSON.stringify({type:'signup',email})})},
   signUp(email,password,name){return this.call('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:this.hdr(),body:JSON.stringify({email,password,data:{name}})})},
   async signIn(email,password){return this.keep(await this.call('/auth/v1/token?grant_type=password',{method:'POST',headers:this.hdr(),body:JSON.stringify({email,password})}))},
   recover(email){return this.call('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:this.hdr(),body:JSON.stringify({email})})},
   async setPassword(password){const tk=await this.token();return this.call('/auth/v1/user',{method:'PUT',headers:this.hdr(tk),body:JSON.stringify({password})})},
-  async signOut(){try{for(const k of Object.keys(localStorage))if(k.startsWith('sd-staff:'))localStorage.removeItem(k)}catch(e){}const tk=this.sess&&this.sess.access_token;this.clear();if(tk)try{await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:this.hdr(tk)})}catch(e){}},
+  async signOut(){try{for(const k of Object.keys(localStorage))if(k.startsWith('sd-staff:'))localStorage.removeItem(k)}catch(e){}const x=this.out||this.sess,tk=x&&x.access_token;this.out=null;if(this.sess===x)this.clear();if(tk)try{await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:this.hdr(tk)})}catch(e){}},
   async pull(){const tk=await this.token();if(!tk)return undefined;const j=await this.call('/rest/v1/shopdesk_data?select=data,updated_at&user_id=eq.'+this.sess.user.id,{headers:this.hdr(tk)});return j&&j[0]?j[0]:null},
   async push(data){const tk=await this.token();if(!tk)return;await this.call('/rest/v1/shopdesk_data?on_conflict=user_id',{method:'POST',headers:{...this.hdr(tk),'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:this.sess.user.id,data})})}};
 const uid=()=>SB.sess&&SB.sess.user&&SB.sess.user.id;
@@ -885,16 +888,32 @@ function reveal(){if(rvObs)rvObs.disconnect();const els=document.querySelectorAl
   rvObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rvObs.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(e=>rvObs.observe(e))}
 
 /* ---------- AUTH ---------- */
-function authShell(title,sub,body){return`<div class="auth"><div style="text-align:center;margin-bottom:14px"><span class="logo" style="display:inline-flex;margin:0"><span class="mk mk-app"><img src="icons/favicon-64.png" alt="" width="34" height="34"></span><b>ShopDesk</b><span class="pro">PRO</span></span></div><div class="card"><h2 style="font-size:24px">${title}</h2><p class="sub">${sub}</p>${body}</div>
+let authEm='',authMsg='';
+const emOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+function authErr(x){const m=String(x&&x.message||''),c=x&&x.code;
+  if(!x||!x.status)return tx('No internet, or the server did not answer. Check your connection and try again.','ఇంటర్నెట్ లేదు, లేదా సర్వర్ స్పందించలేదు. కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి.');
+  if(x.status===429||/rate limit|too many|security purposes/i.test(m))return tx('Too many tries. Wait a few minutes and try again.','ఎక్కువసార్లు ప్రయత్నించారు. కొన్ని నిమిషాలు ఆగి మళ్ళీ ప్రయత్నించండి.');
+  if(c==='email_not_confirmed'||/not confirmed/i.test(m))return tx('Your email is not confirmed yet. Tap the link we sent you, then log in.','మీ ఈమెయిల్ ఇంకా నిర్ధారణ కాలేదు. మేము పంపిన లింక్ నొక్కి, తర్వాత లాగిన్ అవ్వండి.');
+  if(c==='invalid_credentials'||/invalid login/i.test(m))return tx('Email or password is wrong.','ఈమెయిల్ లేదా పాస్‌వర్డ్ తప్పు.');
+  if(c==='user_already_exists'||c==='email_exists'||/already (been )?registered/i.test(m))return tx('An account with this email already exists. Log in instead.','ఈ ఈమెయిల్‌తో అకౌంట్ ఇప్పటికే ఉంది. లాగిన్ అవ్వండి.');
+  if(c==='same_password'||/different from the old/i.test(m))return tx('Choose a password you have not used here before.','పాత పాస్‌వర్డ్ కాకుండా కొత్తది ఇవ్వండి.');
+  if(c==='weak_password'||/weak|password should/i.test(m))return tx('This password is too easy. Use a longer one with letters and numbers.','ఈ పాస్‌వర్డ్ చాలా సులువుగా ఉంది. అక్షరాలు, అంకెలతో పొడవైనది ఇవ్వండి.');
+  if(c==='email_address_invalid'||/email.*invalid/i.test(m))return tx('Please enter a valid email.','సరైన ఈమెయిల్ ఇవ్వండి.');
+  if(x.status>=500)return tx('The server is busy. Try again in a minute.','సర్వర్ బిజీగా ఉంది. ఒక నిమిషం తర్వాత మళ్ళీ ప్రయత్నించండి.');
+  return m||tx('Something went wrong. Try again.','ఏదో సమస్య వచ్చింది. మళ్ళీ ప్రయత్నించండి.')}
+/* one press sends once: the button waits until the answer comes */
+async function authBusy(f,label,fn){const b=f.querySelector('.btn.pri');if(b.disabled)return;const old=b.textContent;b.disabled=true;b.textContent=label;try{await fn()}finally{if(b.isConnected){b.disabled=false;b.textContent=old}}}
+const authInfo=(m,ok,again)=>{const x=$('#aErr');if(!x)return;x.className=ok?'err okm':'err';x.innerHTML=esc(m)+(again?` <button type="button" class="lnk" id="rsB">${tx('Send the link again','లింక్ మళ్ళీ పంపండి')}</button>`:'')};
+function authShell(title,sub,body){return`<div class="auth"><div style="text-align:center;margin-bottom:14px"><span class="logo" style="display:inline-flex;margin:0"><span class="mk mk-app"><img src="icons/favicon-64.png" alt="" width="34" height="34"></span><b>ShopDesk</b><span class="pro">PRO</span></span></div><div class="card"><h2 style="font-size:24px">${title}</h2><p class="sub">${sub}</p>${authMsg?`<div class="demo" role="status" style="margin-bottom:14px">${esc(authMsg)}</div>`:''}${body}</div>
   <p class="note" style="text-align:center;margin-top:14px">Your account and shop data are stored securely online, so you can log in from any device.</p></div>`}
 const pwF=(n,ac,ph)=>`<label>Password<span class="inrow"><input name="${n}" type="password" required minlength="8" autocomplete="${ac}" placeholder="${ph||''}"><button type="button" class="btn" data-pw style="min-height:48px;padding:0 12px">Show</button></span></label>`;
 function vSignup(){return authShell('Create your free account',afterAuth==='checkout'?`Then start your ${TRIAL_DAYS}-day Pro trial.`:'Start billing in minutes. No card needed.',`<form id="suF" novalidate>
-  <label>Your name<input name="name" required autocomplete="name"></label><label>Email<input name="email" type="email" required autocomplete="email" inputmode="email"></label>${pwF('pw','new-password','At least 8 characters')}
-  <p class="err" id="aErr"></p><p class="note" style="margin-bottom:10px">By creating an account you agree to the <a class="lnk" href="terms.html">Terms</a> and <a class="lnk" href="privacy.html">Privacy policy</a>.</p><button class="btn pri big">Create account</button></form><div class="or">already have an account?</div><a class="btn" style="width:100%" href="#login">Log in</a>`)}
+  <label>Your name<input name="name" required autocomplete="name"></label><label>Email<input name="email" type="email" required autocomplete="email" inputmode="email" value="${esc(authEm)}"></label>${pwF('pw','new-password','At least 8 characters')}
+  <p class="err" id="aErr" role="alert"></p><p class="note" style="margin-bottom:10px">By creating an account you agree to the <a class="lnk" href="terms.html">Terms</a> and <a class="lnk" href="privacy.html">Privacy policy</a>.</p><button class="btn pri big">Create account</button></form><div class="or">already have an account?</div><a class="btn" style="width:100%" href="#login">Log in</a>`)}
 function vLogin(){return authShell('Welcome back',goalLogin(),`<form id="liF" novalidate>
-  <label>Email<input name="email" type="email" required autocomplete="email" inputmode="email"></label>${pwF('pw','current-password')}
-  <div style="text-align:right;margin:-6px 0 8px"><a class="lnk" href="#forgot">Forgot password?</a></div><p class="err" id="aErr"></p><button class="btn pri big">Log in</button></form><div class="or">new to ShopDesk?</div><a class="btn" style="width:100%" href="#signup">Create free account</a>`)}
-function vForgot(){return authShell('Reset your password','Enter your account email and we will send a reset link.',`<form id="fgF" novalidate><label>Email<input name="email" type="email" required autocomplete="email"></label><p class="err" id="aErr"></p><button class="btn pri big">Send reset link</button></form><div id="fgOk"></div><div class="or">remembered it?</div><a class="btn" style="width:100%" href="#login">Back to log in</a>`)}
+  <label>Email<input name="email" type="email" required autocomplete="email" inputmode="email" value="${esc(authEm)}"></label>${pwF('pw','current-password')}
+  <div style="text-align:right;margin:-6px 0 8px"><a class="lnk" href="#forgot">Forgot password?</a></div><p class="err" id="aErr" role="alert"></p><button class="btn pri big">Log in</button></form><div class="or">new to ShopDesk?</div><a class="btn" style="width:100%" href="#signup">Create free account</a>`)}
+function vForgot(){return authShell('Reset your password','Enter your account email and we will send a reset link.',`<form id="fgF" novalidate><label>Email<input name="email" type="email" required autocomplete="email" inputmode="email" value="${esc(authEm)}"></label><p class="err" id="aErr" role="alert"></p><button class="btn pri big">Send reset link</button></form><div id="fgOk"></div><div class="or">remembered it?</div><a class="btn" style="width:100%" href="#login">Back to log in</a>`)}
 const goalLogin=()=>({billing:tx('Log in to make a bill.','బిల్ చేయడానికి లాగిన్ అవ్వండి.'),items:tx('Log in to see your items.','మీ వస్తువులు చూడటానికి లాగిన్ అవ్వండి.'),money:tx('Log in to see your purchases.','మీ కొనుగోళ్లు చూడటానికి లాగిన్ అవ్వండి.'),dash:tx('Log in to see your sales.','మీ అమ్మకాలు చూడటానికి లాగిన్ అవ్వండి.'),bills:tx('Log in to see your bills.','మీ బిల్స్ చూడటానికి లాగిన్ అవ్వండి.'),checkout:tx('Log in to pay for Pro.','Pro కి చెల్లించడానికి లాగిన్ అవ్వండి.')}[cur()==='login'?afterAuth:cur()]||'Log in with your email.');
 const nextSave=()=>LS.set('sd-next',{r:afterAuth||'billing',ts:Date.now()}),nextTake=()=>{const n=LS.get('sd-next',null);LS.set('sd-next',null);return n&&Date.now()-n.ts<864e5&&(APP.includes(n.r)||n.r==='checkout')?n.r:'billing'};
 function afterLogin(){me=SB.sess.user.email;users={[me]:{name:meName()}};pulled=false;blank=false;S=null;loadS();const nx=afterAuth||'billing';afterAuth=null;go(nx)}
@@ -1401,7 +1420,8 @@ document.addEventListener('click',e=>{
   if(d.scroll){const el=document.getElementById(d.scroll);el&&el.scrollIntoView({behavior:reduce?'auto':'smooth'});return}
   if(d.cyc){cyc=d.cyc;render();return}
   if(b.hasAttribute('data-trial')){if(!me){afterAuth='checkout';go('signup')}else go('checkout');return}
-  if(b.hasAttribute('data-pw')){const i=b.parentNode.querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide';return}
+  if(b.hasAttribute('data-pw')){const i=b.parentNode.querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?tx('Show','చూపించు'):tx('Hide','దాచు');return}
+  if(b.id==='rsB'){b.disabled=true;SB.resend(authEm).then(()=>authInfo(tx('Sent again to ','మళ్ళీ పంపాం: ')+authEm+tx('. Check spam too.','. Spam లో కూడా చూడండి.'),1),x=>authInfo(authErr(x)));return}
   if(d.type){ob.type=d.type;ob.step=2;render();setTimeout(()=>{const n=$('#obF input');n&&n.focus()},0)}
   else if(b.id==='obBack'){ob.step=1;render()}
   else if(b.id==='langB'){const n=lang()==='te'?'en':'te';LS.set('sd-lang',n);if(S){S.lang=n;if(!blank)save()}render()}
@@ -1414,7 +1434,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='setB'||b.id==='setB2')setForm(b.id==='setB2');
   else if(b.id==='prB')printBill(curBill);
   else if(b.id==='payB')startPro();
-  else if(b.id==='loB'){clearTimeout(syncT);syncUp().finally(()=>SB.signOut());me=null;S=null;pulled=false;blank=false;cart=[];go('home')}
+  else if(b.id==='loB'){clearTimeout(syncT);SB.out=SB.sess;syncUp().finally(()=>SB.signOut());me=null;S=null;pulled=false;blank=false;cart=[];go('home')}
   else if(d.add)addCart(d.add,0,d.u);
   else if(d.inc){const c=cart.find(x=>x.k===d.inc);if(c)setQty(c.k,c.qty+stepOf(item(c.id),c.u))}
   else if(d.dec){const c=cart.find(x=>x.k===d.dec);if(c)setQty(c.k,c.qty-stepOf(item(c.id),c.u))}
@@ -1463,13 +1483,14 @@ document.addEventListener('submit',async e=>{const f=e.target,v=Object.fromEntri
   if(['obF','suF','liF','fgF','exF'].includes(f.id))e.preventDefault();
   if(f.id==='exF'){const a=r2(+v.amt||0);if(!v.what.trim()||!(a>0))return toast(t('expWhat'));const n=new Date(),ts=v.date&&v.date!==ymd(n)?parseD(v.date).getTime():n.getTime();(S.exp=S.exp||[]).push({id:'x'+Date.now().toString(36),ts,what:v.what.trim(),amt:a});pmon=mKey(ts);save();render();return}
   if(f.id==='obF'){newShop(ob.type,v.name.trim(),v.phone,false);ob={step:1};const nx=afterAuth||'billing';afterAuth=null;go(nx)}
-  else if(f.id==='suF'){const em=(v.email||'').trim().toLowerCase();
-    if(!(v.name||'').trim())return err('Please enter your name.');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return err('Please enter a valid email.');if((v.pw||'').length<8)return err('Password must be at least 8 characters.');
-    err('');try{const j=await SB.signUp(em,v.pw,v.name.trim());if(SB.keep(j)){afterLogin()}else if(j&&j.identities&&!j.identities.length){err('An account with this email already exists. Log in instead.')}else{nextSave();$('#aErr').style.color='var(--up,#3fd08f)';err('Check your email ('+em+') and tap the link to confirm your account, then log in.')}}catch(x){err(/already|registered/i.test(x.message)?'An account with this email already exists. Log in instead.':x.message)}}
-  else if(f.id==='liF'){const em=(v.email||'').trim().toLowerCase();err('');
-    try{await SB.signIn(em,v.pw||'');afterLogin()}catch(x){err(/confirm/i.test(x.message)||x.code==='email_not_confirmed'?'Please confirm your email first. Check your inbox for the link.':/invalid/i.test(x.message)?'Email or password is wrong.':x.message)}}
-  else if(f.id==='fgF'){const em=(v.email||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return err('Please enter a valid email.');err('');
-    try{await SB.recover(em);$('#fgOk').innerHTML=`<div class="demo" style="margin-top:12px">If an account exists for ${esc(em)}, a reset link is on its way. Open it on this device.</div>`}catch(x){err(x.message)}}
+  else if(f.id==='suF'||f.id==='liF'||f.id==='fgF'){const em=(v.email||'').trim().toLowerCase(),bad=(m,n)=>{authInfo(m);const x=f.elements[n];if(x)x.focus()};authEm=em;authMsg='';authInfo('');
+    if(f.id==='suF'&&!(v.name||'').trim())return bad(tx('Please enter your name.','మీ పేరు ఇవ్వండి.'),'name');
+    if(!emOk(em))return bad(em?tx('Please enter a valid email.','సరైన ఈమెయిల్ ఇవ్వండి.'):tx('Please enter your email.','మీ ఈమెయిల్ ఇవ్వండి.'),'email');
+    if(f.id==='liF'&&!v.pw)return bad(tx('Please enter your password.','మీ పాస్‌వర్డ్ ఇవ్వండి.'),'pw');
+    if(f.id==='suF'){const w=f.elements.pw.dataset.why;if(w||(v.pw||'').length<8)return bad(!v.pw?tx('Please choose a password.','ఒక పాస్‌వర్డ్ ఇవ్వండి.'):tx('Please choose a stronger password.','ఇంకొంచెం బలమైన పాస్‌వర్డ్ ఇవ్వండి.'),'pw')}
+    if(f.id==='liF')return authBusy(f,tx('Logging in…','లాగిన్ అవుతోంది…'),async()=>{try{await SB.signIn(em,v.pw);authEm='';afterLogin()}catch(x){authInfo(authErr(x),0,x.code==='email_not_confirmed'||/not confirmed/i.test(x.message))}});
+    if(f.id==='suF')return authBusy(f,tx('Creating…','తెరుస్తోంది…'),async()=>{try{const j=await SB.signUp(em,v.pw,v.name.trim());if(SB.keep(j)){authEm='';afterLogin()}else if(j&&j.identities&&!j.identities.length)authInfo(authErr({status:400,code:'user_already_exists'}));else{nextSave();authInfo(tx(`Check your email (${em}) and tap the link to confirm your account. Look in spam too.`,`మీ ఈమెయిల్ (${em}) చూసి, అకౌంట్ నిర్ధారించే లింక్ నొక్కండి. Spam లో కూడా చూడండి.`),1,1)}}catch(x){authInfo(authErr(x))}});
+    return authBusy(f,tx('Sending…','పంపుతోంది…'),async()=>{try{await SB.recover(em);$('#fgOk').innerHTML=`<div class="demo" role="status" style="margin-top:12px">${esc(tx(`If an account exists for ${em}, a reset link is on its way. Open it on this device. Look in spam too.`,`${em} తో అకౌంట్ ఉంటే, పాస్‌వర్డ్ మార్చే లింక్ వస్తుంది. ఈ ఫోన్‌లోనే తెరవండి. Spam లో కూడా చూడండి.`))}</div>`}catch(x){authInfo(authErr(x))}})}
 });
 document.addEventListener('input',e=>{const x=e.target;
   const br=x.closest&&x.closest('[data-row]');if(br){if(br.hasAttribute('data-prow'))return;if(['name','unit','per'].includes(x.dataset.k))bkSync(br,x.dataset.k);return}
@@ -1485,15 +1506,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.
 let mbT=0;addEventListener('scroll',()=>{if(!mbT)mbT=requestAnimationFrame(()=>{mbT=0;if(cur()==='billing')mbar()})},{passive:true});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
 addEventListener('popstate',()=>{if($('#ov').classList.contains('show')&&!(history.state&&history.state.m))closeM()});
-window.addEventListener('hashchange',()=>{if(/access_token=|error_description=/.test(location.hash))return;$('#toast').classList.remove('show');closeM();render()});
+window.addEventListener('hashchange',()=>{authMsg='';if(/access_token=|error_description=/.test(location.hash))return location.reload();$('#toast').classList.remove('show');closeM();render()});
 /* Return from an email link (confirm sign-up or reset password): Supabase puts the session in the URL hash */
 (async()=>{const h=new URLSearchParams(location.hash.slice(1));
-  if(h.get('error_description')){history.replaceState(null,'',location.pathname+'#login');loadS();render();toast(h.get('error_description'));return}
-  if(h.get('access_token')){try{const u=await SB.call('/auth/v1/user',{headers:SB.hdr(h.get('access_token'))});SB.keep({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600,user:u});me=u.email;users={[me]:{name:meName()}}}catch(e){}
+  if(h.get('error_description')){history.replaceState(null,'',location.pathname+'#login');authMsg=/expired|invalid/i.test(h.get('error_description'))?tx('That email link is old or already used. If you confirmed your account, just log in. To change your password, tap “Forgot password?” for a new link.','ఆ ఈమెయిల్ లింక్ పాతది, లేదా ఇప్పటికే వాడారు. అకౌంట్ నిర్ధారించి ఉంటే లాగిన్ అవ్వండి. పాస్‌వర్డ్ మార్చాలంటే “పాస్‌వర్డ్ మర్చిపోయారా?” నొక్కి కొత్త లింక్ తెప్పించుకోండి.'):h.get('error_description');loadS();render();return}
+  if(h.get('access_token')){try{const u=await SB.call('/auth/v1/user',{headers:SB.hdr(h.get('access_token'))});SB.keep({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600,user:u});me=u.email;users={[me]:{name:meName()}}}catch(e){authMsg=authErr(e)}
     {const n=h.get('type')==='recovery'?'billing':nextTake();if(n==='checkout')afterAuth=n;history.replaceState(null,'',location.pathname+'#'+n)}loadS();render();
-    if(h.get('type')==='recovery'&&me){openM(`<h2>Set a new password</h2><form id="npF" novalidate style="margin-top:8px">${pwF('pw','new-password','At least 8 characters')}<p class="err" id="npE"></p><button class="btn pri big">Save new password</button></form>`);
-      $('#npF').addEventListener('submit',async ev=>{ev.preventDefault();ev.stopPropagation();const pw=new FormData(ev.target).get('pw')||'';if(pw.length<8){$('#npE').textContent='Password must be at least 8 characters.';return}
-        try{await SB.setPassword(pw);closeM();toast('Password updated')}catch(x){$('#npE').textContent=x.message}})}
+    if(h.get('type')==='recovery'&&me){openM(`<h2>${tx('Set a new password','కొత్త పాస్‌వర్డ్ పెట్టండి')}</h2><form id="npF" novalidate style="margin-top:8px">${pwF('pw','new-password','At least 8 characters')}<p class="err" id="npE"></p><button class="btn pri big">${tx('Save new password','కొత్త పాస్‌వర్డ్ సేవ్ చేయండి')}</button></form>`);
+      $('#npF').addEventListener('submit',async ev=>{ev.preventDefault();ev.stopPropagation();const pw=new FormData(ev.target).get('pw')||'';{const w=ev.target.elements.pw.dataset.why;if(w||pw.length<8){$('#npE').textContent=w||tx('Use at least 8 characters.','కనీసం 8 అక్షరాలు ఇవ్వండి.');return}}
+        await authBusy(ev.target,tx('Saving…','సేవ్ అవుతోంది…'),async()=>{try{await SB.setPassword(pw);closeM();toast(tx('Password changed','పాస్‌వర్డ్ మారింది'))}catch(x){const e=$('#npE');if(e)e.textContent=authErr(x)}})})}
     return}
   loadS();render()})();
 }
@@ -1642,8 +1663,9 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
     <rect x="19" y="41" width="46" height="9" rx="4.5" fill="#fff" opacity=".28"/>
     <path d="M42 54a5 5 0 0 1 3 9v5h-6v-5a5 5 0 0 1 3-9z" fill="#000" opacity=".38"/>
     <path class="spk" d="M70 14c.4 3.4 2 5 5.4 5.4-3.4.4-5 2-5.4 5.4-.4-3.4-2-5-5.4-5.4 3.4-.4 5-2 5.4-5.4z" fill="#fff"/></svg>`;
+  const tx = (en, te) => document.documentElement.lang === 'te' ? te : en;
   const COMMON = /^(password|passw0rd|12345678|123456789|1234567890|qwerty123|qwertyuiop|iloveyou|11111111|00000000|abcd1234|admin123|welcome1)$/i;
-  const LABELS = ["Too weak","Weak","Okay","Strong","Very strong"], COLORS = ["#ff5a5f","#ff8a4c","#f0b429","#2fbf71","#14a865"];
+  const LABELS = [["Too weak","చాలా బలహీనం"],["Weak","బలహీనం"],["Okay","పర్వాలేదు"],["Strong","బలమైనది"],["Very strong","చాలా బలమైనది"]], COLORS = ["#ff5a5f","#ff8a4c","#f0b429","#2fbf71","#14a865"];
   function rate(p){
     const c = [p.length >= 12, /[a-z]/.test(p) && /[A-Z]/.test(p), /\d/.test(p), /[^A-Za-z0-9]/.test(p)];
     let s = c.filter(Boolean).length;
@@ -1684,12 +1706,11 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
     const eye = document.createElement("button"); eye.type = "button"; eye.className = "pwm-eye"; eye.setAttribute("aria-label","Show password"); eye.innerHTML = I.eyeOff; field.appendChild(eye);
     const setShow = on => { inp.type = on ? "text" : "password"; eye.innerHTML = on ? I.eye : I.eyeOff; eye.setAttribute("aria-label", on ? "Hide password" : "Show password"); };
     eye.onclick = () => { setShow(inp.type === "password"); inp.focus(); };
-    const sug = document.createElement("button"); sug.type = "button"; sug.className = "pwm-sug"; sug.innerHTML = `${I.spark}Suggest strong`;
+    const sug = document.createElement("button"); sug.type = "button"; sug.className = "pwm-sug"; sug.innerHTML = `${I.spark}${tx('Suggest a password','పాస్‌వర్డ్ సూచించండి')}`;
     const anchor = row || field; anchor.parentNode.insertBefore(sug, anchor);
     const meter = document.createElement("div"); meter.className = "pwm-meter"; meter.setAttribute("aria-live","polite");
-    meter.innerHTML = `<div class="pwm-row"><span>Password strength</span><b>—</b></div><div class="pwm-bar"><i></i><i></i><i></i><i></i></div>
-      <div class="pwm-crack">${I.clock}<span>8 is the minimum. 12+ with a mix is strongest.</span></div>
-      <ul class="pwm-list"><li>${"<i>"+I.tick+"</i>"}12+ characters</li><li><i>${I.tick}</i>Upper & lowercase</li><li><i>${I.tick}</i>A number</li><li><i>${I.tick}</i>A symbol</li></ul><div class="pwm-note"></div>`;
+    meter.innerHTML = `<div class="pwm-row"><span>${tx('Password strength','పాస్‌వర్డ్ బలం')}</span><b>—</b></div><div class="pwm-bar"><i></i><i></i><i></i><i></i></div>
+      <ul class="pwm-list"><li>${"<i>"+I.tick+"</i>"}${tx('12+ characters','12+ అక్షరాలు')}</li><li><i>${I.tick}</i>${tx('Capital and small letters','పెద్ద, చిన్న అక్షరాలు')}</li><li><i>${I.tick}</i>${tx('A number','ఒక అంకె')}</li><li><i>${I.tick}</i>${tx('A symbol (@ # !)','ఒక గుర్తు (@ # !)')}</li></ul><div class="pwm-note"></div>`;
     anchor.after(meter);
     // 3D lock at the top of a sign-up / reset card
     let lock = null;
@@ -1697,19 +1718,16 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
     if (card && form && form.querySelector && (form.querySelector('input[type=email]') || form.id === "resetForm")){
       lock = document.createElement("div"); lock.className = "pwm-lock"; lock.innerHTML = LOCK; card.prepend(lock);
     }
-    const gate = form && form.querySelector && form.querySelector('button:not([type=button])');
-    if (gate) gate.setAttribute("data-pwm-gate","");
-    const lis = meter.querySelectorAll(".pwm-list li"), segs = meter.querySelectorAll(".pwm-bar i"), lab = meter.querySelector(".pwm-row b"), crack = meter.querySelector(".pwm-crack span"), note = meter.querySelector(".pwm-note");
+    const lis = meter.querySelectorAll(".pwm-list li"), segs = meter.querySelectorAll(".pwm-bar i"), lab = meter.querySelector(".pwm-row b"), note = meter.querySelector(".pwm-note");
     let wasClosed = false;
     function update(){
       const p = inp.value, {c, s, bits} = rate(p), col = p ? COLORS[s] : "var(--pwm-accent)";
       field.style.setProperty("--pc", col); meter.style.setProperty("--pc", col);
       lis.forEach((li, i) => li.classList.toggle("ok", c[i]));
       segs.forEach((g, i) => g.classList.toggle("on", !!p && i < Math.max(1, s)));
-      lab.textContent = p ? LABELS[s] : "—"; lab.style.color = p ? col : "";
-      crack.innerHTML = p ? `Time to crack · <b>${crackTime(bits)}</b>` : "8 is the minimum. 12+ with a mix is strongest.";
-      note.textContent = !p ? "" : p.length < 8 ? `${8 - p.length} more character${8 - p.length === 1 ? "" : "s"} needed` : s < 2 ? "Add a number, a symbol or a capital letter" : "";
-      if (gate) gate.disabled = s < 2;
+      lab.textContent = p ? tx(...LABELS[s]) : "—"; lab.style.color = p ? col : "";
+      const why = !p || p.length < 8 ? tx('Use at least 8 characters.','కనీసం 8 అక్షరాలు ఇవ్వండి.') : s < 1 ? tx('Too common. Choose another one.','ఇది అందరూ వాడేది. వేరేది ఇవ్వండి.') : s < 2 ? tx('Any 2 of these 4 are needed.','ఈ 4 లో ఏవైనా 2 ఉండాలి.') : '';
+      note.textContent = p ? why : ''; inp.dataset.why = why;
       if (lock){ if (p) lock.dataset.s = s; else delete lock.dataset.s; const closed = !!p && s >= 3; lock.classList.toggle("closed", closed); if (closed && !wasClosed && navigator.vibrate) try { navigator.vibrate(12); } catch(e){} wasClosed = closed; }
     }
     inp.addEventListener("input", update);
@@ -1717,7 +1735,7 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
       const v = suggest(); inp.value = v; setShow(true);
       const twin = form && form.querySelector && [...form.querySelectorAll('input[autocomplete="new-password"]')].find(x => x !== inp); if (twin) twin.value = v;
       inp.dispatchEvent(new Event("input", {bubbles:true})); inp.focus();
-      try { await navigator.clipboard.writeText(v); note.textContent = "Strong password filled in and copied. Save it somewhere safe."; } catch(e){ note.textContent = "Strong password filled in. Save it somewhere safe."; }
+      try { await navigator.clipboard.writeText(v); note.textContent = tx('Filled in and copied. Save it somewhere safe.','పెట్టి, కాపీ చేశాం. భద్రంగా దాచుకోండి.'); } catch(e){ note.textContent = tx('Filled in. Save it somewhere safe.','పెట్టాం. భద్రంగా దాచుకోండి.'); }
     };
     update();
   }
