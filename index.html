@@ -451,6 +451,14 @@ button.kpi{text-align:left;color:inherit;width:100%}button.kpi:hover{border-colo
 /* bell, messages, popups */
 #nfB{position:relative}#nfN{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ff5a5f;color:#fff;font:700 11px/19px var(--txt);text-align:center}
 @media(max-width:600px){.top .lgA{display:none}}
+@media(max-width:900px){.top nav.an:not(.pubn) a{flex:1 1 auto;padding:0 2px}.top nav.an:not(.pubn) a svg{padding-inline:min(13px,2.6vw)}html[lang=te] .top nav.an:not(.pubn) a{font-size:min(11px,2.75vw);letter-spacing:-.01em}}.top .tl .icb:has(span),.top .tl #loB{padding:0 10px;width:auto}
+.bzS{padding-top:26px;scroll-margin-top:70px}#biz{scroll-margin-top:70px}.bzS h1{margin-bottom:14px}.bz h2{margin:0}.bz .sub{margin:4px 0 0}.bz .step{margin:20px 0 10px}
+.bzT{display:flex;gap:16px;align-items:center}.bzT>div{min-width:0;overflow-wrap:anywhere}.bzI{display:grid;place-items:center;flex:none;border-radius:14px;background:var(--k);color:#14120d;overflow:hidden}.bzT .bzI{width:64px;height:64px;border-radius:18px}.bzI img{width:100%;height:100%;object-fit:contain;background:#fff}
+.bzN{margin:14px 0 0;padding-left:20px;color:var(--mut)}.bzN li{margin-top:4px}.bzC{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--ln);color:var(--mut)}
+.bzG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.bzG button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border:1.5px solid var(--ln2);border-radius:16px;background:var(--fld);color:var(--ink);text-align:center}.bzG .bzI{width:44px;height:44px}.bzG b{font-size:14px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+.bzG button.on,body.lite .bz .seg button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:color-mix(in srgb,var(--mint) 14%,var(--sf))}
+.bzL{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}.bzL>*{display:flex;gap:12px;align-items:center;min-height:68px;padding:12px 14px;border:1.5px solid var(--ln2);border-radius:16px;background:var(--sf);color:var(--ink);text-decoration:none;text-align:left}.bzL>:hover{border-color:var(--ink)}.bzL span{min-width:0}.bzL .bzI{width:40px;height:40px}.bzL b,.bzL small{display:block;overflow-wrap:anywhere}.bzL b{font-weight:600}.bzL small{color:var(--mut)}.bzL svg{flex:none}
+@media(max-width:900px){.bzL{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.bzG{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bzG button{flex-direction:row;text-align:left;padding:10px}.bzG .bzI{width:38px;height:38px}}@media(max-width:420px){.bzL{gap:8px}.bzL>*{padding:10px;gap:9px}}
 .nfp{display:flex;align-items:center;gap:14px;border:1px solid var(--ln2);background:var(--sf2);border-radius:16px;padding:14px 16px;margin:14px 0 6px}.nfp>div{flex:1;min-width:0}.nfp b{display:block}.nfp small{color:var(--mut);font-size:13px;line-height:1.45;display:block;margin-top:2px}.nfp .btn{flex:none;min-height:42px;padding:8px 14px;font-size:14px}
 .nfl{list-style:none;margin-top:8px}.nfl li+li{border-top:1px solid var(--ln)}.nfl button{width:100%;display:flex;gap:14px;align-items:flex-start;text-align:left;background:none;border:0;color:var(--ink);padding:14px 4px;min-height:60px}.nfl svg{flex:none;color:var(--mut);margin-top:2px}.nfl .new svg{color:var(--c)}.nfl span{flex:1;min-width:0}.nfl b{font-weight:500;display:block;overflow-wrap:anywhere}.nfl .new b{font-weight:700}.nfl small{display:block;color:var(--mut);font-size:13.5px;overflow-wrap:anywhere}.nfl em{font-style:normal;color:var(--mut);font-size:12px}.nfl i{font-style:normal;color:var(--mut);font-size:20px}
 .pop{text-align:center;padding:10px 4px 0}.pop>svg{color:var(--c);margin:0 auto 10px;display:block}.pop h2{overflow-wrap:anywhere}.pop .sub{overflow-wrap:anywhere}
@@ -581,21 +589,94 @@ const SB={sess:LS.get('sd-sb',null),
   async setPassword(password){const tk=await this.token();return this.call('/auth/v1/user',{method:'PUT',headers:this.hdr(tk),body:JSON.stringify({password})})},
   async signOut(){try{for(const k of Object.keys(localStorage))if(k.startsWith('sd-staff:'))localStorage.removeItem(k)}catch(e){}const x=this.out||this.sess,tk=x&&x.access_token;this.out=null;if(this.sess===x)this.clear();if(tk)try{await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:this.hdr(tk)})}catch(e){}},
   async pull(){const tk=await this.token();if(!tk)return undefined;const j=await this.call('/rest/v1/shopdesk_data?select=data,updated_at&user_id=eq.'+this.sess.user.id,{headers:this.hdr(tk)});return j&&j[0]?j[0]:null},
-  async push(data){const tk=await this.token();if(!tk)return;await this.call('/rest/v1/shopdesk_data?on_conflict=user_id',{method:'POST',headers:{...this.hdr(tk),'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:this.sess.user.id,data})})}};
+  async ver(){const tk=await this.token();if(!tk)return undefined;const j=await this.call('/rest/v1/shopdesk_data?select=updated_at&user_id=eq.'+this.sess.user.id,{headers:this.hdr(tk)});return j&&j[0]?j[0].updated_at:null},
+  /* saves only if nobody else saved since version v; null means another phone was first */
+  async put(txt,v){const tk=await this.token();if(!tk)return undefined;const id=this.sess.user.id,h={...this.hdr(tk),'Prefer':'return=representation'};
+    try{const j=v?await this.call('/rest/v1/shopdesk_data?select=updated_at&user_id=eq.'+id+'&updated_at=eq.'+encodeURIComponent(v),{method:'PATCH',headers:h,body:'{"data":'+txt+'}'}):await this.call('/rest/v1/shopdesk_data?select=updated_at',{method:'POST',headers:h,body:'{"user_id":"'+id+'","data":'+txt+'}'});return j&&j[0]?j[0].updated_at:null}
+    catch(e){if(e.status===409)return null;throw e}}};
 const uid=()=>SB.sess&&SB.sess.user&&SB.sess.user.id;
-let syncT=null,syncing=false,syncAgain=false,pulled=false,blank=false,pullErr=false;
+let syncT=null,syncing=false,pulled=false,blank=false,pullErr=false;
+/* ---------- ONE LOGIN ON MANY PHONES ----------
+   Each phone remembers a short fingerprint of what it last shared with the online copy (sd-base).
+   Before saving it checks that nobody saved in between. If someone did, both sides are joined: every bill from
+   both phones stays, stock drops by what each phone sold, and an edit wins only over a side that did not edit. */
+const canon=v=>Array.isArray(v)?'['+v.map(x=>canon(x===undefined?null:x)).join()+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join()+'}':JSON.stringify(v===undefined?null:v);
+const fp=v=>{const c=canon(v);let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<c.length;i++){const x=c.charCodeAt(i);a=Math.imul(a^x,2654435761);b=Math.imul(b^x,1597334677)}return(a>>>0).toString(36)+(b>>>0).toString(36)};
+const LK={bills:b=>b.no+'|'+b.ts,items:i=>i.id,purch:p=>p.id,exp:x=>x.id,wo:w=>w.id};
+const blocks=d=>[...(d.shop?[d]:[]),...(d.others||[]).filter(o=>o&&o.shop)];
+const setIds=d=>{const seen={};for(const b of blocks(d)){if(!b.shop.id)b.shop.id='s'+fp([b.shop.type,b.shop.name]);while(seen[b.shop.id])b.shop.id+='x';seen[b.shop.id]=1}};
+const noSt=i=>{const{stock,...r}=i;return r};
+const digest=d=>{const o={};for(const b of blocks(d)){const m=o[b.shop.id]={h:fp(b.shop)};for(const k in LK){m[k]={};for(const x of b[k]||[])m[k][LK[k](x)]=k==='items'?[fp(noSt(x)),+x.stock||0]:fp(x)}}return{sh:o,pin:fp(d.pin||'')}};
+const put=(l,r)=>{for(const k of Object.keys(l))if(!(k in r))delete l[k];return Object.assign(l,r)};
+/* l and r are the same record here and online, was = its fingerprint at the last sync, lw = this side is the newer one */
+function joinRec(k,l,r,was,lw){const it=k==='items',fl=fp(it?noSt(l):l),fr=fp(it?noSt(r):r),w=it?was&&was[0]:was;
+  const st=it?(was?Math.max(0,Math.round(((+l.stock||0)+(+r.stock||0)-was[1])*100)/100):lw?l.stock:r.stock):0;
+  if(fl!==fr){if(w===undefined?!lw:fl===w)put(l,r);else if(w===undefined||fr!==w){const v=l.void||r.void,p=l.paid||r.paid;Object.assign(l,{...r,...l});if(v)l.void=v;if(p)l.paid=p}}
+  if(it)l.stock=st;return l}
+function joinList(k,L,Rm,was,lw){const key=LK[k],R=new Map((Rm||[]).map(x=>[key(x),x])),out=[];
+  for(const l of L||[]){const id=key(l),r=R.get(id);R.delete(id);
+    if(r)out.push(joinRec(k,l,r,was&&was[id],lw));
+    else if(k==='bills'||(was?!(id in was)||(k==='items'?was[id][0]!==fp(noSt(l)):was[id]!==fp(l)):k!=='items'||lw))out.push(l)}
+  for(const[id,r]of R)if(k==='bills'||(was?!(id in was)||(k==='items'?was[id][0]!==fp(noSt(r)):was[id]!==fp(r)):k!=='items'||!lw))out.push(r);
+  return k==='bills'||k==='purch'||k==='exp'||k==='wo'?out.sort((a,b)=>a.ts-b.ts):out}
+function joinAll(D,R,B,lw){setIds(R);{const a=blocks(D),b=blocks(R);if(a.length===1&&b.length===1&&!a[0].shop.id)a[0].shop.id=b[0].shop.id}setIds(D);
+  /* two phones that took the same bill letter while offline: this one moves to a new letter, with its unsent bills */
+  const RD=R.devs||{},my=D.devs&&D.devs[DEV];if(my!==undefined&&RD[DEV]===undefined&&Object.values(RD).includes(my)){const all={...D.devs,...RD};delete all[DEV];const nl=freeLet(Object.values(all));D.devs={...all,[DEV]:nl};
+    for(const b of blocks(D)){const rb=blocks(R).find(x=>x.shop.id===b.shop.id),has=new Set(((rb&&rb.bills)||[]).map(LK.bills)),re=new RegExp('^(INV|CN)-'+my+'(\\d+)$');
+      for(const x of b.bills){if(has.has(LK.bills(x))||!re.test(x.no))continue;const old=x.no;x.no=old.replace(re,'$1-'+nl+'$2');for(const y of b.bills)if(y.ref===old&&!has.has(LK.bills(y)))y.ref=x.no;if(x.no.startsWith('INV'))(b.nx=b.nx||{})[nl]=Math.max(b.nx[nl]||1001,+x.no.replace(/\D/g,'')+1)}}}
+  else D.devs={...D.devs,...RD};
+  const mine=new Map(blocks(D).map(b=>[b.shop.id,b]));
+  for(const r of blocks(R)){const l=mine.get(r.shop.id),b=B&&B.sh[r.shop.id];
+    if(!l){const o=Object.fromEntries(SK.map(k=>[k,r[k]]));if(!D.shop&&!(D.others||[]).length)Object.assign(D,o);else(D.others=D.others||[]).push(o);continue}
+    const fl=fp(l.shop),fr=fp(r.shop);if(fl!==fr){if(b?fl===b.h:!lw)put(l.shop,r.shop);else if(!b||fr!==b.h)l.shop={...r.shop,...l.shop}}
+    for(const k in LK)l[k]=joinList(k,l[k],r[k],b&&b[k],lw);
+    l.next=Math.max(l.next||1001,r.next||1001);const nx={...l.nx};for(const k in r.nx||{})nx[k]=Math.max(nx[k]||0,r.nx[k]);if(Object.keys(nx).length)l.nx=nx}
+  if(B?fp(D.pin||'')===B.pin:!lw){if(R.pin)D.pin=R.pin;else delete D.pin}
+  if(R.log)D.log=R.log;const a=D.sub||{plan:'free'},c=R.sub||{plan:'free'};D.sub=c.trialUsed&&!a.trialUsed?c:a}
+/* every phone that makes bills gets its own bill letter, so two phones never print the same number: INV-1001, INV-B1001, INV-C1001 */
+const DEV=LS.get('sd-dev',null)||(()=>{const d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);LS.set('sd-dev',d);return d})();
+const freeLet=u=>{for(let n=0;;n++){let l='',k=n;while(k>0){l=String.fromCharCode(65+k%26)+l;k=Math.floor(k/26)}if(!u.includes(l))return l}};
+const myLet=()=>{const d=S.devs=S.devs||{};if(d[DEV]===undefined)d[DEV]=freeLet(Object.values(d));return d[DEV]};
+const billNo=take=>{const l=take?myLet():((S.devs||{})[DEV]??freeLet(Object.values(S.devs||{})));if(!l)return'INV-'+(take?S.next++:S.next);const n=(S.nx||{})[l]||1001;if(take)(S.nx=S.nx||{})[l]=n+1;return'INV-'+l+n};
+/* what this tab last shared; kept in memory too, because the phone's storage can be full */
+const MEM={},keepJ=(k,v)=>{MEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){LS.del(k)}},getJ=k=>k in MEM?MEM[k]:LS.get(k,null);
+let syP=null,syMore=0;
 /* Never upload before the online copy has been read once: a new phone starts empty and would wipe the shop. */
-async function syncUp(){if(!uid()||!S)return;if(!pulled)return syncDown();if(syncing){syncAgain=true;return}syncing=true;try{await SB.push(S)}catch(e){console.warn('sync failed',e.message)}finally{syncing=false;if(syncAgain){syncAgain=false;syncUp()}}}
-let pulling=null;
-function syncDown(){return pulling||(pulling=pullNow().finally(()=>{pulling=null}))}
-async function pullNow(){const who=uid();if(!who)return;try{const row=await SB.pull();if(!me||uid()!==who||row===undefined)return;pulled=true;pullErr=false;
-  const remote=row&&row.data&&row.data.shop!==undefined?row.data:null;
-  if(remote&&(!S||blank&&remote.shop||!S.savedAt||(remote.savedAt||0)>S.savedAt)){blank=false;S=remote;S.sub=S.sub||{plan:'free'};if(S.shop)S.items.forEach(norm);LS.set('sd-data:'+who,S);tickSub();render()}
-  else{const was=blank;blank=false;if(S&&S.savedAt&&(!remote||S.savedAt>(remote.savedAt||0)))await syncUp();if(was)render()}
-  syncPlan().finally(()=>noteLoad(1));pushKeep();
-  }catch(e){console.warn('load failed',e.message);if(!pulled){pullErr=true;if(blank)render()}}}
+const syncUp=()=>syncRun(0),syncDown=()=>syncRun(1);
+function syncRun(full){if(!uid()||!S)return Promise.resolve();if(syP){syMore=Math.max(syMore,full+1);return syP}
+  syncing=true;return syP=syncDo(full).finally(()=>{syP=null;syncing=false;if(syMore){const f=syMore-1;syMore=0;return syncRun(f)}})}
+async function syncDo(full){const who=uid(),D=S,key='sd-base:'+who,pk='sd-pend:'+who,empty=()=>!D.savedAt||S===D&&blank&&!D.shop;let first=!pulled,look=full||first,chg=false,was=blank;
+  try{for(let n=0;n<8;n++){let B=empty()?null:getJ(key);
+    /* the last save got no answer: find out if it arrived, or the same sale could be counted twice */
+    const P=empty()?null:getJ(pk);if(P)look=look||1;
+    if(look||!B){let row,v=B&&!n?await SB.ver():0;if(v===undefined||uid()!==who)return;
+      if(!B||n||v!==B.v){row=await SB.pull();if(row===undefined||uid()!==who)return;
+        const R=row&&row.data&&row.data.shop!==undefined?row.data:null,dg=R&&(setIds(R),digest(R)),rs=R&&R.savedAt||0,rv=row?row.updated_at:null;
+        if(P&&R&&(R.log||[]).includes(P.pid))B={v:0,s:P.s,sh:P.sh,pin:P.pin};
+        if(R){if(empty()){const lg=D.savedAt?D.lang:null;put(D,R);if(lg)D.lang=lg;D.sub=D.sub||{plan:'free'}}
+            else{const dirty=B?D.savedAt!==B.s:D.savedAt!==rs;joinAll(D,R,B,D.savedAt>rs);D.savedAt=dirty?Math.max(Date.now(),D.savedAt+1):rs}
+            if(D.shop)for(const i of D.items)if(i.per==null){const pk=T[D.shop.type].stock?packOf(i.name,i.unit):{sub:'',per:1};i.sub=pk.sub;i.per=pk.per;i.stock=Math.round((+i.stock||0)*pk.per*100)/100}
+            chg=true;LS.set('sd-data:'+who,D)}
+        B={v:rv,s:R?rs:0,...(R?dg:{sh:{},pin:''})};keepJ(key,B)}
+      keepJ(pk,null);
+      if(S===D){pulled=true;pullErr=false;blank=false;if(was){was=chg=false;tickSub();render()}}look=0}
+    if(!D.savedAt||D.savedAt===B.s)break;
+    setIds(D);const s=D.savedAt,pid=Math.random().toString(36).slice(2,10);D.log=[...(D.log||[]).slice(-29),pid];const txt=JSON.stringify(D),dg=digest(D);keepJ(pk,{pid,s,...dg});const v=await SB.put(txt,B.v);
+    if(v===undefined)return;keepJ(pk,null);if(v===null){look=1;continue}
+    keepJ(key,{v,s,...dg});if(D.savedAt===s)break}
+  }catch(e){console.warn('sync failed',e.message);if(first&&S===D){pullErr=true;if(blank)render()}return}
+  if(S!==D||!me)return;
+  if(chg)tickSub();
+  if((chg||was)&&(was||calm()))render();else if(chg)head();
+  if(first||full===1){syncPlan().finally(()=>noteLoad(1));pushKeep()}}
+/* nobody is typing, billing or reading a window: safe to redraw */
+const calm=()=>!$('#ov').classList.contains('show')&&!cart.length&&!/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
 /* pick up bills made on another phone when coming back to this one, and send bills made offline */
-const resync=()=>{if(me&&S&&!syncing&&!$('#ov').classList.contains('show')&&!cart.length&&!/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))syncDown();else if(me&&S&&!pulled)syncDown()};
+const resync=()=>{if(me&&S&&(calm()||!pulled))syncDown()};
+/* with more than one phone on this login, look for new bills every 40 seconds; the check itself is a few bytes */
+/* the same shop open in two tabs */
+let tabT=0;addEventListener('storage',e=>{if(me&&S&&pulled&&e.key==='sd-data:'+uid()){clearTimeout(tabT);tabT=setTimeout(()=>syncRun(.5),2500)}});
+setInterval(()=>{if(me&&S&&pulled&&!document.hidden&&navigator.onLine!==false&&calm()&&(Object.keys(S.devs||{}).length>1||S.shop&&S.shop.use&&S.shop.use.dev>1))syncRun(.5)},40000);
 addEventListener('online',resync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)resync()});
 let me=SB.sess&&SB.sess.user?SB.sess.user.email:null,S=null,afterAuth=null,cyc='month',ob={step:1};
 let users={};const meName=()=>(SB.sess&&SB.sess.user&&SB.sess.user.user_metadata&&SB.sess.user.user_metadata.name)||'';if(me)users[me]={name:meName()};
@@ -680,8 +761,8 @@ function makeBills(items){const r=rng(41),b=[],nm=['Ravi Kumar','Lakshmi','','Su
     const lines=[];for(let j=0,m=1+Math.floor(r()*3);j<m;j++){const it=items[Math.floor(r()*items.length)];if(lines.some(l=>l.id===it.id))continue;lines.push({id:it.id,name:it.name,unit:it.unit,qty:1+Math.floor(r()*3),price:it.price,gst:it.gst,x:{...it.x}})}
     b.push({no:'INV-'+(n++),ts:day.getTime(),cust:nm[Math.floor(r()*8)],phone:'',bx:{},items:lines,disc:0,mode:['Cash','UPI','UPI','Card'][Math.floor(r()*4)],total:Math.round(lines.reduce((a,l)=>a+l.price*l.qty,0)),sample:1})}
   return{b,n}}
-function newShop(type,name,phone,sample){const items=sample?makeItems(type):[];const mb=sample?makeBills(items):{b:[],n:1001};
-  S.shop={type,name:name||L(T[type]),phone:phone||'',addr:'',gstin:'',size:'a4',sx:{}};S.items=items;S.bills=mb.b;S.next=mb.n;S.purch=[];S.exp=[];S.wo=[];cart=[];save()}
+function newShop(type,name,phone,sample,use){const items=sample?makeItems(type):[];const mb=sample?makeBills(items):{b:[],n:1001};
+  S.shop={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type,name:name||L(T[type]),phone:phone||'',addr:'',gstin:'',size:'a4',sx:{},...(use?{use}:{})};delete S.nx;S.items=items;S.bills=mb.b;S.next=mb.n;S.purch=[];S.exp=[];S.wo=[];cart=[];save()}
 
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2400)}
 const item=id=>S.items.find(i=>i.id===id);
@@ -727,7 +808,7 @@ function gstCSV(){const k=bmon||mKey(Date.now()),g=gstData(k),R=[],row=(...a)=>R
   row('1. Sales to customers without GSTIN (returns taken off)');row('GST rate %','Taxable value','CGST','SGST');for(const x of Object.keys(g.b2c).sort((a,b)=>a-b))row(+x,...tt(g.b2c[x]));row();
   row('2. Sales to customers with GSTIN');row('Customer GSTIN','Customer','Document','Type','Against','Date','Document value','GST rate %','Taxable value','CGST','SGST');for(const x of g.b2b)row(x.b.gstin,x.b.cust,x.b.no,x.b.ref?'Credit note':'Invoice',x.b.ref||'',ymd(new Date(x.b.ts)),r2(x.b.total),x.g,...tt(x));row();
   row('3. HSN summary (returns taken off)');row('Type','HSN','Unit','Quantity','GST rate %','Taxable value','CGST','SGST');for(const[h,x]of Object.entries(g.hsn)){const[a,b,c,d]=h.split('|');row(a,b,c,r2(x.q),+d,...tt(x))}row();
-  row('4. Documents issued');row('Type','From','To','Total','Cancelled');for(const[n,l]of[['Invoice',g.inv],['Credit note',g.cn]])if(l.length)row(n,l[0].no,l[l.length-1].no,l.length,l.filter(b=>b.void).length);
+  row('4. Documents issued');row('Type','From','To','Total','Cancelled');for(const[n,a]of[['Invoice',g.inv],['Credit note',g.cn]])for(const p of uniq(a.map(b=>b.no.replace(/\d+$/,'')))){const l=a.filter(b=>b.no.replace(/\d+$/,'')===p).sort((x,y)=>x.no.slice(p.length)-y.no.slice(p.length));row(n,l[0].no,l[l.length-1].no,l.length,l.filter(b=>b.void).length)}
   dlCSV('gst-summary-'+k,R)}
 
 /* ---------- Routing ---------- */
@@ -743,8 +824,8 @@ function planChip(){if(!S||!S.shop)return'';const s=S.sub;
 /* the bars are drawn once and stay put: moving between pages only changes which link is marked */
 let barH='';
 function setBar(h,r){const b=$('#hbar');if(h!==barH){barH=h;b.innerHTML=h;trPub(b)}for(const a of b.querySelectorAll('nav.an a,a[href="#account"],a[href="#pricing"],a[href="#help"]')){const on=a.getAttribute('href')==='#'+r;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}nfDot()}
-/* five tabs, five different jobs: [route, icon, English, Telugu] */
-const TABS=[['#billing','nbill','New bill','కొత్త బిల్'],['#bills','nhist','Old bills','పాత బిల్స్'],['#items','box','Items','వస్తువులు'],['#money','cart','Purchases','కొనుగోళ్లు'],['#dash','chart','Sales','అమ్మకాలు']],
+/* six tabs, six different jobs: [route, icon, English, Telugu] */
+const TABS=[['#home','nhome','Home','హోమ్'],['#billing','nbill','New bill','కొత్త బిల్'],['#bills','nhist','Old bills','పాత బిల్స్'],['#items','box','Items','వస్తువులు'],['#money','cart','Purchases','కొనుగోళ్లు'],['#dash','chart','Sales','అమ్మకాలు']],
  VTABS=[['#home','nhome','Home','హోమ్'],['#billing','nbill','New bill','కొత్త బిల్'],['#pricing','ntag','Pricing','ధరలు'],['#help','nhelp','Help','సహాయం'],['#login','user','Log in','లాగిన్']],
  navH=(l,c='')=>`<nav class="an${c}">${l.map(([h,i,e,x])=>`<a href="${h}">${ic(i,19)}<span>${tx(e,x)}</span></a>`).join('')}</nav>`;
 function head(){const r=cur(),inApp=!!(me&&S&&S.shop);
@@ -752,8 +833,9 @@ function head(){const r=cur(),inApp=!!(me&&S&&S.shop);
   if(!inApp){
     setBar(`${brand}<div class="tl">${r==='home'?`<button class="lk hide-m" data-scroll="features">Features</button>`:''}<a href="#pricing" class="hide-s">Pricing</a><a href="#help" class="hide-m">${tx('Help','సహాయం')}</a>${me&&S&&APP.includes(r)?'':`<button class="icb" id="langB" aria-label="${lang()==='te'?'English':'తెలుగు'}" style="padding:0 10px">${lang()==='te'?'EN':'తె'}</button>`}${me&&S&&APP.includes(r)?`<button class="icb" id="langB" aria-label="Language">${ic('lang',18)}<span>${t('lang')}</span></button><button class="icb" id="loB">${t('logout')}</button>`:me?`<a class="btn pri" style="min-height:40px;padding:8px 14px" href="#billing">${tx('Open my shop','నా షాప్')}</a>`:`<a href="#login" class="hli">Log in</a><a class="btn pri" style="min-height:40px;padding:8px 14px" href="#signup">${tx('Start free','మొదలు')}</a>`}</div>${me&&S&&!S.shop&&!blank?'':navH(VTABS,' pubn')}`,r);return}
   const sh=S.shop,sf=staff();
-  if(sf){setBar(`<span class="logo"><span class="mk">${sh.logo?`<img src="${esc(sh.logo)}" alt="">`:ic(sh.type,18)}</span><span style="min-width:0"><b>${esc(sh.name)}</b><small>${tx('Staff mode','స్టాఫ్ మోడ్')}</small></span></span>${navH(TABS.slice(0,2))}<button class="icb" id="langB" aria-label="Language">${ic('lang',18)}<span class="hide-s">${t('lang')}</span></button><button class="icb" id="stOff">${ic('lock',18)}<span>${tx('Owner','ఓనర్')}</span></button>`,r);return}
-  setBar(`<a class="logo" href="#home" title="${tx('Home page','హోమ్ పేజీ')}"><span class="mk">${sh.logo?`<img src="${esc(sh.logo)}" alt="">`:ic(sh.type,18)}</span><span style="min-width:0"><b>${esc(sh.name)}</b><small>${esc(L(tp()))}</small></span></a>
+  if(sf){setBar(`<span class="logo"><span class="mk">${sh.logo?`<img src="${esc(sh.logo)}" alt="">`:ic(sh.type,18)}</span><span style="min-width:0"><b>${esc(sh.name)}</b><small>${tx('Staff mode','స్టాఫ్ మోడ్')}</small></span></span>${navH(TABS.slice(1,3))}<button class="icb" id="langB" aria-label="Language">${ic('lang',18)}<span class="hide-s">${t('lang')}</span></button><button class="icb" id="stOff">${ic('lock',18)}<span>${tx('Owner','ఓనర్')}</span></button>`,r);return}
+  /* Home shows the app's own icon; every other page shows the icon of the chosen business */
+  setBar(`${r==='home'?brand.replace('<span class="pro">PRO</span>',''):`<a class="logo" href="#home" title="${tx('Home page','హోమ్ పేజీ')}"><span class="mk">${sh.logo?`<img src="${esc(sh.logo)}" alt="">`:ic(sh.type,18)}</span><span style="min-width:0"><b>${esc(sh.name)}</b><small>${esc(L(tp()))}</small></span></a>`}
   ${navH(TABS)}
   ${planChip()}<button class="icb" id="nfB" title="${tx('Notifications','నోటిఫికేషన్లు')}" aria-label="${tx('Notifications','నోటిఫికేషన్లు')}">${ic('bell',18)}<i id="nfN" hidden></i></button><button class="icb lgA" id="langB" aria-label="Language">${ic('lang',18)}<span class="hide-s">${t('lang')}</span></button><button class="icb" id="setB" title="${t('settings')}" aria-label="${t('settings')}">${ic('gear',18)}</button><a class="icb" href="#account" aria-label="${t('account')}">${ic('user',18)}</a>`,r);
 }
@@ -888,6 +970,7 @@ const QA=[['Getting started','మొదలుపెట్టడం',[
   ['Where does the UPI money go?','UPI డబ్బు ఎక్కడికి వెళ్తుంది?','Straight to the UPI ID you save in Settings. ShopDesk never holds it. Check that the money has reached you before you save the bill.','సెట్టింగ్స్‌లో మీరు ఇచ్చిన UPI ID కి నేరుగా వెళ్తుంది. ShopDesk దగ్గర ఉండదు. డబ్బు వచ్చిందో చూసుకుని బిల్ సేవ్ చేయండి.'],
   ['I made a wrong bill. What now?','తప్పు బిల్ చేశాను. ఏం చేయాలి?','Open it in Old bills. Cancel the whole bill, or take back only some items. The stock goes back by itself.','పాత బిల్స్‌లో ఆ బిల్ ఓపెన్ చేయండి. మొత్తం రద్దు చేయండి, లేదా కొన్ని వస్తువులు మాత్రం రిటర్న్ తీసుకోండి. స్టాక్ దానంతటదే తిరిగి కలుస్తుంది.'],
   ['How does udhaar work?','ఉద్దర ఎలా పనిచేస్తుంది?','Choose Credit (udhaar) while billing and enter the customer’s name or phone. See who has to pay in Old bills → Customers, and send a WhatsApp reminder.','బిల్ చేసేటప్పుడు అప్పు (ఉద్దర) ఎంచుకుని, కస్టమర్ పేరు లేదా ఫోన్ ఇవ్వండి. ఎవరు చెల్లించాలో పాత బిల్స్ → కస్టమర్లు లో చూసి, WhatsApp లో గుర్తు చేయవచ్చు.'],
+  ['Can I use it on two or more phones?','రెండు, మూడు ఫోన్లలో వాడొచ్చా?','Yes. Log in with the same email on each phone or computer. Bills from all of them come into one shop, and stock drops for each sale. The second phone puts a letter in its bill numbers, like INV-B1001, so two bills never get the same number.','వాడొచ్చు. ప్రతి ఫోన్ లేదా కంప్యూటర్‌లో ఒకే ఈమెయిల్‌తో లాగిన్ అవ్వండి. అన్ని ఫోన్ల బిల్స్ ఒకే షాప్‌లోకి వస్తాయి, ప్రతి అమ్మకానికి స్టాక్ తగ్గుతుంది. రెండు బిల్స్‌కి ఒకే నంబర్ రాకుండా రెండో ఫోన్ బిల్ నంబర్‌లో ఒక అక్షరం వస్తుంది, ఉదాహరణకు INV-B1001.'],
   ['What if the internet drops?','ఇంటర్నెట్ ఆగిపోతే?','If the app is already open, keep billing. The bills are kept on your phone and go online when the internet is back. You need internet to log in.','యాప్ ఇప్పటికే ఓపెన్ అయి ఉంటే బిల్లింగ్ కొనసాగించండి. బిల్స్ మీ ఫోన్‌లో ఉండి, ఇంటర్నెట్ రాగానే ఆన్‌లైన్‌కి వెళ్తాయి. లాగిన్ అవ్వడానికి ఇంటర్నెట్ కావాలి.']]],
  ['Plans and payment','ప్లాన్లు, పేమెంట్',[
   ['What is the difference between Free and Pro?','Free, Pro కి తేడా ఏంటి?',`Free is for a small shop: ${FREE_ITEMS} items and ${FREE_BILLS} bills a month. Pro has no limit, and adds your logo, thermal printing, profit, the GST file, staff mode and more shops.`,`Free చిన్న షాప్ కోసం: ${FREE_ITEMS} వస్తువులు, నెలకు ${FREE_BILLS} బిల్స్. Pro లో పరిమితి లేదు; మీ లోగో, థర్మల్ ప్రింటింగ్, లాభం, GST ఫైల్, స్టాఫ్ మోడ్, ఎక్కువ షాపులు కూడా ఉంటాయి.`],
@@ -905,8 +988,40 @@ const footH=()=>`<footer class="lh-fine ft"><span>ShopDesk by Pro Apps</span><a 
 function vHelp(){return`<div class="narrow hp" style="padding-top:8px"><h1>${tx('How can we help?','ఏం సహాయం కావాలి?')}</h1><p class="lead">${tx('Find your question below, or talk to us.','మీ ప్రశ్న కింద చూడండి, లేదా మాతో మాట్లాడండి.')}</p>
   <div class="hc"><a class="card" href="tel:+917799800495">${ic('nhelp',22)}<span><b>${tx('Call us','కాల్ చేయండి')}</b><small>77998 00495</small></span></a><a class="card" href="mailto:support.proapps@gmail.com">${ic('receipt',22)}<span><b>${tx('Email us','ఈమెయిల్ చేయండి')}</b><small>support.proapps@gmail.com</small></span></a></div>
   ${QA.map(([g,gt,l])=>`<section><h2>${tx(g,gt)}</h2>${qaH(l)}</section>`).join('')}${footH()}</div>`}
-function vHome(){const go=me?'#billing':'#signup';return`<div class="lh">
-  <section class="lh-hero">
+/* ---------- YOUR BUSINESS: chosen on the home page, changed there too ---------- */
+const PPL=[['1','Just me','ఒక్కరే'],['2','2 to 5','2 నుంచి 5'],['6','6 or more','6 లేదా ఎక్కువ']],DVS=[['1','1','1'],['2','2 or 3','2 లేదా 3'],['4','4 or more','4 లేదా ఎక్కువ']];
+let su=null,suOpen=false;
+const suGet=()=>{const v=me&&S&&S.shop?{type:S.shop.type,...S.shop.use}:LS.get('sd-setup',null);return v&&T[v.type]?{ppl:'1',dev:'1',...v}:null};
+const optT=(l,v)=>{const o=l.find(x=>x[0]===v)||l[0];return tx(o[1],o[2])};
+const suLine=v=>tx(`${v.ppl==='1'?'1 person':optT(PPL,v.ppl)+' people'} · ${v.dev==='1'?'1 phone or computer':optT(DVS,v.dev)+' phones or computers'}`,`${v.ppl==='1'?'ఒక్కరు':optT(PPL,v.ppl)+' మంది'} · ${v.dev==='1'?'1 ఫోన్ / కంప్యూటర్':optT(DVS,v.dev)+' ఫోన్లు / కంప్యూటర్లు'}`);
+const suTip=v=>[v.dev!=='1'&&tx('Log in with the same email on every phone or computer. All the bills come together in one shop.','ప్రతి ఫోన్, కంప్యూటర్‌లో ఇదే ఈమెయిల్‌తో లాగిన్ అవ్వండి. అన్ని బిల్స్ ఒకే షాప్‌లోకి వస్తాయి.'),v.ppl!=='1'&&tx('For staff, turn on Staff mode (Pro) in Account. They can make bills but not see profit.','స్టాఫ్ కోసం అకౌంట్‌లో స్టాఫ్ మోడ్ (Pro) ఆన్ చేయండి. వాళ్ళు బిల్స్ చేయగలరు, లాభం చూడలేరు.')].filter(Boolean);
+function bizH(){const sh=me&&S&&S.shop,sv=suGet();
+  if(me&&S&&!sh&&blank&&!pulled)return`<div class="card" role="status"><h2>${t('opening')}</h2><p class="sub">${t('openingP')}</p></div>`;
+  if(sv&&!suOpen){const P=T[sv.type],tip=suTip(sv);return`<div class="card bz"><div class="bzT"><span class="bzI" style="--k:${P.c}">${sh&&sh.logo?`<img src="${esc(sh.logo)}" alt="">`:ic(sv.type,30)}</span><div><h2>${esc(sh?sh.name:L(P))}</h2><p class="sub">${[sh&&esc(L(P)),(!sh||sh.use)&&suLine(sv)].filter(Boolean).join(' · ')}</p></div></div>
+    ${tip.length?`<ul class="bzN">${tip.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+    <div class="acts"><a class="btn pri" href="${me?'#billing':'#signup'}">${sh?tx('Open billing','బిల్లింగ్ తెరవండి'):tx('Next: create my shop','తర్వాత: నా షాప్ క్రియేట్ చేయండి')}</a></div>
+    <p class="bzC">${tx('You have already chosen your business. Want to change it?','మీ బిజినెస్ ఇప్పటికే ఎంచుకున్నారు. మార్చాలా?')} <button class="lnk" type="button" id="suCh">${tx('Change','మార్చండి')}</button></p></div>`}
+  if(!su)su=sv?{...sv}:{type:null,ppl:'1',dev:'1'};
+  const seg=(l,k,v)=>`<div class="seg">${l.map(o=>`<button type="button" data-${k}="${o[0]}" class="${v===o[0]?'on':''}" aria-pressed="${v===o[0]}">${tx(o[1],o[2])}</button>`).join('')}</div>`,q=(n,x)=>`<div class="step"><span>${n}</span>${x}</div>`;
+  return`<div class="card bz"><h2>${sv?tx('Change your business','మీ బిజినెస్ మార్చండి'):tx('Set up for your business','మీ బిజినెస్‌కి తగినట్టు సెట్ చేయండి')}</h2>${sh?`<p class="sub">${tx('Your items and bills stay. The icon, the colours and the item details change.','మీ వస్తువులు, బిల్స్ అలాగే ఉంటాయి. ఐకాన్, రంగులు, వస్తువు వివరాలు మారతాయి.')}</p>`:''}
+    ${q(1,tx('What type of business?','ఏ రకం బిజినెస్?'))}<div class="bzG">${Object.entries(T).map(([k,p])=>`<button type="button" data-sut="${k}" class="${su.type===k?'on':''}" aria-pressed="${su.type===k}" style="--k:${p.c}"><span class="bzI">${ic(k,22)}</span><b>${esc(L(p))}</b></button>`).join('')}</div>
+    ${q(2,tx('How many people will use it?','ఎంతమంది వాడతారు?'))}${seg(PPL,'sup',su.ppl)}
+    ${q(3,tx('On how many phones or computers?','ఎన్ని ఫోన్లు లేదా కంప్యూటర్లలో?'))}${seg(DVS,'sud',su.dev)}
+    <div class="acts" style="margin-top:20px"><button class="btn pri" type="button" id="suGo">${sv?tx('Save','సేవ్ చేయండి'):tx('Next','తర్వాత')}</button>${sv?`<button class="btn" type="button" id="suX">${t('cancel')}</button>`:''}</div>
+    ${sh?`<p class="bzC">${tx('Is it a second business?','ఇది రెండో బిజినెస్సా?')} <button class="lnk" type="button" id="adS">${t('addShop')}</button></p>`:''}</div>`}
+const bizR=sel=>{const e=$('#biz');if(!e)return;e.innerHTML=bizH();const f=sel&&e.querySelector(sel);f&&f.focus({preventScroll:true})};
+const bizTop=()=>{const e=$('#biz');e&&e.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})};
+const bizEdit=()=>{su=null;suOpen=true;if(cur()==='home'){bizR();bizTop()}else{go('home');setTimeout(bizTop,60)}};
+function bizSave(){if(!su||!su.type){toast(tx('Choose your type of business first','ముందు మీ బిజినెస్ రకం ఎంచుకోండి'));return bizTop()}
+  const v=su;su=null;suOpen=false;
+  if(me&&S&&S.shop){const n=v.type!==S.shop.type;S.shop.type=v.type;S.shop.use={ppl:v.ppl,dev:v.dev};if(n)reset();save();render();bizTop();return toast(tx('Saved','సేవ్ అయింది'))}
+  LS.set('sd-setup',v);if(me){ob={step:2,type:v.type};return go('billing')}bizR();bizTop()}
+function hubH(){const d=today().getTime(),l=S.bills.filter(b=>!b.void&&b.ts>=d),sum=l.reduce((a,b)=>a+(b.ref?-b.total:b.total),0),n=l.filter(b=>!b.ref).length,o=S.others||[],
+   tl=(h,i,a,b)=>`<a href="${h}">${ic(i,22)}<span><b>${a}</b><small>${b}</small></span></a>`;
+  return`<div class="bzL">${tl('#dash','chart',tx('Sales today','ఈరోజు అమ్మకాలు'),`${inr0(sum)} · ${tx(n+(n===1?' bill':' bills'),n+' బిల్స్')}`)}${tl('#bills','nhist',tx('Old bills','పాత బిల్స్'),tx('Find, print, return','వెతకండి, ప్రింట్, రిటర్న్'))}${tl('#items','box',tx('Items','వస్తువులు'),S.items.length)}${tl('#money','cart',tx('Purchases','కొనుగోళ్లు'),tx('Supplier bills, expenses','సప్లయర్ బిల్స్, ఖర్చులు'))}</div>
+   ${o.length?`<h3 style="margin:22px 0 10px">${tx('Your other shops','మీ ఇతర షాపులు')}</h3><div class="bzL">${o.map((x,i)=>`<button type="button" data-shop="${i}" style="--k:${T[x.shop.type].c}"><span class="bzI">${ic(x.shop.type,20)}</span><span><b>${esc(x.shop.name)}</b><small>${esc(L(T[x.shop.type]))}</small></span></button>`).join('')}</div>`:''}`}
+function vHome(){const go=me?'#billing':'#signup',mine=!!(me&&S&&S.shop);let hn=0;const no=()=>String(++hn).padStart(2,'0');return`<div class="lh">
+  ${mine?`<section class="bzS"><h1>${tx('Your business','మీ బిజినెస్')}</h1><div id="biz">${bizH()}</div>${hubH()}</section>`:`<section class="lh-hero">
    <div class="lh-copy">
     <span class="lh-kick"><i></i>Billing + stock for Indian shops</span>
     <h1>Bill in <mark>3 taps.</mark><br>Stock counts <em>itself.</em></h1>
@@ -926,15 +1041,15 @@ function vHome(){const go=me?'#billing':'#signup';return`<div class="lh">
     <div class="lh-chip c2"><small>Expiry alert</small><b>3 items this month</b></div>
    </div>
   </section>
-  <div class="lh-marq" aria-label="Business types"><div>${[0,1].map(()=>Object.entries(T).map(([k,p])=>`<span style="--k:${p.c}">${ic(k,18)}${esc(L(p))}</span>`).join('')).join('')}</div></div>
-  <section class="lh-sec rv" id="features"><div class="lh-h"><span>01</span><h2>The whole counter, in one app.</h2></div>
+  <section class="bzS" id="biz">${bizH()}</section>`}
+  <section class="lh-sec rv" id="features"><div class="lh-h"><span>${no()}</span><h2>The whole counter, in one app.</h2></div>
    <div class="lh-bento">${FM.map(n=>FEATS[n]).map(([k,i,h,p],n)=>`<div class="lh-tile" style="--k:${k}"><span class="ic">${ic(i,20)}</span><b>${h}${PROF.includes(h)?' <span class="pro">PRO</span>':''}</b><p>${p}</p></div>`).join('')}</div>
    <details class="allF"><summary>${tx('See all features','అన్ని ఫీచర్లు చూడండి')}${ic('plus',18)}</summary><ul>${FEATS.filter((x,n)=>!FM.includes(n)).map(([k,i,h,p])=>`<li><b>${h}${PROF.includes(h)?' <span class="pro">PRO</span>':''}</b><p>${p}</p></li>`).join('')}</ul></details></section>
-  <section class="lh-sec rv"><div class="lh-h"><span>02</span><h2>Start billing in five minutes.</h2></div>
-   <ol class="lh-steps"><li><em>1</em><b>Sign up with your email.</b><p>Pick your business type and shop name.</p></li><li><em>2</em><b>Add your items.</b><p>Type a name and pick a suggestion, or scan the barcode.</p></li><li><em>3</em><b>Start billing.</b><p>Tap items, take payment, then print or WhatsApp the bill.</p></li></ol></section>
-  <section class="lh-sec rv" id="plans"><div class="lh-h"><span>03</span><h2>Simple pricing.</h2></div><p class="lh-sub">Start free. Try Pro free for ${TRIAL_DAYS} days when you need more.</p>${pricingH()}</section>
-  <section class="lh-sec rv hp" id="qa"><div class="lh-h"><span>04</span><h2>${tx('Common questions.','తరచూ అడిగే ప్రశ్నలు.')}</h2></div>${qaH([QA[0][2][0],QA[0][2][1],QA[1][2][0],QA[2][2][0],QA[3][2][0],QA[3][2][1]])}<a class="lnk" href="#help" style="margin-top:12px;display:inline-flex;align-items:center">${tx('See all questions','అన్ని ప్రశ్నలు చూడండి')} →</a></section>
-  <div class="lh-end rv"><h2>Free. Fast. Made for Indian shops.</h2><p>Sign up with your email and start billing in minutes.</p><div class="lh-cta"><a class="lh-btn mint" href="${go}">${me?'Open my shop':'Create free account'} <span aria-hidden="true">→</span></a><a class="lh-btn line inv" href="#pricing">Pricing</a></div></div>
+  ${mine?'':`<section class="lh-sec rv"><div class="lh-h"><span>${no()}</span><h2>Start billing in five minutes.</h2></div>
+   <ol class="lh-steps"><li><em>1</em><b>Sign up with your email.</b><p>Pick your business type and shop name.</p></li><li><em>2</em><b>Add your items.</b><p>Type a name and pick a suggestion, or scan the barcode.</p></li><li><em>3</em><b>Start billing.</b><p>Tap items, take payment, then print or WhatsApp the bill.</p></li></ol></section>`}
+  <section class="lh-sec rv" id="plans"><div class="lh-h"><span>${no()}</span><h2>Simple pricing.</h2></div><p class="lh-sub">Start free. Try Pro free for ${TRIAL_DAYS} days when you need more.</p>${pricingH()}</section>
+  <section class="lh-sec rv hp" id="qa"><div class="lh-h"><span>${no()}</span><h2>${tx('Common questions.','తరచూ అడిగే ప్రశ్నలు.')}</h2></div>${qaH([QA[0][2][0],QA[0][2][1],QA[1][2][0],QA[2][2][0],QA[3][2][0],QA[3][2][1]])}<a class="lnk" href="#help" style="margin-top:12px;display:inline-flex;align-items:center">${tx('See all questions','అన్ని ప్రశ్నలు చూడండి')} →</a></section>
+  ${mine?'':`<div class="lh-end rv"><h2>Free. Fast. Made for Indian shops.</h2><p>Sign up with your email and start billing in minutes.</p><div class="lh-cta"><a class="lh-btn mint" href="${go}">${me?'Open my shop':'Create free account'} <span aria-hidden="true">→</span></a><a class="lh-btn line inv" href="#pricing">Pricing</a></div></div>`}
   <p class="lh-fine">Prices shown include GST where applicable. ShopDesk helps you make bills; check GST rates for your items with your accountant.</p>${footH()}</div>`}
 let rcptT=0,rcptGen=0;function homeStart(){clearTimeout(rcptT);const gen=++rcptGen;const ol=$('#rItems');if(!ol)return;
   const IT=[['Dolo 650','2 strips',60],['ORS sachet','×3',66],['Vitamin C','1 strip',45],['Cotton roll','1',35]];
@@ -1040,17 +1155,19 @@ function vAccount(){if(!me){afterAuth='account';return vLogin()}const s=S.sub,u=
 function delAcc(){openM(`<h2>${t('delAcc')}</h2><p class="sub">${t('delAccP')}</p><form id="daF"><label>${t('delType')}<input name="c" autocomplete="off" autocapitalize="characters"></label><div class="acts"><button class="btn dng" type="submit">${t('delAcc')}</button><button class="btn" type="button" data-close>${t('cancel')}</button></div></form>`);
   $('#daF').onsubmit=async e=>{e.preventDefault();if(new FormData(e.target).get('c').trim().toUpperCase()!=='DELETE')return toast(t('delType'));const bt=e.target.querySelector('button');bt.disabled=true;clearTimeout(syncT);const who=uid();
     try{while(syncing)await new Promise(r=>setTimeout(r,100));clearTimeout(syncT);const tk=await SB.token();if(!tk)throw Error('login');await SB.call('/rest/v1/rpc/shopdesk_delete_my_account',{method:'POST',headers:SB.hdr(tk),body:'{}'})}catch(x){bt.disabled=false;return toast(t('delErr'))}
-    const m=t('delDone');clearTimeout(syncT);LS.del('sd-data:'+who);me=null;S=null;pulled=false;blank=false;cart=[];SB.signOut();closeM();go('home');toast(m)}}
+    const m=t('delDone');clearTimeout(syncT);LS.del('sd-data:'+who);for(const k of['sd-base:','sd-pend:']){delete MEM[k+who];LS.del(k+who)}me=null;S=null;pulled=false;blank=false;cart=[];SB.signOut();closeM();go('home');toast(m)}}
 function upsell(why){openM(`<span class="tag t-low">${t('proOnly')}</span><h2 style="margin-top:10px">${esc(why)}</h2><p class="sub">${tx('With Pro you also get all of these.','Pro తో ఇవన్నీ కూడా వస్తాయి.')} ${S.sub.trialUsed?'':tx(`Free for ${TRIAL_DAYS} days, no card needed.`,`${TRIAL_DAYS} రోజులు ఉచితం, కార్డ్ అవసరం లేదు.`)}</p>
   ${pfH(PF.pro)}<div class="acts"><a class="btn pri" href="#checkout" data-close>${S.sub.trialUsed?tx('Upgrade to Pro','Pro కి మారండి'):t('unlock')}</a><button class="btn" data-close>${t('close')}</button></div>`)}
 
 /* ---------- ONBOARDING ---------- */
 function vWait(){return`<div class="auth"><div class="card" role="status">${pullErr?`<h2>${t('noNet')}</h2><p class="sub">${t('noNetP')}</p><button class="btn pri big" id="rePull">${t('retry')}</button>`:`<h2>${t('opening')}</h2><p class="sub">${t('openingP')}</p>`}</div></div>`}
 function vOnboard(){
+  {const v=!ob.np&&ob.step!==2&&!(S.others||[]).length&&LS.get('sd-setup',null);if(v&&T[v.type])ob={step:2,type:v.type}}
+  const o0=LS.get('sd-setup',null)||{},sel=(n,l,q)=>`<label>${q}<select name="${n}">${l.map(x=>`<option value="${x[0]}" ${(o0[n]||'1')===x[0]?'selected':''}>${tx(x[1],x[2])}</option>`).join('')}</select></label>`;
   if(ob.step!==2)return`<div class="wrap" style="max-width:1000px">${(S.others||[]).length?`<button class="lnk" data-shop="${S.others.length-1}">← ${esc(t('backTo',S.others[S.others.length-1].shop.name))}</button>`:''}<h1>${t('whatSell')}</h1><p class="lead">${t('pickHint')}</p><div class="types">${Object.entries(T).map(([k,p])=>`<button class="type k" data-type="${k}" style="--k:${p.c}"><span class="ti">${ic(k,20)}</span><b>${esc(L(p))}</b><small>${esc(p.d[lang()==='te'?1:0])}</small></button>`).join('')}</div></div>`;
   const p=T[ob.type];
   return`<div class="auth" style="max-width:520px"><button class="lnk" id="obBack">← ${t('back')}</button><div class="card k" style="--k:${p.c};margin-top:8px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:16px"><span class="ti" style="--k:${p.c};margin:0">${ic(ob.type,20)}</span><div><h2 style="margin:0">${esc(L(p))}</h2><small class="note">${esc(p.d[lang()==='te'?1:0])}</small></div></div>
-  <form id="obF"><label>${t('shopName')}<input name="name" required placeholder="e.g. Sri Sai ${esc(p.en.split(' ')[0])}"></label><label>${t('phone')}<input name="phone" inputmode="tel" placeholder="${t('opt')}"></label>
+  <form id="obF"><label>${t('shopName')}<input name="name" required placeholder="e.g. Sri Sai ${esc(p.en.split(' ')[0])}"></label><label>${t('phone')}<input name="phone" inputmode="tel" placeholder="${t('opt')}"></label><div class="f2">${sel('ppl',PPL,tx('People','ఎంతమంది'))}${sel('dev',DVS,tx('Phones or computers','ఫోన్లు / కంప్యూటర్లు'))}</div>
   <button class="btn pri big">${t('start')}</button><p class="note" style="margin-top:8px">${t('startHint')}</p></form></div></div>`}
 
 /* ---------- BILLING ---------- */
@@ -1131,7 +1248,7 @@ function retForm(b){const L0=b.items.map((x,n)=>({x,n,q:leftQ(b,n)})).filter(o=>
     const items=out.map(({o,q})=>{const i=item(o.x.id),full=o.x.base!=null?o.x.base:i?(i.sub&&o.x.unit===i.sub?o.x.qty:o.x.qty*(i.per||1)):0,bs=r2(full*q/o.x.qty);if(i&&tp().stock)i.stock=r2(i.stock+bs);return{...o.x,li:o.n,qty:-q,base:-bs}});
     const all=b.items.every((x,n)=>r2(leftQ(b,n)-(out.find(z=>z.o.n===n)||{q:0}).q)<=0),prev=retsOf(b).reduce((a,x)=>a+x.total,0),raw=items.reduce((a,x)=>a+x.price*x.qty,0)*(1-b.disc/100);
     const total=all?-(b.total+prev):-Math.min(b.total+prev,Math.round(-raw));
-    const n={no:'CN-'+(S.bills.filter(x=>x.ref).length+1),ref:b.no,ts:Date.now(),cust:b.cust,phone:b.phone,...(b.gstin?{gstin:b.gstin}:{}),bx:{...b.bx},items,disc:b.disc,mode:isDue(b)?'Credit':d.mode,total};S.bills.push(n);save();render();showBill(n);toast(t('retDone'))}}
+    const n={no:(l=>{const re=new RegExp('^CN-'+l+'(\\d+)$');return'CN-'+l+(S.bills.reduce((m,x)=>Math.max(m,+(re.exec(x.no)||[0,0])[1]),0)+1)})(myLet()),ref:b.no,ts:Date.now(),cust:b.cust,phone:b.phone,...(b.gstin?{gstin:b.gstin}:{}),bx:{...b.bx},items,disc:b.disc,mode:isDue(b)?'Credit':d.mode,total};S.bills.push(n);save();render();showBill(n);toast(t('retDone'))}}
 function settleBill(b,mode){if(!b||!isDue(b))return;const p={mode,ts:Date.now()};for(const x of retsOf(b))if(isDue(x))x.paid=p;b.paid=p;save();render();showBill(b);toast(t('settled'))}
 function voidBill(b){if(!b||b.void)return;const rs=b.ref?[]:retsOf(b);b.void=Date.now();for(const x of rs)x.void=b.void;if(tp().stock)for(const l of [b,...rs].flatMap(x=>x.items)){const i=item(l.id);if(!i)continue;
     const back=l.base!=null?l.base:i.sub&&l.unit===i.sub?l.qty:l.qty*(i.per||1);i.stock=Math.max(0,Math.round((i.stock+back)*100)/100)}
@@ -1143,7 +1260,7 @@ function saveBill(){const ls=lines();if(!ls.length)return;
   {const pd=cust.phone.replace(/\D/g,'');if(pd&&!(pd.length===10||(pd.length===12&&pd.startsWith('91')))){const e=$('#cp');show(e);return toast(lang()==='te'?'10 అంకెల ఫోన్ నంబర్ ఇవ్వండి':'Enter a 10-digit phone number, or leave it empty')}}
   if(!isPro()&&billsThisMonth()>=FREE_BILLS)return upsell(t('limitBills',FREE_BILLS));
   if(tp().stock)for(const id of uniq(ls.map(l=>l.id))){const i=item(id);if(inCart(id)>i.stock+1e-9)return toast(i.name+': '+t('onlyLeft',stTxt(i)))}
-  const c=calc(ls);const b={no:'INV-'+(S.next++),ts:Date.now(),cust:cust.name.trim(),phone:cust.phone.trim(),...(cust.gstin?{gstin:cust.gstin}:{}),bx:{...bx},items:ls.map(l=>({id:l.id,name:l.i.name,unit:uName(l.i,l.u),qty:l.qty,price:uPrice(l.i,l.u),gst:l.i.gst,hsn:l.i.hsn||'',base:base(l.i,l.u,l.qty),cost:l.i.cost?(l.u==='s'?l.i.cost/(l.i.per||1):l.i.cost):0,x:{...l.i.x}})),disc,mode:pay,total:c.tot};
+  const c=calc(ls);const b={no:billNo(1),ts:Date.now(),cust:cust.name.trim(),phone:cust.phone.trim(),...(cust.gstin?{gstin:cust.gstin}:{}),bx:{...bx},items:ls.map(l=>({id:l.id,name:l.i.name,unit:uName(l.i,l.u),qty:l.qty,price:uPrice(l.i,l.u),gst:l.i.gst,hsn:l.i.hsn||'',base:base(l.i,l.u,l.qty),cost:l.i.cost?(l.u==='s'?l.i.cost/(l.i.per||1):l.i.cost):0,x:{...l.i.x}})),disc,mode:pay,total:c.tot};
   if(tp().stock)for(const l of ls)l.i.stock=Math.max(0,Math.round((l.i.stock-base(l.i,l.u,l.qty))*100)/100);
   S.bills.push(b);save();cart=[];disc=0;cust={name:'',phone:''};bx={};pay='Cash';q='';cMore=tMore=false;render();showBill(b,true)}
 function onCode(code){code=String(code).trim();let i=S.items.find(x=>x.code&&x.code===code);
@@ -1380,9 +1497,9 @@ function sendStock(i,n,q){const o=S.others[n],b=q===pkQ(i)?i.stock:Math.min(i.st
   z.stock=r2(z.stock+b);i.stock=r2(i.stock-b);save();closeM();render();toast(t('sentTo',o.shop.name))}
 
 /* ---------- MORE THAN ONE SHOP: the open shop lives in S, the rest wait in S.others ---------- */
-const SK=['shop','items','bills','next','purch','exp','wo'];
+const SK=['shop','items','bills','next','nx','purch','exp','wo'];
 const stash=()=>{(S.others=S.others||[]).push(Object.fromEntries(SK.map(k=>[k,S[k]])))};
-const wipe=()=>{S.shop=null;S.items=[];S.bills=[];S.next=1001;S.purch=[];S.exp=[];S.wo=[]};
+const wipe=()=>{S.shop=null;S.items=[];S.bills=[];S.next=1001;delete S.nx;S.purch=[];S.exp=[];S.wo=[]};
 const reset=()=>{cart=[];disc=0;cust={name:'',phone:''};bx={};pay='Cash';q=iq=bq='';iflt=bflt='all';btab='bills';bmon=pmon='';curBill=curP=null};
 function openShop(n){const o=(S.others||[])[n];if(!o)return;S.others.splice(n,1);if(S.shop)stash();wipe();Object.assign(S,o);S.items.forEach(norm);reset();save();closeM();if(cur()==='billing')render();else go('billing')}
 function addShop(){if(!isPro())return upsell(t('multiPro'));stash();wipe();reset();ob={step:1};save();closeM();if(cur()==='billing')render();else go('billing')}
@@ -1460,14 +1577,14 @@ function showBill(b,fresh){curBill=b;const ph=b.phone.replace(/\D/g,''),wa='http
 /* ---------- SETTINGS ---------- */
 function sampleBill(){const P=tp(),sbx={};for(const f of P.bf)if(f.s)sbx[f.k]=f.s;const last=S.bills.slice().sort((a,b)=>b.ts-a.ts)[0];if(last)return{...last,bx:{...sbx,...last.bx}};
   const items=(S.items.length?S.items.slice(0,3):P.cat.slice(0,3).map(c=>({name:c[0],price:c[1],gst:c[2],unit:c[3]||P.units[0],x:{}}))).map(i=>({id:i.id||'',name:i.name,unit:i.unit,qty:1,price:i.price,gst:i.gst,x:{...i.x}}));
-  return{no:'INV-'+S.next,ts:Date.now(),cust:'Ravi Kumar',phone:'',bx:sbx,items,disc:0,mode:'UPI',total:Math.round(items.reduce((a,x)=>a+x.price*x.qty,0))}}
+  return{no:billNo(0),ts:Date.now(),cust:'Ravi Kumar',phone:'',bx:sbx,items,disc:0,mode:'UPI',total:Math.round(items.reduce((a,x)=>a+x.price*x.qty,0))}}
 function setForm(look){const sh=S.shop,P=tp(),pro=isPro();let logo=sh.logo||'';const sb=sampleBill();const lock=pro?'':` <span class="tag t-low">Pro</span>`;
   openM(`<h2>${t('settings')}</h2>${shopsH()}<form id="sf" style="margin-top:8px">
   <label>${t('shopName')}<input name="name" required value="${esc(sh.name)}"></label><label>${t('addr')}<input name="addr" value="${esc(sh.addr||'')}"></label><div class="f2"><label>${t('phone')}<input name="phone" inputmode="tel" value="${esc(sh.phone||'')}"></label><label>${t('upiId')}<input name="upi" value="${esc(sh.upi||'')}" placeholder="name@okaxis" autocapitalize="off" autocorrect="off" spellcheck="false"></label></div>
   ${moreH('',P.sf.length?tx('GST and licence numbers','GST, లైసెన్స్ నంబర్లు'):'GSTIN',`<div class="f2"><label>GSTIN<input name="gstin" value="${esc(sh.gstin||'')}"></label>${P.sf.map(f=>`<label>${esc(L(f))}<input name="sx_${f.k}" value="${esc((sh.sx||{})[f.k]||'')}"></label>`).join('')}<label>${t('email')}<input name="email" type="email" value="${esc(sh.email||'')}"></label></div>`)}
   ${moreH('sLook',t('designBtn'),`<div class="lgRow"><div class="lgP" id="lgP"></div><div><label class="btn" style="display:inline-flex;min-height:44px">${t('upLogo')}${lock}<input type="file" accept="image/png,image/jpeg,image/webp" id="lgF" hidden ${pro?'':'disabled'}></label> <button type="button" class="lnk" id="lgX">${t('rmLogo')}</button><p class="note" style="margin-top:6px">${t('logoHint')}</p></div></div><div class="f2"><label>${t('size')}${lock}<select name="size" ${pro?'':'disabled'}>${[['a4','a4'],['80','t80'],['58','t58']].map(([v,k])=>`<option value="${v}" ${(sh.size||'a4')===v?'selected':''}>${t(k)}</option>`).join('')}</select></label><label>${t('tagline')}${lock}<input name="tagline" value="${esc(sh.tagline||'')}" ${pro?'':'disabled'}></label><label>${t('footer')}${lock}<input name="footer" value="${esc(sh.footer||'')}" placeholder="${t('footPh')}" ${pro?'':'disabled'}></label></div>${pro?'':`<div class="demo" style="margin-bottom:12px">${tx('Logo, tagline, bill note and thermal printing are Pro features.','లోగో, ట్యాగ్‌లైన్, బిల్ నోట్, థర్మల్ ప్రింటింగ్ Pro లో ఉంటాయి.')} <a class="lnk" href="#checkout" data-close>${S.sub.trialUsed?'Upgrade':t('unlock')}</a></div>`}<div class="lbl">${t('preview')}</div><div class="pvw" id="pv"></div>`,look)}
   <div class="acts"><button class="btn pri" type="submit">${t('saveBtn')}</button><button class="btn" type="button" data-close>${t('cancel')}</button></div></form>
-  <hr style="border:0;border-top:1px solid var(--ln);margin:20px 0"><div class="acts"><button class="btn dng" id="chB">${t('change')}</button></div>`,true);
+  <hr style="border:0;border-top:1px solid var(--ln);margin:20px 0"><div class="acts"><button class="btn" id="chB">${t('change')}</button></div>`,true);
   const from=()=>{const d=Object.fromEntries(new FormData($('#sf')));const sx={};for(const f of P.sf)sx[f.k]=(d['sx_'+f.k]||'').trim();
     return{...S.shop,name:(d.name||'').trim()||S.shop.name,tagline:pro?(d.tagline||'').trim():sh.tagline||'',addr:(d.addr||'').trim(),phone:(d.phone||'').trim(),email:(d.email||'').trim(),gstin:(d.gstin||'').trim().toUpperCase(),upi:(d.upi||'').trim(),size:pro?d.size:sh.size,footer:pro?(d.footer||'').trim():sh.footer||'',logo,sx}};
   const upd=()=>{$('#lgP').innerHTML=logo?`<img src="${esc(logo)}" alt="">`:ic(sh.type,28);$('#pv').innerHTML=invHTML(sb,from())};
@@ -1478,7 +1595,7 @@ function setForm(look){const sh=S.shop,P=tp(),pro=isPro();let logo=sh.logo||'';c
   $('#lgX').onclick=()=>{logo='';upd()};
   $('#sf').onsubmit=ev=>{ev.preventDefault();const nv=from();if(nv.upi&&!upiOk(nv.upi)){const e=$('#sf').elements.upi;e.focus();return toast(t('upiBad'))}S.shop=nv;save();closeM();render();toast(t('saveBtn'))};
   
-  $('#chB').onclick=ev=>{if(arm!=='ch'){arm='ch';ev.target.textContent=t('changeAgain');return}wipe();reset();ob={step:1};save();closeM();if(cur()==='billing')render();else go('billing')}}
+  $('#chB').onclick=ev=>{closeM();bizEdit()}}
 
 /* ---------- SHELL ---------- */
 function openM(h,wide){const m=$('#modal');m.innerHTML=`<button class="mx" type="button" data-close aria-label="${S?t('close'):'Close'}">${ic('x',18)}</button>`+h;m.classList.toggle('wide',!!wide);$('#ov').scrollTop=0;if(!$('#ov').classList.contains('show')&&!(history.state&&history.state.m))try{history.pushState({m:1},'')}catch(e){}$('#ov').classList.add('show');arm=null}
@@ -1493,7 +1610,7 @@ function render(){let r=cur();
   if(['billing','items','money','dash','bills','admin'].includes(r)&&!me){afterAuth=r;r='login'}
   const needShop=['billing','items','money','dash','bills'].includes(r)&&S&&!S.shop;
   if(S){document.documentElement.style.setProperty('--c',S.shop?tp().c:(ob.type?T[ob.type].c:'#a99bff'))}else document.documentElement.style.setProperty('--c','#a99bff');
-  document.documentElement.style.setProperty('--bc',me?document.documentElement.style.getPropertyValue('--c'):'#3fd08f');
+  document.documentElement.style.setProperty('--bc',me&&r!=='home'?document.documentElement.style.getPropertyValue('--c'):'#3fd08f');
   document.documentElement.lang=lang()==='te'?'te':'en';
   document.body.classList.toggle('lite',r==='home'||(r==='pricing'||r==='help')&&!(me&&S&&S.shop));
   {const au=!me&&['login','signup','forgot'].includes(r);document.body.classList.toggle('authg',au);if(au)document.documentElement.style.setProperty('--c','#3fd08f')}
@@ -1513,8 +1630,12 @@ document.addEventListener('click',e=>{
   if(b.hasAttribute('data-trial')){if(!me){afterAuth='checkout';go('signup')}else go('checkout');return}
   if(b.hasAttribute('data-pw')){const i=b.parentNode.querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?tx('Show','చూపించు'):tx('Hide','దాచు');return}
   if(b.id==='rsB'){b.disabled=true;SB.resend(authEm).then(()=>authInfo(tx('Sent again to ','మళ్ళీ పంపాం: ')+authEm+tx('. Check spam too.','. Spam లో కూడా చూడండి.'),1),x=>authInfo(authErr(x)));return}
+  if(d.sut||d.sup||d.sud){if(!su)return;const k=d.sut?'type':d.sup?'ppl':'dev',a=d.sut?'sut':d.sup?'sup':'sud';su[k]=d[a];return bizR(`[data-${a}="${d[a]}"]`)}
+  if(b.id==='suCh')return bizEdit();
+  if(b.id==='suX'){su=null;suOpen=false;bizR();return bizTop()}
+  if(b.id==='suGo')return bizSave();
   if(d.type){ob.type=d.type;ob.step=2;render();setTimeout(()=>{const n=$('#obF input');n&&n.focus()},0)}
-  else if(b.id==='obBack'){ob.step=1;render()}
+  else if(b.id==='obBack'){ob={step:1,np:1};render()}
   else if(b.id==='nfB')nfOpen();
   else if(b.id==='pshOn')pushOn(b);
   else if(b.id==='pshOff')pushOff().then(nfOpen);
@@ -1578,7 +1699,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',async e=>{const f=e.target,v=Object.fromEntries(new FormData(f)),err=m=>{const x=$('#aErr');if(x)x.textContent=m};
   if(['obF','suF','liF','fgF','exF'].includes(f.id))e.preventDefault();
   if(f.id==='exF'){const a=r2(+v.amt||0);if(!v.what.trim()||!(a>0))return toast(t('expWhat'));const n=new Date(),ts=v.date&&v.date!==ymd(n)?parseD(v.date).getTime():n.getTime();(S.exp=S.exp||[]).push({id:'x'+Date.now().toString(36),ts,what:v.what.trim(),amt:a});pmon=mKey(ts);save();render();return}
-  if(f.id==='obF'){newShop(ob.type,v.name.trim(),v.phone,false);ob={step:1};const nx=afterAuth||'billing';afterAuth=null;go(nx)}
+  if(f.id==='obF'){newShop(ob.type,v.name.trim(),v.phone,false,{ppl:v.ppl,dev:v.dev});LS.del('sd-setup');ob={step:1};const nx=afterAuth||'billing';afterAuth=null;go(nx)}
   else if(f.id==='suF'||f.id==='liF'||f.id==='fgF'){const em=(v.email||'').trim().toLowerCase(),bad=(m,n)=>{authInfo(m);const x=f.elements[n];if(x)x.focus()};authEm=em;authMsg='';authInfo('');
     if(f.id==='suF'&&!(v.name||'').trim())return bad(tx('Please enter your name.','మీ పేరు ఇవ్వండి.'),'name');
     if(!emOk(em))return bad(em?tx('Please enter a valid email.','సరైన ఈమెయిల్ ఇవ్వండి.'):tx('Please enter your email.','మీ ఈమెయిల్ ఇవ్వండి.'),'email');
