@@ -1611,7 +1611,7 @@ body.lq-on .lq-scope button:not([type=button]):active::before,body.lq-on .lq-sco
 @keyframes pwm-snap{30%{transform:translateY(4px) scale(1.06,.94)}60%{transform:translateY(-3px)}}
 @keyframes pwm-spark{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(.6) rotate(40deg)}}
 .pwm-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.pwm-sug{display:flex;width:max-content;margin:-2px 0 -4px auto;align-items:center;gap:6px;background:none;border:0;padding:4px 0;font:inherit;font-size:13px;font-weight:700;color:var(--pwm-accent-ink,var(--pwm-accent));cursor:pointer}
+.pwm-sug{display:flex;width:max-content;margin:-4px 0 0 auto;align-items:center;gap:6px;background:none;border:0;padding:4px 0;font:inherit;font-size:13px;font-weight:700;color:var(--pwm-accent-ink,var(--pwm-accent));cursor:pointer}
 .pwm-sug svg{width:14px;height:14px}
 .pwm-sug:hover svg{animation:pwm-twinkle .6s}
 @keyframes pwm-twinkle{50%{transform:rotate(90deg) scale(1.25)}}
@@ -1621,7 +1621,7 @@ body.lq-on .lq-scope button:not([type=button]):active::before,body.lq-on .lq-sco
 .pwm-field .pwm-key{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:radial-gradient(120% 90% at 30% 15%,rgba(255,255,255,.5),transparent 45%),linear-gradient(150deg,color-mix(in srgb,var(--pc) 75%,#fff),color-mix(in srgb,var(--pc) 75%,#000));box-shadow:inset 0 -2px 4px rgba(0,0,0,.2),0 6px 14px -6px var(--pc);transition:background .3s}
 .pwm-field .pwm-key svg{width:18px;height:18px}
 body .pwm-field input.pwm-in{flex:1;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;background:none!important;padding:8px 0!important;margin:0!important;font-size:17px;letter-spacing:.02em;color:inherit;animation:none!important}
-.pwm-eye{flex:none;width:38px;height:38px;border:0;border-radius:10px;background:none;color:inherit;opacity:.6;display:grid;place-items:center;cursor:pointer}
+.pwm-eye svg,.pwm-key{pointer-events:none}.pwm-eye{flex:none;width:46px;height:46px;border:0;border-radius:10px;background:none;color:inherit;opacity:.6;display:grid;place-items:center;cursor:pointer}
 .pwm-eye:hover{opacity:1;background:color-mix(in srgb,currentColor 8%,transparent)}.pwm-eye svg{width:20px;height:20px}
 .pwm-meter{margin-top:12px}
 .pwm-row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;opacity:.85}
@@ -1705,13 +1705,14 @@ form button[data-pwm-gate]:disabled{opacity:.5;cursor:not-allowed;filter:saturat
     field.innerHTML = `<span class="pwm-key">${I.key}</span>`; field.appendChild(inp); inp.classList.add("pwm-in");
     const eye = document.createElement("button"); eye.type = "button"; eye.className = "pwm-eye"; eye.setAttribute("aria-label","Show password"); eye.innerHTML = I.eyeOff; field.appendChild(eye);
     const setShow = on => { inp.type = on ? "text" : "password"; eye.innerHTML = on ? I.eye : I.eyeOff; eye.setAttribute("aria-label", on ? "Hide password" : "Show password"); };
-    eye.onclick = () => { setShow(inp.type === "password"); inp.focus(); };
+    eye.onmousedown = e => e.preventDefault(); eye.onclick = e => { e.preventDefault(); const a = inp.selectionStart, z = inp.selectionEnd; setShow(inp.type === "password"); inp.focus(); try { inp.setSelectionRange(a, z); } catch(_){} };
     const sug = document.createElement("button"); sug.type = "button"; sug.className = "pwm-sug"; sug.innerHTML = `${I.spark}${tx('Suggest a password','పాస్‌వర్డ్ సూచించండి')}`;
-    const anchor = row || field; anchor.parentNode.insertBefore(sug, anchor);
+    /* outside the label: a tap anywhere in a label presses its first button, which used to swap the typed password for a suggested one */
+    const anchor = inp.closest('label') || row || field; anchor.after(sug);
     const meter = document.createElement("div"); meter.className = "pwm-meter"; meter.setAttribute("aria-live","polite");
     meter.innerHTML = `<div class="pwm-row"><span>${tx('Password strength','పాస్‌వర్డ్ బలం')}</span><b>—</b></div><div class="pwm-bar"><i></i><i></i><i></i><i></i></div>
       <ul class="pwm-list"><li>${"<i>"+I.tick+"</i>"}${tx('12+ characters','12+ అక్షరాలు')}</li><li><i>${I.tick}</i>${tx('Capital and small letters','పెద్ద, చిన్న అక్షరాలు')}</li><li><i>${I.tick}</i>${tx('A number','ఒక అంకె')}</li><li><i>${I.tick}</i>${tx('A symbol (@ # !)','ఒక గుర్తు (@ # !)')}</li></ul><div class="pwm-note"></div>`;
-    anchor.after(meter);
+    sug.after(meter);
     // 3D lock at the top of a sign-up / reset card
     let lock = null;
     const card = inp.closest(".card");
