@@ -79,7 +79,7 @@
   const AUTHY = () => /^#(signup|login|register|reset|forgot)/i.test(location.hash);
   function hideBar(remember){ if (bar){ bar.classList.remove("on"); const b = bar; bar = null; setTimeout(() => b.remove(), 500); } document.body && document.body.style.removeProperty("padding-bottom"); if (remember) LS.set("closedAt", Date.now()); }
   function showBar(){
-    if (bar || STANDALONE() || HAVE || Date.now() - LS.get("closedAt", 0) < 864e5) return;   // closed with ×: back again the next day
+    if (bar || STANDALONE() || HAVE || new Date(LS.get("closedAt", 0)).toDateString() === new Date().toDateString()) return;   // said no: quiet for today, asked again from tomorrow. No answer: asked on every opening
     if (!EVT && !IS_IOS && !IS_AND) return;
     if (AUTHY() || document.querySelector("input[type=password]") || document.querySelector("#ov.show")) return setTimeout(showBar, 4000); // never cover a login form or an open window
     bar = document.createElement("div"); bar.className = "pwa-x pwa-bar"; bar.setAttribute("role", "dialog"); bar.setAttribute("aria-label", "Install " + NAME);
@@ -125,6 +125,8 @@
   if (window.__bip) got(window.__bip);   // it came before this file was ready: the page head kept it
   addEventListener("appinstalled", () => { EVT = null; HAVE = true; hideBar(false); toast(tx(NAME + " is installed", NAME + " ఇన్‌స్టాల్ అయింది"), tx("Open it from your home screen", "హోమ్ స్క్రీన్ నుంచి తెరవండి")); });
   if (IS_IOS) setTimeout(showBar, 2500);
+  /* a page left open since yesterday asks again when the person comes back to it */
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && (EVT || IS_IOS)) setTimeout(showBar, 1200); });
   /* Android browsers that never offer it (Firefox, or a page inside another app): show the steps, unless the app is already here */
   if (IS_AND) setTimeout(async () => { try { HAVE = HAVE || !!(await navigator.getInstalledRelatedApps?.())?.length; } catch(e){} if (!EVT) showBar(); }, 7000);
 
@@ -175,5 +177,5 @@
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(() => {});
   check();
 
-  window.PWA = {install, isIOS:IS_IOS, installed:STANDALONE, canInstall:() => !HAVE && (!!EVT || IS_IOS || IS_AND), checkUpdate:check};
+  window.PWA = {install, isIOS:IS_IOS, installed:STANDALONE, canInstall:() => !HAVE && (!!EVT || IS_IOS || IS_AND), checkUpdate:check, busy, updating:() => UPDATING};
 })();

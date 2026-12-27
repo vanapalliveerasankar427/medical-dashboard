@@ -451,6 +451,7 @@ button.kpi{text-align:left;color:inherit;width:100%}button.kpi:hover{border-colo
 /* bell, messages, popups */
 #nfB{position:relative}#nfN{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ff5a5f;color:#fff;font:700 11px/19px var(--txt);text-align:center}
 @media(max-width:600px){.top .lgA{display:none}}
+html{overscroll-behavior-y:contain}#ptr{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));z-index:60;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#1d1f25;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;transform:translate(-50%,0);transition:transform .25s,opacity .25s;pointer-events:none}#ptr.drag{transition:none}#ptr.go svg{animation:ptr .8s linear infinite}@keyframes ptr{to{transform:rotate(360deg)}}
 @media(max-width:900px){.top nav.an:not(.pubn) a{flex:1 1 auto;padding:0 2px}.top nav.an:not(.pubn) a svg{padding-inline:min(13px,2.6vw)}html[lang=te] .top nav.an:not(.pubn) a{font-size:min(11px,2.75vw);letter-spacing:-.01em}}.top .tl .icb:has(span),.top .tl #loB{padding:0 10px;width:auto}
 .bzS{padding-top:26px;scroll-margin-top:70px}#biz{scroll-margin-top:70px}.bzS h1{margin-bottom:14px}.bz h2{margin:0}.bz .sub{margin:4px 0 0}.bz .step{margin:20px 0 10px}
 .bzT{display:flex;gap:16px;align-items:center}.bzT>div{min-width:0;overflow-wrap:anywhere}.bzI{display:grid;place-items:center;flex:none;border-radius:14px;background:var(--k);color:#14120d;overflow:hidden}.bzT .bzI{width:64px;height:64px;border-radius:18px}.bzI img{width:100%;height:100%;object-fit:contain;background:#fff}
@@ -664,7 +665,7 @@ async function syncDo(full){const who=uid(),D=S,key='sd-base:'+who,pk='sd-pend:'
     setIds(D);const s=D.savedAt,pid=Math.random().toString(36).slice(2,10);D.log=[...(D.log||[]).slice(-29),pid];const txt=JSON.stringify(D),dg=digest(D);keepJ(pk,{pid,s,...dg});const v=await SB.put(txt,B.v);
     if(v===undefined)return;keepJ(pk,null);if(v===null){look=1;continue}
     keepJ(key,{v,s,...dg});if(D.savedAt===s)break}
-  }catch(e){console.warn('sync failed',e.message);if(first&&S===D){pullErr=true;if(blank)render()}return}
+  }catch(e){console.warn('sync failed',e.message);if(first&&S===D){pullErr=true;if(blank)render()}return'err'}
   if(S!==D||!me)return;
   if(chg)tickSub();
   if((chg||was)&&(was||calm()))render();else if(chg)head();
@@ -856,7 +857,7 @@ const nfGo=l=>{if(/^#[a-z-]+$/.test(l))go(l.slice(1));else if(/^https:\/\//.test
 async function noteLoad(force){if(document.hidden&&!force||Date.now()-noteT<(force?3000:60000))return;noteT=Date.now();
   try{const tk=me?await SB.token():null;const l=await SB.call('/rest/v1/shopdesk_notices?select=id,kind,title,title_te,body,body_te,btn,btn_te,link,audience,active,starts_at,ends_at&active=is.true&order=starts_at.desc&limit=30',{headers:SB.hdr(tk)});if(Array.isArray(l)){notices=l;LS.set('sd-notes',l)}
     if(tk&&adminOf!==uid()){const w=uid(),a=await SB.call('/rest/v1/rpc/shopdesk_is_admin',{method:'POST',headers:SB.hdr(tk),body:'{}'});adminOf=w;isAdmin=a===true&&uid()===w;if(isAdmin&&['account','admin'].includes(cur())&&calm())render()}
-  }catch(e){console.warn('notices',e.message)}nfDot();popShow()}
+  }catch(e){console.warn('notices',e.message)}nfDot();popShow();noteAsk()}
 function feed(){const f=[],add=(id,ic,t,b,go,ts)=>f.push({id,ic,t,b,go,ts});
   if(me&&S&&S.shop&&!staff()){const U=tp().stock,nm=l=>l.slice(0,3).map(i=>i.name).join(', ')+(l.length>3?' …':''),live=S.items.filter(i=>i.stock>0||!U);
     const ex=hasExp()?live.filter(i=>i.x.exp):[],dead=ex.filter(i=>daysTo(i.x.exp)<0),soon=ex.filter(i=>{const d=daysTo(i.x.exp);return d>=0&&d<=60}),low=U?S.items.filter(i=>i.stock<=i.min*(i.per||1)):[],due=S.bills.filter(b=>isDue(b)&&!b.ref),k=l=>l.map(i=>i.id).sort().join().slice(0,80)+l.length;
@@ -870,6 +871,7 @@ function feed(){const f=[],add=(id,ic,t,b,go,ts)=>f.push({id,ic,t,b,go,ts});
   for(const n of notices)if(nfLive(n)&&nfFor(n))add('n'+n.id,n.kind==='update'?'spark':'bell',nfTxt(n,'title'),nfTxt(n,'body'),n.link,new Date(n.starts_at).getTime());
   return f}
 function nfDot(){const e=$('#nfN');if(!e)return;const seen=LS.get('sd-nread',[]),n=feed().filter(x=>!seen.includes(x.id)).length;e.hidden=!n;e.textContent=n>9?'9+':n}
+const nfOpen0=()=>nfOpen();
 async function nfOpen(){const f=feed(),seen=LS.get('sd-nread',[]),st=await pushState();
   const P={off:[tx('Get alerts on this phone','ఈ ఫోన్‌లో అలర్ట్స్ పొందండి'),tx('Low stock, expiry and important news, even when the app is closed.','యాప్ మూసి ఉన్నా స్టాక్, ఎక్స్‌పైరీ, ముఖ్యమైన వార్తలు వస్తాయి.'),`<button class="btn pri" id="pshOn">${tx('Turn on','ఆన్ చేయండి')}</button>`],
     on:[tx('Alerts are on for this phone','ఈ ఫోన్‌లో అలర్ట్స్ ఆన్‌లో ఉన్నాయి'),tx('We send one short message in the morning, only when something changed.','ఏదైనా మారితేనే ఉదయం ఒక చిన్న మెసేజ్ వస్తుంది.'),`<button class="btn" id="pshOff">${tx('Turn off','ఆఫ్ చేయండి')}</button>`],
@@ -884,11 +886,17 @@ function popShow(){const a=document.activeElement;if(document.hidden||$('#ov').c
 /* ---------- alerts on the phone (Web Push) ---------- */
 const pushApi=async b=>SB.call('/functions/v1/notify',{method:'POST',headers:SB.hdr(await SB.token()),body:JSON.stringify(b)});
 const swReg=()=>'serviceWorker'in navigator?navigator.serviceWorker.getRegistration():Promise.resolve(null);
+/* once the app is on the phone, ask to turn on notifications. "Not now" is respected for that day; asked again the next day */
+let nask=false,justIn=false;const DAY=()=>new Date().toDateString();
+async function noteAsk(){if(!me||!S||!S.shop||!pulled||document.hidden||staff()||!calm()||!(justIn||window.PWA&&PWA.installed())||LS.get('sd-nask','')===DAY()||await pushState()!=='off'||!calm()||nask)return;
+  nask=true;openM(`<div class="pop">${ic('bell',34)}<h2>${tx('Turn on notifications?','నోటిఫికేషన్లు ఆన్ చేయాలా?')}</h2><p class="sub">${tp().stock?tx('We tell you on this phone when stock is low, an item is close to expiry or a customer has to pay.','స్టాక్ తగ్గినా, ఎక్స్‌పైరీ దగ్గరపడినా, కస్టమర్ డబ్బు ఇవ్వాల్సి ఉన్నా ఈ ఫోన్‌కి చెప్తాం.'):tx('We tell you on this phone when a customer has to pay, or when the app has something new.','కస్టమర్ డబ్బు ఇవ్వాల్సి ఉన్నా, యాప్‌లో కొత్తవి వచ్చినా ఈ ఫోన్‌కి చెప్తాం.')}</p><div class="acts"><button class="btn pri" type="button" id="naY">${tx('Turn on','ఆన్ చేయండి')}</button><button class="btn" type="button" data-close>${tx('Not now','ఇప్పుడు వద్దు')}</button></div></div>`)}
+addEventListener('appinstalled',()=>{justIn=true;setTimeout(noteAsk,4500)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(noteAsk,2500)});
 async function pushState(){if(!me)return'none';if(!('PushManager'in window)||!('Notification'in window))return window.PWA&&PWA.isIOS&&!PWA.installed()?'ios':'none';if(Notification.permission==='denied')return'denied';const g=await swReg();if(!g)return'none';return Notification.permission==='granted'&&LS.get('sd-push',{}).u===uid()&&await g.pushManager.getSubscription()?'on':'off'}
 async function pushSend(){const g=await navigator.serviceWorker.ready,{key}=await pushApi({action:'key'}),raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let x=await g.pushManager.getSubscription();
   if(x&&x.options.applicationServerKey&&btoa(String.fromCharCode(...new Uint8Array(x.options.applicationServerKey)))!==btoa(String.fromCharCode(...raw))){await x.unsubscribe();x=null}
   x=x||await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});await pushApi({action:'subscribe',sub:x.toJSON(),lang:lang()});LS.set('sd-push',{u:uid(),ts:Date.now()})}
-async function pushOn(b){const old=b.textContent;b.disabled=true;b.textContent=tx('Wait…','ఆగండి…');try{if(await Notification.requestPermission()!=='granted'){toast(tx('Alerts were not allowed','అలర్ట్స్ అనుమతించలేదు'));return nfOpen()}await pushSend();toast(tx('Alerts are on','అలర్ట్స్ ఆన్ అయ్యాయి'));pushApi({action:'test'}).catch(()=>{});nfOpen()}catch(e){console.warn('push',e.message);toast(tx('Could not turn on alerts. Try again.','అలర్ట్స్ ఆన్ అవ్వలేదు. మళ్ళీ ప్రయత్నించండి.'));if(b.isConnected){b.disabled=false;b.textContent=old}}}
+async function pushOn(b){const nfOpen=b.id==='naY'?()=>closeM():nfOpen0;const old=b.textContent;b.disabled=true;b.textContent=tx('Wait…','ఆగండి…');try{if(await Notification.requestPermission()!=='granted'){toast(tx('Alerts were not allowed','అలర్ట్స్ అనుమతించలేదు'));return nfOpen()}await pushSend();toast(tx('Alerts are on','అలర్ట్స్ ఆన్ అయ్యాయి'));pushApi({action:'test'}).catch(()=>{});nfOpen()}catch(e){console.warn('push',e.message);toast(tx('Could not turn on alerts. Try again.','అలర్ట్స్ ఆన్ అవ్వలేదు. మళ్ళీ ప్రయత్నించండి.'));if(b.isConnected){b.disabled=false;b.textContent=old}}}
 async function pushOff(){const tk=SB.sess&&SB.sess.access_token;if(!LS.get('sd-push',null))return;LS.del('sd-push');try{const g=await swReg(),x=g&&await g.pushManager.getSubscription();if(!x)return;const e=x.endpoint;await x.unsubscribe();if(tk)await SB.call('/functions/v1/notify',{method:'POST',headers:SB.hdr(tk),body:JSON.stringify({action:'unsubscribe',endpoint:e})})}catch(e){console.warn('push off',e.message)}}
 /* phones change their push address now and then: send the present one again once a day, or when the language changes */
 async function pushKeep(now){const l=LS.get('sd-push',null);if(!l||!me||l.u!==uid()||!now&&Date.now()-l.ts<864e5||!('Notification'in window)||Notification.permission!=='granted')return;try{await pushSend()}catch(e){console.warn('push',e.message)}}
@@ -1607,7 +1615,7 @@ function setForm(look){const sh=S.shop,P=tp(),pro=isPro();let logo=sh.logo||'';c
 
 /* ---------- SHELL ---------- */
 function openM(h,wide){const m=$('#modal');m.innerHTML=`<button class="mx" type="button" data-close aria-label="${S?t('close'):'Close'}">${ic('x',18)}</button>`+h;m.classList.toggle('wide',!!wide);$('#ov').scrollTop=0;if(!$('#ov').classList.contains('show')&&!(history.state&&history.state.m))try{history.pushState({m:1},'')}catch(e){}$('#ov').classList.add('show');arm=null}
-function closeM(){stopScan();$('#ov').classList.remove('show');arm=null}
+function closeM(){stopScan();if(nask){nask=false;LS.set('sd-nask',DAY())}$('#ov').classList.remove('show');arm=null}
 const V={home:vHome,pricing:vPricing,help:vHelp,login:vLogin,signup:vSignup,forgot:vForgot,checkout:vCheckout,'payment-success':vPaid,'payment-failed':vPayFail,account:vAccount,admin:()=>vAdmin(),billing:vBill,items:vItems,money:vMoney,dash:vDash,bills:vBills};
 let lastR=null;
 function render(){let r=cur();
@@ -1647,7 +1655,7 @@ document.addEventListener('click',e=>{
   if(d.type){ob.type=d.type;ob.step=2;render();setTimeout(()=>{const n=$('#obF input');n&&n.focus()},0)}
   else if(b.id==='obBack'){ob={step:1,np:1};render()}
   else if(b.id==='nfB')nfOpen();
-  else if(b.id==='pshOn')pushOn(b);
+  else if(b.id==='pshOn'||b.id==='naY')pushOn(b);
   else if(b.id==='pshOff')pushOff().then(nfOpen);
   else if('nfgo' in d){const x=feed()[+d.nfgo];closeM();if(x&&x.go)nfGo(x.go)}
   else if('adm' in d)admAct(d,b);
@@ -1733,6 +1741,23 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.
 let mbT=0;addEventListener('scroll',()=>{if(!mbT)mbT=requestAnimationFrame(()=>{mbT=0;if(cur()==='billing')mbar()})},{passive:true});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
 addEventListener('popstate',()=>{if($('#ov').classList.contains('show')&&!(history.state&&history.state.m))closeM()});
+/* ---------- PULL DOWN TO REFRESH ----------
+   Pull from the top, or tap the tab that is already open. Bills from other phones and a new version come in; a bill in progress stays. */
+let ptOn=false;const PT=document.createElement('div');PT.id='ptr';PT.setAttribute('aria-hidden','true');PT.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4.5V11h-6.5"/></svg>';document.body.append(PT);
+const ptSet=y=>{PT.style.transform=`translate(-50%,${y}px) rotate(${y*3}deg)`;PT.style.opacity=Math.min(1,y/50)};
+async function refresh(){if(ptOn)return;ptOn=true;PT.classList.add('go');ptSet(62);const t0=Date.now();let r;
+  if(navigator.onLine===false)r='err';
+  else{const up=window.PWA&&PWA.checkUpdate?PWA.checkUpdate().catch(()=>{}):0;
+    if(me&&S){r=await syncRun(1);if(r!=='err')r=pullErr?'err':'';await Promise.race([up,new Promise(f=>setTimeout(f,4000))])}
+    else if(!PWA_BUSY())return location.reload()}
+  await new Promise(f=>setTimeout(f,Math.max(0,600-(Date.now()-t0))));PT.classList.remove('go');ptSet(0);ptOn=false;
+  toast(r==='err'?tx('No internet. Your bills are safe on this phone.','ఇంటర్నెట్ లేదు. మీ బిల్స్ ఈ ఫోన్‌లో భద్రంగా ఉన్నాయి.'):tx('Refreshed','రిఫ్రెష్ అయింది'))}
+{let y0=null,x0=0,dy=0;const stop=()=>{if(y0===null)return;y0=null;PT.classList.remove('drag');if(dy>=64)refresh();else ptSet(0);dy=0};
+ addEventListener('touchstart',e=>{y0=null;dy=0;if(ptOn||e.touches.length!==1||scrollY>0||$('#ov').classList.contains('show')||e.target===document.activeElement&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||e.target.closest('nav.an,textarea,select,.pwa-x'))return;for(let n=e.target;n&&n!==document.body;n=n.parentElement)if(n.scrollTop>0)return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;
+  /* listen on the touched thing itself: if the page is redrawn during the pull, only that still hears the finger */
+  const n=e.target,end=()=>{n.removeEventListener('touchmove',mv);n.removeEventListener('touchend',end);n.removeEventListener('touchcancel',no);stop()},no=()=>{dy=0;end()};n.addEventListener('touchmove',mv,{passive:false});n.addEventListener('touchend',end);n.addEventListener('touchcancel',no)},{passive:true});
+ const mv=e=>{if(y0===null)return;const d=e.touches[0].clientY-y0,h=Math.abs(e.touches[0].clientX-x0);if(!dy&&(d<0||h>Math.abs(d)+4)||scrollY>0||e.touches.length>1){y0=null;dy=0;PT.classList.remove('drag');ptSet(0);return}if(d<8)return;if(e.cancelable)e.preventDefault();dy=Math.min(96,(d-8)*.5);PT.classList.add('drag');ptSet(dy)}}
+document.addEventListener('click',e=>{const a=e.target.closest('nav.an a');if(!a||a.getAttribute('href')!==(location.hash||'#home')||$('#ov').classList.contains('show'))return;e.preventDefault();if(scrollY>4)scrollTo({top:0,behavior:reduce?'auto':'smooth'});else refresh()});
 window.addEventListener('hashchange',()=>{authMsg='';if(/access_token=|error_description=/.test(location.hash))return location.reload();$('#toast').classList.remove('show');closeM();render()});
 /* Return from an email link (confirm sign-up or reset password): Supabase puts the session in the URL hash */
 (async()=>{const h=new URLSearchParams(location.hash.slice(1));
