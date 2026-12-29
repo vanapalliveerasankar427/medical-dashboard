@@ -48,8 +48,16 @@ export function summary(d: Shop, lang: string, now = Date.now()): { title: strin
   if (low) bits.push(T ? `${low} స్టాక్ తక్కువ` : `${low} low on stock`);
   const due = (d.bills || []).filter((b: Shop) => b.mode === "Credit" && !b.paid && !b.void && !b.ref).length;
   if (due) bits.push(T ? `${due} బిల్స్ డబ్బు రావాలి` : `${due} unpaid ${due === 1 ? "bill" : "bills"}`);
+  /* refill reminders set by a medical shop; the message has only a count */
+  const tail = (p: string) => String(p || "").replace(/\D/g, "").slice(-10);
+  const last: Record<string, number> = {}; let refill = 0;
+  if (d.shop.type === "medical") {
+    for (const b of d.bills || []) if (!b.void && !b.ref && b.phone) last[tail(b.phone)] = Math.max(last[tail(b.phone)] || 0, b.ts);
+    for (const b of d.bills || []) if (b.rf && !b.rf.ok && !b.void && !b.ref && b.rf.at <= now && (last[tail(b.phone)] || 0) < Math.max(b.ts + 1, b.rf.at - 10 * 864e5)) refill++;
+  }
+  if (refill) bits.push(T ? `${refill} కస్టమర్లకి మందులు మళ్ళీ కావాలి` : `${refill} refill ${refill === 1 ? "reminder" : "reminders"}`);
   if (!bits.length) return null;
-  return { title: T ? "ఈరోజు మీ షాప్" : "Your shop today", body: bits.join(" · "), digest: `${dead}/${soon}/${low}/${due}` };
+  return { title: T ? "ఈరోజు మీ షాప్" : "Your shop today", body: bits.join(" · "), digest: `${dead}/${soon}/${low}/${due}${refill ? "/" + refill : ""}` };
 }
 
 Deno.serve(async (req) => {
